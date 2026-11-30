@@ -41,3 +41,9 @@ powerplatform/**/Connections/
 # Power Platform: si versionano i sorgenti, non i binari
 powerplatform/**/*.msapp
 powerplatform/**/Connections/
+
+# Node.js
+node_modules/
+
+# Supabase
+.temp/
