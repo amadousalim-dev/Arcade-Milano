@@ -22,8 +22,10 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.AuthenticationEntryPoint;
@@ -35,7 +37,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Autenticazione con token firmato (decisione B-05).
- * I ruoli per operazione vengono dal campo x-ruoli di api/openapi.yaml.
+ * I ruoli per operazione sono scritti a mano in questa tabella, copiati dal campo x-ruoli di api/openapi.yaml: se il contratto cambia vanno riallineati.
  * Tutto cio che non e in elenco e vietato.
  */
 @Configuration
@@ -111,7 +113,9 @@ public class SecurityConfig {
             throw new IllegalStateException("JWT_SECRET mancante o troppo corto: servono almeno 32 caratteri");
         }
         SecretKey chiave = new SecretKeySpec(byteSegreto, "HmacSHA256");
-        return NimbusJwtDecoder.withSecretKey(chiave).macAlgorithm(MacAlgorithm.HS256).build();
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(chiave).macAlgorithm(MacAlgorithm.HS256).build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefault(), new EspositoreConIdValidator()));
+        return decoder;
     }
 
     /** Il campo "ruolo" del token diventa l'autorita ROLE_<ruolo>. */
