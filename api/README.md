@@ -32,3 +32,12 @@ Linux e macOS:
 ```
 
 L'applicazione parte sulla porta 8080.
+## Autenticazione
+Le chiamate richiedono un token firmato (JWT, HS256) nell'intestazione Authorization: Bearer <token>.
+- JWT_SECRET e la chiave di firma, di almeno 32 caratteri. Si imposta nell'ambiente e non e nel repository: senza, l'API non parte.
+- Il token ha il campo "ruolo" e, per gli espositori, "id_espositore", obbligatorio: senza, il token viene rifiutato.
+- Per la demo i token si generano con api/tools/genera-token.ps1:
+  .\api\tools\genera-token.ps1 -Ruolo staff
+  .\api\tools\genera-token.ps1 -Ruolo espositore -IdEspositore <id>
+- Senza token la risposta e 401, con un ruolo non ammesso e 403.
+- Limiti noti fino al SAL: nessun accesso con email e password, CORS aperto a ogni origine, il token usato da un frontend e visibile a chi apre la pagina.
