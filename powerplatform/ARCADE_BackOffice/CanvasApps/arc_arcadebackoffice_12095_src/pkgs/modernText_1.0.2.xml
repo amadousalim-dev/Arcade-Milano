@@ -1,4 +1,4 @@
-<widget xmlns="http://openajax.org/metadata" xmlns:appMagic="http://schemas.microsoft.com/appMagic" spec="1.0" id="http://microsoft.com/appmagic/modernText" name="modernText" jsClass="AppMagic.Controls.ModernTextControl" version="1.0.0" styleable="true" runtimeCost="1">
+<widget xmlns="http://openajax.org/metadata" xmlns:appMagic="http://schemas.microsoft.com/appMagic" spec="1.0" id="http://microsoft.com/appmagic/modernText" name="modernText" jsClass="AppMagic.Controls.ModernTextControl" version="1.0.2" styleable="true" runtimeCost="1">
   <author name="Microsoft AppMagic" />
   <license type="text/html"><![CDATA[<p>TODO:  Need license text here.</p>]]></license>
   <description><![CDATA[Control description here.]]></description>
@@ -100,9 +100,9 @@
       </appMagic:propertyGroup>
       <appMagic:propertyGroup name="Padding">
         <appMagic:property name="PaddingTop" labelOverride="##Padding_Top_Title##" />
+        <appMagic:property name="PaddingRight" labelOverride="##Padding_Right_Title##" />
         <appMagic:property name="PaddingBottom" labelOverride="##Padding_Bottom_Title##" />
         <appMagic:property name="PaddingLeft" labelOverride="##Padding_Left_Title##" />
-        <appMagic:property name="PaddingRight" labelOverride="##Padding_Right_Title##" />
       </appMagic:propertyGroup>
     </appMagic:section>
     <!-- Style and Theme section -->
@@ -132,4 +132,10 @@
       </appMagic:propertyGroup>
     </appMagic:section>
   </appMagic:displayMetadata>
+  <appMagic:conversion from="1.0.0" to="1.0.1">
+    <!-- Metadata-only update: normalize Properties-pane sections and padding order. -->
+  </appMagic:conversion>
+  <appMagic:conversion from="1.0.1" to="1.0.2">
+    <!-- Metadata-only update: place Visible last in Behavior. -->
+  </appMagic:conversion>
 </widget>

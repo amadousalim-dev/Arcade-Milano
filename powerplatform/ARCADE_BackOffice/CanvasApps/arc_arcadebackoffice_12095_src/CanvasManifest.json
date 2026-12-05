@@ -11,7 +11,7 @@
   },
   "Properties": {
     "AppCreationSource": "AppFromScratch",
-    "AppDescription": "Optimize ARCADE’s back-office operations by managing stand availability, contracts, quotes, and payments. Facilitate exhibitor selection and sales process oversight. Enable users to maintain accurate records for each event edition, ensuring efficient workflow and comprehensive tracking.",
+    "AppDescription": "Gestione del back-office di ARCADE: stand, contratti, preventivi e pagamenti. Supporta la selezione degli espositori e il monitoraggio delle vendite, con dati completi e tracciabili per ogni edizione della fiera.",
     "AppPreviewFlagsMap": {
       "adaptivepaging": false,
       "aibuilderserviceenrollment": false,
