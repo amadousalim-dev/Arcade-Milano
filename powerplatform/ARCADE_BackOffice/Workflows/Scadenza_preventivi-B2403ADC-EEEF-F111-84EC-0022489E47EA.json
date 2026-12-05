@@ -1,0 +1,192 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "arc_sharedmpet5farcade20supabase20rest5f7a398d02ce005cad_a5008"
+        },
+        "api": {
+          "name": "shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0",
+          "logicalName": "mpet_5Farcade-20supabase-20rest"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "arc_sharedoffice365_9d325"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Ricorrenza": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "W. Europe Standard Time",
+            "schedule": {
+              "hours": [
+                "7"
+              ],
+              "minutes": [
+                0
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "46d0b489-0f82-4f79-96d5-62e4436f83d7"
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "Inizializza_EmailRiepilogo": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "ee29a9e8-ea02-4061-b665-04fc867ff3e4"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varEmailRiepilogo",
+                "type": "string",
+                "value": "test@example.com"
+              }
+            ]
+          }
+        },
+        "Oggi": {
+          "runAfter": {
+            "Inizializza_EmailRiepilogo": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7c45986a-9a8d-4384-a544-cd8a9b0cb892"
+          },
+          "type": "Compose",
+          "inputs": "@convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd')"
+        },
+        "AggiornaScaduti": {
+          "runAfter": {
+            "Oggi": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "80766742-c38f-4c1c-9ad7-57957684bb6f"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+              "operationId": "AggiornaRighe",
+              "apiId": ""
+            },
+            "parameters": {
+              "tabella": "preventivo",
+              "and": "(stato.eq.inviato,valido_fino.lt.@{outputs('Oggi')})",
+              "corpo": {
+                "stato": "scaduto"
+              },
+              "Accept-Profile": "arcade",
+              "Content-Profile": "arcade",
+              "Prefer": "return=representation"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Ci_sono_scaduti": {
+          "actions": {
+            "Elenco_scaduti": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "535f8805-07a8-47ac-9410-ebf17e0d52ae"
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@body('AggiornaScaduti')",
+                "select": {
+                  "Preventivo": "@item()?['id_preventivo']",
+                  "Stand": "@item()?['codice_stand']",
+                  "Espositore": "@item()?['id_espositore']",
+                  "Valido fino al": "@formatDateTime(item()?['valido_fino'], 'dd/MM/yyyy')"
+                }
+              }
+            },
+            "Tabella_scaduti": {
+              "runAfter": {
+                "Elenco_scaduti": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "ac847c7a-37d0-43ea-8972-558f2351fad1"
+              },
+              "type": "Table",
+              "inputs": {
+                "from": "@body('Elenco_scaduti')",
+                "format": "HTML"
+              }
+            },
+            "Email_riepilogo": {
+              "runAfter": {
+                "Tabella_scaduti": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "d1006836-b66e-415d-acbe-0a7c47636907"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@variables('varEmailRiepilogo')",
+                  "emailMessage/Subject": "ARCADE Milano – @{length(body('AggiornaScaduti'))} preventivi scaduti oggi",
+                  "emailMessage/Body": "<p>Questi preventivi hanno superato i 30 giorni di validità e sono passati a «scaduto». Gli stand tornano liberi.</p>@{body('Tabella_scaduti')}",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "AggiornaScaduti": [
+              "Succeeded"
+            ]
+          },
+          "expression": "@and(greater(length(body('AggiornaScaduti')), 0), not(empty(variables('varEmailRiepilogo'))))",
+          "metadata": {
+            "operationMetadataId": "674fc7a1-da7b-4327-b9c4-0eab02bcc1f1"
+          },
+          "type": "If"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

@@ -1,0 +1,633 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "arc_sharedmpet5farcade20supabase20rest5f7a398d02ce005cad_a5008"
+        },
+        "api": {
+          "name": "shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0",
+          "logicalName": "mpet_5Farcade-20supabase-20rest"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "arc_sharedoffice365_9d325"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "Ricorrenza": {
+          "recurrence": {
+            "frequency": "Day",
+            "interval": 1,
+            "timeZone": "W. Europe Standard Time",
+            "schedule": {
+              "hours": [
+                "7"
+              ],
+              "minutes": [
+                30
+              ]
+            }
+          },
+          "metadata": {
+            "operationMetadataId": "c82b12f9-a395-40bc-96be-29c70548c4ef"
+          },
+          "type": "Recurrence"
+        }
+      },
+      "actions": {
+        "Inizializza_EmailTest": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "4c2b7f19-7f39-4027-85fa-144b65deec22"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varEmailTest",
+                "type": "string",
+                "value": "test@example.com"
+              }
+            ]
+          }
+        },
+        "Inizializza_EmailAmministrazione": {
+          "runAfter": {
+            "Inizializza_EmailTest": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "cc4ac753-e767-4ecb-9177-92b2f34edf36"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varEmailAmministrazione",
+                "type": "string",
+                "value": "test@example.com"
+              }
+            ]
+          }
+        },
+        "Oggi": {
+          "runAfter": {
+            "Inizializza_EmailAmministrazione": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e89ec1ce-e3c4-4187-b6fa-87e31cc6a448"
+          },
+          "type": "Compose",
+          "inputs": "@convertFromUtc(utcNow(), 'W. Europe Standard Time', 'yyyy-MM-dd')"
+        },
+        "Tra7giorni": {
+          "runAfter": {
+            "Oggi": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "99664d30-03c7-491b-93fd-39dd72cc7cc2"
+          },
+          "type": "Compose",
+          "inputs": "@addDays(outputs('Oggi'), 7, 'yyyy-MM-dd')"
+        },
+        "Meno16giorni": {
+          "runAfter": {
+            "Oggi": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "53a4a325-8d7d-4c11-bd3f-35055fb527c7"
+          },
+          "type": "Compose",
+          "inputs": "@addDays(outputs('Oggi'), -16, 'yyyy-MM-dd')"
+        },
+        "LeggiEdizioniAttive": {
+          "runAfter": {
+            "Oggi": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7b0ffeac-bd25-4ab0-95d2-bc9341c2c3cd"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+              "operationId": "LeggiRighe",
+              "apiId": ""
+            },
+            "parameters": {
+              "tabella": "edizione",
+              "select": "id_edizione,data_inizio,data_fine",
+              "and": "(data_fine.gte.@{outputs('Oggi')})",
+              "Accept-Profile": "arcade"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Nessuna_edizione_attiva": {
+          "actions": {
+            "Termina": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "3bc2a5f0-adab-41e1-a701-b740f1b48e21"
+              },
+              "type": "Terminate",
+              "inputs": {
+                "runStatus": "Succeeded"
+              }
+            }
+          },
+          "runAfter": {
+            "LeggiEdizioniAttive": [
+              "Succeeded"
+            ]
+          },
+          "expression": "@empty(body('LeggiEdizioniAttive'))",
+          "metadata": {
+            "operationMetadataId": "be9a7acf-78dc-46bb-b39a-0ee51ec585b3"
+          },
+          "type": "If"
+        },
+        "Edizione": {
+          "runAfter": {
+            "Nessuna_edizione_attiva": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e0bf9889-6b7d-4479-a8a3-690533dc06d1"
+          },
+          "type": "Compose",
+          "inputs": "@first(sort(body('LeggiEdizioniAttive'), 'data_inizio'))?['id_edizione']"
+        },
+        "LeggiPagamentiAperti": {
+          "runAfter": {
+            "Edizione": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "20c3e50f-3ed1-4d8b-968d-99b06b9d1b45"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+              "operationId": "LeggiRighe",
+              "apiId": ""
+            },
+            "parameters": {
+              "tabella": "v_pagamento_stato",
+              "select": "id_pagamento,id_contratto,id_espositore,tipo,scadenza,importo,stato",
+              "and": "(id_edizione.eq.@{outputs('Edizione')},stato.in.(da_pagare,scaduto))",
+              "Accept-Profile": "arcade"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "LeggiSollecitiInviati": {
+          "runAfter": {
+            "Edizione": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c18291bb-66ed-4917-9618-7c7243842556"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+              "operationId": "LeggiRighe",
+              "apiId": ""
+            },
+            "parameters": {
+              "tabella": "sollecito",
+              "select": "id_pagamento,tipo",
+              "and": "(id_sollecito.gt.0)",
+              "Accept-Profile": "arcade"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "LeggiEspositori": {
+          "runAfter": {
+            "Edizione": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "c2b1946f-0bb3-4226-88cc-17b4423005d8"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+              "operationId": "LeggiRighe",
+              "apiId": ""
+            },
+            "parameters": {
+              "tabella": "espositore",
+              "select": "id_espositore,ragione_sociale,email_referente",
+              "and": "(id_espositore.not.is.null)",
+              "Accept-Profile": "arcade"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Chiavi_inviate": {
+          "runAfter": {
+            "LeggiSollecitiInviati": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "373489bf-6f1e-4b50-9f4e-3d2bb21fa4f6"
+          },
+          "type": "Select",
+          "inputs": {
+            "from": "@body('LeggiSollecitiInviati')",
+            "select": "@concat(string(item()?['id_pagamento']), '|', item()?['tipo'])"
+          }
+        },
+        "DaPromemoria": {
+          "runAfter": {
+            "LeggiPagamentiAperti": [
+              "Succeeded"
+            ],
+            "Chiavi_inviate": [
+              "Succeeded"
+            ],
+            "Tra7giorni": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "6f13b4ca-4d0a-48c3-9f82-d59370f486fa"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('LeggiPagamentiAperti')",
+            "where": "@and(equals(item()?['stato'], 'da_pagare'), lessOrEquals(item()?['scadenza'], outputs('Tra7giorni')), not(contains(body('Chiavi_inviate'), concat(string(item()?['id_pagamento']), '|promemoria'))))"
+          }
+        },
+        "DaSollecito": {
+          "runAfter": {
+            "LeggiPagamentiAperti": [
+              "Succeeded"
+            ],
+            "Chiavi_inviate": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "1f132ea2-5524-4bf3-9948-3245ef326e7e"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('LeggiPagamentiAperti')",
+            "where": "@and(equals(item()?['stato'], 'scaduto'), not(contains(body('Chiavi_inviate'), concat(string(item()?['id_pagamento']), '|sollecito'))))"
+          }
+        },
+        "DaPassaggio": {
+          "runAfter": {
+            "LeggiPagamentiAperti": [
+              "Succeeded"
+            ],
+            "Chiavi_inviate": [
+              "Succeeded"
+            ],
+            "Meno16giorni": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7d469ffe-1401-4ab9-871b-8c7127795ee0"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@body('LeggiPagamentiAperti')",
+            "where": "@and(equals(item()?['stato'], 'scaduto'), lessOrEquals(item()?['scadenza'], outputs('Meno16giorni')), contains(body('Chiavi_inviate'), concat(string(item()?['id_pagamento']), '|sollecito')), not(contains(body('Chiavi_inviate'), concat(string(item()?['id_pagamento']), '|passaggio_amministrazione'))))"
+          }
+        },
+        "CicloPromemoria": {
+          "foreach": "@body('DaPromemoria')",
+          "actions": {
+            "Espositore_Promemoria": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "4de42815-2b4a-4c45-b778-dd41c49f07c9"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('LeggiEspositori')",
+                "where": "@equals(item()?['id_espositore'], items('CicloPromemoria')?['id_espositore'])"
+              }
+            },
+            "Destinatario_Promemoria": {
+              "runAfter": {
+                "Espositore_Promemoria": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "866979a9-0c11-41c2-b356-886f58b8387f"
+              },
+              "type": "Compose",
+              "inputs": "@if(empty(variables('varEmailTest')), first(body('Espositore_Promemoria'))?['email_referente'], variables('varEmailTest'))"
+            },
+            "Email_Promemoria": {
+              "runAfter": {
+                "Destinatario_Promemoria": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "55201faa-6954-403c-ae48-27627576facc"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@{outputs('Destinatario_Promemoria')}",
+                  "emailMessage/Subject": "ARCADE Milano – Promemoria di pagamento, contratto @{items('CicloPromemoria')?['id_contratto']}",
+                  "emailMessage/Body": "<p>Gentile @{first(body('Espositore_Promemoria'))?['ragione_sociale']},</p><p>le ricordiamo che @{if(equals(items('CicloPromemoria')?['tipo'], 'acconto'), 'l''acconto', 'il saldo')} di € @{formatNumber(float(items('CicloPromemoria')?['importo']), 'N2', 'it-IT')} + IVA del contratto @{items('CicloPromemoria')?['id_contratto']} scade il <b>@{formatDateTime(items('CicloPromemoria')?['scadenza'], 'dd/MM/yyyy')}</b>.</p><p>Se ha già provveduto al pagamento, non tenga conto di questo messaggio.</p><p>Cordiali saluti,<br>Amministrazione – ARCADE Milano</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Registra_Promemoria": {
+              "runAfter": {
+                "Email_Promemoria": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "7d120ca2-9871-457d-ac21-3224f08a734c"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+                  "operationId": "InserisciRighe",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0"
+                },
+                "parameters": {
+                  "tabella": "sollecito",
+                  "corpo": {
+                    "id_pagamento": "@int(items('CicloPromemoria')?['id_pagamento'])",
+                    "tipo": "promemoria",
+                    "inviato_il": "@{utcNow()}",
+                    "destinatario": "@{outputs('Destinatario_Promemoria')}"
+                  },
+                  "Content-Profile": "arcade",
+                  "Prefer": "return=representation"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "DaPromemoria": [
+              "Succeeded"
+            ],
+            "LeggiEspositori": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4caa33bd-d019-466a-b5d4-ecb9c6fefb71"
+          },
+          "type": "Foreach"
+        },
+        "CicloSolleciti": {
+          "foreach": "@body('DaSollecito')",
+          "actions": {
+            "Espositore_Solleciti": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "f6a6ce3d-2881-4deb-9b78-59d81590ea6c"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('LeggiEspositori')",
+                "where": "@equals(item()?['id_espositore'], items('CicloSolleciti')?['id_espositore'])"
+              }
+            },
+            "Destinatario_Solleciti": {
+              "runAfter": {
+                "Espositore_Solleciti": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "be12a60a-a539-4e2a-a4df-f79038d907ce"
+              },
+              "type": "Compose",
+              "inputs": "@if(empty(variables('varEmailTest')), first(body('Espositore_Solleciti'))?['email_referente'], variables('varEmailTest'))"
+            },
+            "Email_Solleciti": {
+              "runAfter": {
+                "Destinatario_Solleciti": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "de855059-92ea-40a7-b8b8-7d85e4f5dcef"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@{outputs('Destinatario_Solleciti')}",
+                  "emailMessage/Subject": "ARCADE Milano – Sollecito di pagamento, contratto @{items('CicloSolleciti')?['id_contratto']}",
+                  "emailMessage/Body": "<p>Gentile @{first(body('Espositore_Solleciti'))?['ragione_sociale']},</p><p>@{if(equals(items('CicloSolleciti')?['tipo'], 'acconto'), 'L''acconto', 'Il saldo')} di € @{formatNumber(float(items('CicloSolleciti')?['importo']), 'N2', 'it-IT')} + IVA del contratto @{items('CicloSolleciti')?['id_contratto']}, in scadenza il @{formatDateTime(items('CicloSolleciti')?['scadenza'], 'dd/MM/yyyy')}, non risulta ancora pagato. La preghiamo di provvedere al più presto.</p><p>Se ha già pagato, ci scusi e ci invii gli estremi del pagamento rispondendo a questa e-mail.</p><p>Cordiali saluti,<br>Amministrazione – ARCADE Milano</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Registra_Solleciti": {
+              "runAfter": {
+                "Email_Solleciti": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "2d3916ac-43cf-4671-b1ae-e6ad4e691935"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+                  "operationId": "InserisciRighe",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0"
+                },
+                "parameters": {
+                  "tabella": "sollecito",
+                  "corpo": {
+                    "id_pagamento": "@int(items('CicloSolleciti')?['id_pagamento'])",
+                    "tipo": "sollecito",
+                    "inviato_il": "@{utcNow()}",
+                    "destinatario": "@{outputs('Destinatario_Solleciti')}"
+                  },
+                  "Content-Profile": "arcade",
+                  "Prefer": "return=representation"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "DaSollecito": [
+              "Succeeded"
+            ],
+            "LeggiEspositori": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "029be212-1a68-444b-9405-3aef9d0f53e6"
+          },
+          "type": "Foreach"
+        },
+        "CicloPassaggi": {
+          "foreach": "@body('DaPassaggio')",
+          "actions": {
+            "Espositore_Passaggi": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "22d39272-6368-40bc-b692-dfe7f28feda5"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('LeggiEspositori')",
+                "where": "@equals(item()?['id_espositore'], items('CicloPassaggi')?['id_espositore'])"
+              }
+            },
+            "Destinatario_Passaggi": {
+              "runAfter": {
+                "Espositore_Passaggi": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "720c9561-77d5-426b-88a4-663ac1ca3c33"
+              },
+              "type": "Compose",
+              "inputs": "@if(empty(variables('varEmailTest')), variables('varEmailAmministrazione'), variables('varEmailTest'))"
+            },
+            "Email_Passaggi": {
+              "runAfter": {
+                "Destinatario_Passaggi": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "4363f5ce-5c13-48ab-aa1e-5ee5e57fc611"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                },
+                "parameters": {
+                  "emailMessage/To": "@{outputs('Destinatario_Passaggi')}",
+                  "emailMessage/Subject": "ARCADE Milano – Passaggio all'amministrazione: contratto @{items('CicloPassaggi')?['id_contratto']}",
+                  "emailMessage/Body": "<p>@{if(equals(items('CicloPassaggi')?['tipo'], 'acconto'), 'L''acconto', 'Il saldo')} di € @{formatNumber(float(items('CicloPassaggi')?['importo']), 'N2', 'it-IT')} + IVA del contratto @{items('CicloPassaggi')?['id_contratto']} (espositore @{first(body('Espositore_Passaggi'))?['ragione_sociale']}, scadenza @{formatDateTime(items('CicloPassaggi')?['scadenza'], 'dd/MM/yyyy')}) non risulta incassato nonostante il sollecito. La pratica passa all'amministrazione.</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Registra_Passaggi": {
+              "runAfter": {
+                "Email_Passaggi": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "57afff12-e0ae-4d34-be43-08e92524bdf8"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+                  "operationId": "InserisciRighe",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0"
+                },
+                "parameters": {
+                  "tabella": "sollecito",
+                  "corpo": {
+                    "id_pagamento": "@int(items('CicloPassaggi')?['id_pagamento'])",
+                    "tipo": "passaggio_amministrazione",
+                    "inviato_il": "@{utcNow()}",
+                    "destinatario": "@{outputs('Destinatario_Passaggi')}"
+                  },
+                  "Content-Profile": "arcade",
+                  "Prefer": "return=representation"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "DaPassaggio": [
+              "Succeeded"
+            ],
+            "LeggiEspositori": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "5c4e3dd6-b6c2-4750-82e9-df26110356af"
+          },
+          "type": "Foreach"
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}
