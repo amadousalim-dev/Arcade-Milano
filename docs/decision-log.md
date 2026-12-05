@@ -211,3 +211,24 @@ Decisioni prese durante lo sviluppo del back-office commerciale (task 1.7, 1.8, 
 ### Decisioni del cliente recepite nel back-office (11/11)
 
 Direttore commerciale ruolo distinto; sconto fedeltà 5% anche cambiando stand (prelazione solo sullo stesso stand); preventivo non approvato torna in bozza; chiusura vendite 15 giorni prima dell'apertura come parametro dell'edizione; firma tardiva: acconto e saldo entrambi 15 giorni prima dell'apertura; chi firma dopo il 19/10 non cambia stand e chi firma dopo il 19/09 e disdice deve l'intero importo; Indie Showcase solo P3 dal 2026; promemoria e primo sollecito inviati dalla piattaforma solo per l'edizione in corso.
+### 24–25 novembre 2026
+
+#### D-41 – Permessi per ruolo: `gblRuolo` e matrice `gblPuo`
+- **Decisione:** `App.OnStart` legge il ruolo dell'utente da `gblUtente` (tabella `utente`) in `gblRuolo` e calcola la matrice `gblPuo` (per esempio `entrare`, `approvare`, `incassi`, `deroga`, `variazioni`). I controlli non cambiano logica: il permesso avvolge la condizione esistente, con `DisplayMode = If(!gblPuo.x; DisplayMode.Disabled; <formula esistente>)` oppure `Visible = gblPuo.x && <condizione esistente>`.
+- **Motivo:** l'app usa una sola connessione al database, quindi chi può fare cosa lo decide l'app (D-24). La matrice è l'unico punto da cambiare se cambiano le regole; i pulsanti della 2.2 leggevano già `gblPuo` (D-35). I codici dei ruoli sono gli stessi dell'OpenAPI (`commerciale`, `direttore_commerciale`, `amministrazione`).
+- **Chi:** Vittorio. **Stato:** Applicata (prove per ruolo superate il 25/11). Da confermare con il gruppo: disdetta e cambio stand a direttore commerciale e amministrazione.
+
+#### D-42 – Riquadri per chi non è autorizzato
+- **Decisione:** contenitori a tutto schermo, opachi e in cima all'albero: `conNonAutorizzato` su `scrStand` (`Visible = !gblPuo.entrare`) e `conSoloDirettore` su `scrApprovazioni` (`Visible = !gblPuo.approvare`, con «Torna agli stand»).
+- **Motivo:** `Navigate` in `OnVisible` non è permesso; un riquadro sopra la schermata impedisce di usare i comandi anche a chi ci arriva.
+- **Chi:** Vittorio. **Stato:** Applicata.
+
+#### D-43 – Riscaldamento del connettore all'avvio
+- **Decisione:** all'inizio di `App.OnStart`, `IfError(Refresh('arcade.<tabella>'); Refresh('arcade.<tabella>'))` per `contratto`, `pagamento`, `preventivo`, `stand`, `listino`.
+- **Motivo:** la prima richiesta del connettore all'avvio a volte fallisce («record non trovato»); ripeterla una volta evita errori a video.
+- **Chi:** Vittorio. **Stato:** Applicata.
+
+#### D-44 – Definizione del connettore REST nel repository
+- **Decisione:** con il connettore «ARCADE Supabase REST» dentro `ARCADE_BackOffice`, la sua definizione spacchettata (`Connectors/`) si versiona insieme al resto della soluzione. Restano fuori dal repository gli zip e il file OpenAPI scaricato (D-29).
+- **Motivo:** la regola del gruppo vuole le soluzioni spacchettate e complete; l'indirizzo del progetto Supabase non è un segreto, mentre la chiave sta solo nella connessione (D-31), che non viene esportata. Controllato prima del commit: nessuna chiave nei file.
+- **Chi:** Vittorio. **Stato:** Applicata (5/12), da confermare con il BID nella PR.
