@@ -10,6 +10,11 @@ Screens:
   scrPreventivi:
     Properties:
       Fill: =nfColoreSfondo
+      OnVisible: |-
+        =IfError(
+          ClearCollect(colPreventivi, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione)),
+          ClearCollect(colPreventivi, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione))
+        );
     Children:
       - ScreenContainer1:
           Control: GroupContainer@1.5.0
@@ -69,7 +74,7 @@ Screens:
                         Size: =nfDimTitolo
                         Text: ="Preventivi"
                   - drpStatoPrev:
-                      Control: ModernDropdown@1.0.3
+                      Control: ModernDropdown@1.0.4
                       Properties:
                         AccessibleLabel: ="1"
                         Default: |-
@@ -109,9 +114,8 @@ Screens:
                         Fill: =nfColoreSuperficie
                         Items: |-
                           =SortByColumns(
-                            Filter('arcade.preventivo',
-                              id_edizione = EdizioneSel.id_edizione &&
-                              (drpStatoPrev.Selected.Value = "Tutti" || stato = drpStatoPrev.Selected.Value)),
+                            Filter(colPreventivi,
+                              drpStatoPrev.Selected.Value = "Tutti" || stato = drpStatoPrev.Selected.Value),
                             "id_preventivo", SortOrder.Descending)
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
@@ -130,6 +134,7 @@ Screens:
                               RadiusBottomRight: =8
                               RadiusTopLeft: =8
                               RadiusTopRight: =8
+                              Visible: =false
                               Width: =72
                               X: =16
                               Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)

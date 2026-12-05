@@ -5,6 +5,11 @@ scrPreventivi As screen:
     CopilotPromptSuggestions: =[]
     Fill: =nfColoreSfondo
     LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: |-
+        =IfError(
+          ClearCollect(colPreventivi, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione)),
+          ClearCollect(colPreventivi, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione))
+        );
 
     ScreenContainer1 As groupContainer.horizontalAutoLayoutContainer:
         DropShadow: =DropShadow.Light
@@ -140,9 +145,8 @@ scrPreventivi As screen:
                 Fill: =nfColoreSuperficie
                 Items: |-
                     =SortByColumns(
-                      Filter('arcade.preventivo',
-                        id_edizione = EdizioneSel.id_edizione &&
-                        (drpStatoPrev.Selected.Value = "Tutti" || stato = drpStatoPrev.Selected.Value)),
+                      Filter(colPreventivi,
+                        drpStatoPrev.Selected.Value = "Tutti" || stato = drpStatoPrev.Selected.Value),
                       "id_preventivo", SortOrder.Descending)
                 Layout: =Layout.Vertical
                 LayoutMaxHeight: =0
@@ -169,6 +173,7 @@ scrPreventivi As screen:
                     RadiusBottomRight: =8
                     RadiusTopLeft: =8
                     RadiusTopRight: =8
+                    Visible: =false
                     Width: =72
                     X: =16
                     Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)

@@ -1,0 +1,10 @@
+[
+  {
+    "ApiId": "/providers/microsoft.powerapps/apis/shared_logicflows",
+    "FlowNameId": "e800f849-cc12-477e-bc66-846e03bf4596",
+    "Name": "Invia_preventivo",
+    "ServiceKind": "ConnectedWadl",
+    "Type": "ServiceInfo",
+    "WorkflowEntityId": "b3403adc-eeef-f111-84ec-0022489e47ea"
+  }
+]

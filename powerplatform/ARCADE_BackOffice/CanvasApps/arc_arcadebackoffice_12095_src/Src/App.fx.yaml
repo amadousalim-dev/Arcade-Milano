@@ -50,16 +50,35 @@ App As appinfo:
         nfColoreOk = RGBA(61, 220, 132, 1);        // verde: ok, pagato, disponibile
         nfColoreNeutro = RGBA(158, 158, 158, 1);   // grigio: neutro, disdetto, da pagare
     OnStart: |-
-        =IfError(
+        =IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.stand', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.stand', true)), 0, 1)));
+        IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.listino', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.listino', true)), 0, 1)));
+        IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.preventivo', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.preventivo', true)), 0, 1)));
+        IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.riga_preventivo', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.riga_preventivo', true)), 0, 1)));
+        IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.contratto', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.contratto', true)), 0, 1)));
+        IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.riga_contratto', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.riga_contratto', true)), 0, 1)));
+        IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.pagamento', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.pagamento', true)), 0, 1)));
+        IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.variazione_contratto', true)), 0, 1)),
+                Set(gblSveglia, If(IsBlank(LookUp('arcade.variazione_contratto', true)), 0, 1)));
+        
+        IfError(ClearCollect(colEspositori, Sort('arcade.espositore', ragione_sociale)),
+                ClearCollect(colEspositori, Sort('arcade.espositore', ragione_sociale)));
+        IfError(ClearCollect(colEdizioni, Sort('arcade.edizione', id_edizione, SortOrder.Descending)),
+                ClearCollect(colEdizioni, Sort('arcade.edizione', id_edizione, SortOrder.Descending)));
+        
+        IfError(
           Set(gblUtente, LookUp('arcade.utente', Lower(email) = Lower(User().Email))),
           Set(gblUtente, LookUp('arcade.utente', Lower(email) = Lower(User().Email)))
         );
-        ClearCollect(colEspositori, Sort('arcade.espositore', ragione_sociale));
-        ClearCollect(colEdizioni, Sort('arcade.edizione', id_edizione, SortOrder.Descending));
-        Set(gblUtente, LookUp('arcade.utente', Lower(email) = Lower(User().Email)));
-        // ruolo dell'utente collegato; "nessuno" se l'e-mail non è nella tabella utente
-        Set(gblRuolo, Coalesce(gblUtente.ruolo, "nessuno"));
-        // matrice dei permessi: è l'unico punto da cambiare se cambiano le regole
+        
+        
+        Set(gblRuolo, IfError(Coalesce(gblUtente.ruolo, "nessuno"), "nessuno"));
         Set(gblPuo, {
             entrare:    gblRuolo in ["commerciale", "direttore_commerciale", "amministrazione"],
             preventivi: gblRuolo in ["commerciale", "direttore_commerciale"],

@@ -37,6 +37,7 @@ Thumbs.db
 # Power Platform: si versionano i sorgenti, non i binari
 powerplatform/**/*.msapp
 powerplatform/**/Connections/
+.restyling/
 
 # Power Platform: si versionano i sorgenti, non i binari
 powerplatform/**/*.msapp

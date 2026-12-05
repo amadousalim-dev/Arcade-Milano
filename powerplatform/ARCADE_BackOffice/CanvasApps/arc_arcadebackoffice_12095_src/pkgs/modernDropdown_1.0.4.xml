@@ -1,86 +1,45 @@
-<widget xmlns="http://openajax.org/metadata" xmlns:appMagic="http://schemas.microsoft.com/appMagic" spec="1.0" id="http://microsoft.com/appmagic/modernCombobox" name="modernCombobox" jsClass="AppMagic.Controls.ModernComboboxControl" version="1.1.2" styleable="true" enabledForFeatureGate="Controls.ModernComboboxControl" runtimeCost="1">
+<widget xmlns="http://openajax.org/metadata" xmlns:appMagic="http://schemas.microsoft.com/appMagic" spec="1.0" id="http://microsoft.com/appmagic/modernDropdown" name="modernDropdown" jsClass="AppMagic.Controls.ModernDropdownControl" version="1.0.4" styleable="true" enabledForFeatureGate="Controls.ModernDropdownControl" runtimeCost="1">
   <author name="Microsoft AppMagic" />
-  <license type="text/html"><![CDATA[<p>TODO:  Need license text here.</p>]]></license>
-  <description><![CDATA[Modern Fluent v9 Combobox control.]]></description>
+  <license type="text/html"><![CDATA[<p>Copyright (C) Microsoft Corporation. All rights reserved.</p>]]></license>
+  <description><![CDATA[Modern Fluent v9 Dropdown control (single-select).]]></description>
   <requires>
     <require type="javascript" src="/openSource/modified/pcfplatformlibs/fluent_9_4_0.js" />
     <require type="javascript" src="/ctrllib/shared/js/PowerAppsControlsFluentIcons.js" />
-    <require type="javascript" src="js/modernCombobox.js" />
+    <require type="javascript" src="js/modernDropdown.js" />
     <require type="other" src="/ctrllib/combobox/data/ComboBoxSample.xlsx" authoringOnly="true" />
   </requires>
   <appMagic:capabilities contextualViewsEnabled="true" autoDisabledViewState="true" isVersionFlexible="true" passThisItemThrough="true" supportsResettableProperties="true" />
   <appMagic:accessibilityChecks controlIsInteractive="true" />
   <content><![CDATA[]]></content>
   <properties>
-    <property name="ItemDisplayText" localizedName="##combobox_ItemDisplayText##" datatype="string" direction="in" defaultValue="ThisItem.Value1" isExpr="true">
+    <property name="ItemDisplayText" localizedName="##dropdown_ItemDisplayText##" datatype="string" direction="in" defaultValue="ThisItem.Value1" isExpr="true">
       <title>Display label text</title>
       <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_ItemDisplayText_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_ItemDisplayText_Tooltip##</appMagic:tooltip>
+      <appMagic:displayName>##dropdown_ItemDisplayText_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##dropdown_ItemDisplayText_Tooltip##</appMagic:tooltip>
       <appMagic:isConstrainedToSimpleExpressions />
       <appMagic:selfThisItemScopeAccess />
       <appMagic:autoBind>true</appMagic:autoBind>
     </property>
-    <property name="Items" localizedName="##combobox_Items##" datatype="Array" direction="in" isPrimaryInputProperty="true">
+    <property name="Items" localizedName="##dropdown_Items##" datatype="Array" direction="in" isPrimaryInputProperty="true">
       <title>List items</title>
       <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_Items_DisplayName##</appMagic:displayName>
+      <appMagic:displayName>##dropdown_Items_DisplayName##</appMagic:displayName>
       <appMagic:sampleDataSource name="ComboBoxSample" location="/ctrllib/combobox/data/ComboBoxSample.xlsx" />
-      <appMagic:tooltip>##combobox_Items_Tooltip##</appMagic:tooltip>
+      <appMagic:tooltip>##dropdown_Items_Tooltip##</appMagic:tooltip>
       <appMagic:thisItemInput />
     </property>
-    <property name="DefaultSelectedItems" localizedName="##combobox_DefaultSelectedItems##" datatype="Array" direction="in" isTypeBoundToPrimaryInput="true">
-      <title>Default selected items</title>
+    <property name="Default" localizedName="##dropdown_Default##" datatype="object" direction="in" isTypeBoundToPrimaryInput="true">
+      <title>Default selected item</title>
       <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_DefaultSelectedItems_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_DefaultSelectedItems_Tooltip##</appMagic:tooltip>
+      <appMagic:displayName>##dropdown_Default_DisplayName##</appMagic:displayName>
+      <appMagic:tooltip>##dropdown_Default_Tooltip##</appMagic:tooltip>
     </property>
-    <property name="SelectedItems" localizedName="##combobox_SelectedItems##" datatype="Array" direction="out" supportsAutomation="true">
-      <title>Selected items in the control</title>
-      <appMagic:passThroughReference filtered="true">Items</appMagic:passThroughReference>
-      <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_SelectedItems_DisplayName##</appMagic:displayName>
-      <appMagic:excludeFromReachability />
-    </property>
-    <property name="Selected" localizedName="##combobox_Selected##" datatype="object" direction="out" supportsAutomation="true">
+    <property name="Selected" localizedName="##dropdown_Selected##" datatype="object" direction="out" supportsAutomation="true">
       <title>Selected item that is going to be passed through</title>
       <appMagic:passThroughReference>Items</appMagic:passThroughReference>
       <appMagic:category>data</appMagic:category>
       <appMagic:excludeFromReachability />
-    </property>
-    <property name="SearchText" localizedName="##combobox_SearchText##" datatype="String" direction="out">
-      <title>Text used to search the list of items.</title>
-      <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_SearchText_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_SearchText_Tooltip##</appMagic:tooltip>
-    </property>
-    <property name="InputTextPlaceholder" localizedName="##combobox_InputTextPlaceholder##" datatype="String" defaultValue="##combobox_FindItemsText##">
-      <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_InputTextPlaceholder_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_InputTextPlaceholder_Tooltip##</appMagic:tooltip>
-    </property>
-    <property name="MultiValueDelimiter" localizedName="##combobox_MultiValueDelimiter##" datatype="String" defaultValue=", ">
-      <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_MultiValueDelimiter_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_MultiValueDelimiter_Tooltip##</appMagic:tooltip>
-    </property>
-    <property name="SelectMultiple" localizedName="##combobox_SelectMultiple##" datatype="Boolean" defaultValue="true" direction="in">
-      <title>SelectMultiple</title>
-      <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_SelectMultiple_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_SelectMultiple_Tooltip##</appMagic:tooltip>
-    </property>
-    <property name="IsSearchable" localizedName="##combobox_IsSearchable##" datatype="Boolean" defaultValue="true" direction="in">
-      <title>IsSearchable</title>
-      <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_IsSearchable_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_IsSearchable_Tooltip##</appMagic:tooltip>
-    </property>
-    <property name="DelayOutput" localizedName="##combobox_DelayOutput##" datatype="Boolean" defaultValue="false" direction="in" isExpr="true">
-      <title>DelayOutput</title>
-      <appMagic:category>data</appMagic:category>
-      <appMagic:displayName>##combobox_DelayOutput_DisplayName##</appMagic:displayName>
-      <appMagic:tooltip>##combobox_DelayOutput_Tooltip##</appMagic:tooltip>
     </property>
   </properties>
   <appMagic:includeProperties>
@@ -88,7 +47,6 @@
     <appMagic:includeProperty name="AccessibleLabel" />
     <appMagic:includeProperty name="ValidationState" />
     <appMagic:includeProperty name="Required" direction="in" />
-    <appMagic:includeProperty name="AllowExternalSelectedItems" direction="in" defaultValue="true" />
     <appMagic:includeProperty name="ContentLanguage" />
     <!-- Design -->
     <appMagic:includeProperty name="Appearance" />
@@ -128,16 +86,9 @@
   </appMagic:includeProperties>
   <!--Property Dependencies -->
   <appMagic:propertyDependencies>
-    <appMagic:propertyDependency input="Items" output="SelectedItems" />
     <appMagic:propertyDependency input="Items" output="Selected" />
-    <appMagic:propertyDependency input="DefaultSelectedItems" output="SelectedItems" />
-    <appMagic:propertyDependency input="DefaultSelectedItems" output="Selected" />
-    <appMagic:propertyDependency input="Required" output="SelectedItems" />
+    <appMagic:propertyDependency input="Default" output="Selected" />
     <appMagic:propertyDependency input="Required" output="Selected" />
-    <appMagic:propertyDependency input="SelectMultiple" output="SelectedItems" />
-    <appMagic:propertyDependency input="SelectMultiple" output="Selected" />
-    <appMagic:propertyDependency input="AllowExternalSelectedItems" output="SelectedItems" />
-    <appMagic:propertyDependency input="AllowExternalSelectedItems" output="Selected" />
   </appMagic:propertyDependencies>
   <appMagic:insertMetadata>
     <appMagic:category name="Input" priority="20" />
@@ -151,12 +102,15 @@
       <appMagic:configureCdsViews propertyToReplace="Items" />
       <appMagic:configureProperty propertyInvariantName="DependentItems" ruleToSet="Items" shouldAutoBind="true" computedValueType="DataSourceName" />
       <appMagic:property name="ItemDisplayText" />
-      <appMagic:property name="DefaultSelectedItems" />
+      <appMagic:property name="Default" />
+    </appMagic:section>
+    <!-- Theme -->
+    <appMagic:section type="ThemeSection">
+      <appMagic:property name="Appearance" />
+      <appMagic:property name="BasePaletteColor" displayType="ColorPalette" />
     </appMagic:section>
     <!-- Behavior -->
     <appMagic:section type="BehaviorSection">
-      <appMagic:property name="SelectMultiple" />
-      <appMagic:property name="IsSearchable" />
       <appMagic:property name="DisplayMode" />
       <appMagic:property name="Visible" />
     </appMagic:section>
@@ -177,10 +131,8 @@
         <appMagic:property name="PaddingLeft" labelOverride="##Padding_Left_Title##" />
       </appMagic:propertyGroup>
     </appMagic:section>
-    <!-- Style and Theme -->
+    <!-- Styles -->
     <appMagic:section type="StyleAndThemeSection">
-      <appMagic:property name="Appearance" />
-      <appMagic:property name="BasePaletteColor" displayType="ColorPalette" />
       <appMagic:property name="Font" displayType="FontEnum" showInFloatie="true" />
       <appMagic:property name="Size" labelOverride="##FontSize_Property##" showInFloatie="true" />
       <appMagic:property name="Color" showInFloatie="true" />
@@ -204,13 +156,16 @@
       </appMagic:propertyGroup>
     </appMagic:section>
   </appMagic:displayMetadata>
-  <appMagic:conversion from="1.0.0" to="1.1.0">
-    <appMagic:conversionAction type="add" name="AllowExternalSelectedItems" />
+  <appMagic:conversion from="1.0.0" to="1.0.1">
+    <!-- display metadata update: removed non-existent IsSearchable property from behavior section -->
   </appMagic:conversion>
-  <appMagic:conversion from="1.1.0" to="1.1.1">
+  <appMagic:conversion from="1.0.1" to="1.0.2">
     <!-- Metadata update: add isResettableToManifestDefault and isLinkableToParentTheme attributes to BasePaletteColor -->
   </appMagic:conversion>
-  <appMagic:conversion from="1.1.1" to="1.1.2">
-    <!-- Metadata update: added supportsAutomation="true" to the SelectedItems and Selected properties -->
+  <appMagic:conversion from="1.0.2" to="1.0.3">
+    <!-- Metadata update: added supportsAutomation="true" to the Selected property -->
+  </appMagic:conversion>
+  <appMagic:conversion from="1.0.3" to="1.0.4">
+    <!-- Metadata only: separate Theme presets from Styles. -->
   </appMagic:conversion>
 </widget>

@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.135" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00135">
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.135" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00147">
   <Entities />
   <Roles />
   <Workflows />
@@ -14,6 +14,25 @@
   <CanvasApps />
   <Connectors />
   <connectionreferences>
+    <connectionreference connectionreferencelogicalname="arc_sharedmpet5farcade20supabase20rest5f7a398d02ce005cad_a5008">
+      <connectionreferencedisplayname>sharedmpet5farcade20supabase20rest5f7a398d02ce005cad_a5008</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0</connectorid>
+      <customconnectorid>
+        <connectorid>b717470f-a0c5-4e12-887e-4cd600a0deaf</connectorid>
+      </customconnectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
+    <connectionreference connectionreferencelogicalname="arc_sharedoffice365_9d325">
+      <connectionreferencedisplayname>sharedoffice365_9d325</connectionreferencedisplayname>
+      <connectorid>/providers/Microsoft.PowerApps/apis/shared_office365</connectorid>
+      <iscustomizable>1</iscustomizable>
+      <promptingbehavior>0</promptingbehavior>
+      <statecode>0</statecode>
+      <statuscode>1</statuscode>
+    </connectionreference>
     <connectionreference connectionreferencelogicalname="arc_sharedpostgresql_9d678">
       <connectionreferencedisplayname>PostgreSQL ARCADE_BackOffice-9d678</connectionreferencedisplayname>
       <connectorid>/providers/Microsoft.PowerApps/apis/shared_postgresql</connectorid>

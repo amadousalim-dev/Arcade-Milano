@@ -74,7 +74,7 @@ Screens:
                         Size: =nfDimTitolo
                         Text: ="Contratti"
                   - drpEdizioneContr:
-                      Control: ModernDropdown@1.0.3
+                      Control: ModernDropdown@1.0.4
                       Properties:
                         AccessibleLabel: ="1"
                         Default: =LookUp(colEdizioni, id_edizione = EdizioneSel.id_edizione)
@@ -86,7 +86,7 @@ Screens:
                         X: =719
                         Y: =33
                   - drpFiltroPag:
-                      Control: ModernDropdown@1.0.3
+                      Control: ModernDropdown@1.0.4
                       Properties:
                         AccessibleLabel: ="1"
                         Default: |-
@@ -120,7 +120,7 @@ Screens:
                   RadiusTopRight: =nfRaggio
                 Children:
                   - txtCercaContr:
-                      Control: ModernTextInput@1.1.3
+                      Control: ModernTextInput@1.1.4
                       Properties:
                         FillPortions: =2
                         LayoutMinHeight: =16

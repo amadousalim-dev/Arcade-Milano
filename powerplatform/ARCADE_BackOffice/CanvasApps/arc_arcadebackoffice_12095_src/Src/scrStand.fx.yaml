@@ -39,18 +39,37 @@ scrStand As screen:
                 IfError(Refresh('arcade.contratto'), Refresh('arcade.contratto'));
               IfError(Refresh('arcade.preventivo'), Refresh('arcade.preventivo'));
               // stand che esistono in quell'edizione (attivo_dal <= anno)
-              ClearCollect(colStandEd, Filter('arcade.stand', attivo_dal <= ed.id_edizione));
+              IfError(
+              ClearCollect(colStandEd, Filter('arcade.stand', attivo_dal <= ed.id_edizione)),
+              ClearCollect(colStandEd, Filter('arcade.stand', attivo_dal <= ed.id_edizione))
+            );
               // contratti attivi dell'edizione: rendono lo stand "venduto"
+              IfError(
               ClearCollect(colContrattiAttivi,
-                Filter('arcade.contratto', id_edizione = ed.id_edizione && stato = "attivo"));
+                Filter('arcade.contratto', id_edizione = ed.id_edizione && stato = "attivo")),
+              ClearCollect(colContrattiAttivi,
+                Filter('arcade.contratto', id_edizione = ed.id_edizione && stato = "attivo"))
+            ); Set(gblNumApprovazioni, CountRows(Filter(colPreventiviAperti, stato = "in_approvazione")));
               // preventivi che bloccano lo stand (la bozza non blocca)
+              IfError(
               ClearCollect(colPreventiviAperti,
                 Filter('arcade.preventivo', id_edizione = ed.id_edizione &&
                   (stato = "in_approvazione" ||
-                   (stato = "inviato" && valido_fino >= Today()))));
+                   (stato = "inviato" && valido_fino >= Today())))),
+              ClearCollect(colPreventiviAperti,
+                Filter('arcade.preventivo', id_edizione = ed.id_edizione &&
+                  (stato = "in_approvazione" ||
+                   (stato = "inviato" && valido_fino >= Today()))))
+            );
               // stand venduti l'anno prima: servono alla prelazione
+              IfError(
               ClearCollect(colVendutiPrec,
-                Filter('arcade.contratto', id_edizione = ed.id_edizione - 1 && stato = "attivo"));
+                Filter('arcade.contratto', id_edizione = ed.id_edizione - 1 && stato = "attivo")),
+              ClearCollect(colVendutiPrec,
+                Filter('arcade.contratto', id_edizione = ed.id_edizione - 1 && stato = "attivo"))
+            );
+              IfError(
+              ClearCollect(colListino, Filter('arcade.listino', id_edizione = ed.id_edizione)),
               ClearCollect(colListino, Filter('arcade.listino', id_edizione = ed.id_edizione))
             );
             ClearCollect(colStatoStand,
@@ -80,7 +99,7 @@ scrStand As screen:
                   id_preventivo: p.id_preventivo,
                   prezzo_listino: If(IsBlank(prezzoMq), Blank(), Round(s.mq * prezzoMq * (1 + pctMagg), 2)),
                   imponibile_contratto: c.imponibile_eur
-                })))
+                }))))
         Size: =0
         Text: ="Pulsante"
         Visible: =false
@@ -265,6 +284,7 @@ scrStand As screen:
             RadiusBottomRight: =8
             RadiusTopLeft: =8
             RadiusTopRight: =8
+            Visible: =false
             Width: =72
             X: =16
             Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
@@ -690,9 +710,7 @@ scrStand As screen:
         Height: =43
         OnSelect: =Navigate(scrApprovazioni)
         Size: =0
-        Text: |-
-            ="Approvazioni (" & CountRows(Filter('arcade.preventivo',
-                         id_edizione = EdizioneSel.id_edizione && stato = "in_approvazione")) & ")"
+        Text: ="Approvazioni (" & Coalesce(gblNumApprovazioni, 0) & ")"
         Visible: =gblPuo.approvare && drpEdizione.Selected.id_edizione = EdizioneSel.id_edizione
         Width: =145
         X: =961
@@ -714,4 +732,26 @@ scrStand As screen:
         X: =710
         Y: =138
         ZIndex: =24
+
+    Timer1 As timer:
+        AutoStart: =true
+        BorderColor: =App.Theme.Colors.Primary
+        Color: =App.Theme.Colors.PrimaryForeground
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Duration: =2000
+        Fill: =App.Theme.Colors.Primary
+        Font: =App.Theme.Font
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =App.Theme.Colors.Darker10
+        OnTimerEnd: =If(gblPuo.entrare && (IsEmpty(colListino) || IsEmpty(colStandEd)), Select(btnCalcolaStati))
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =App.Theme.Colors.Darker40
+        Visible: =false
+        X: =903
+        Y: =696
+        ZIndex: =25
 

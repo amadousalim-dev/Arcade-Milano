@@ -14,7 +14,17 @@ Screens:
         =Refresh('arcade.preventivo');
         ClearCollect(colInApprovazione,
           Filter('arcade.preventivo',
-            id_edizione = EdizioneSel.id_edizione && stato = "in_approvazione"))
+            id_edizione = EdizioneSel.id_edizione && stato = "in_approvazione"));
+        If(gblPuo.approvare,
+          IfError(
+            Clear(colAppRighe);
+            ForAll(colInApprovazione As p,
+              Collect(colAppRighe, Filter('arcade.riga_preventivo', id_preventivo = p.id_preventivo))),
+            Clear(colAppRighe);
+            ForAll(colInApprovazione As p,
+              Collect(colAppRighe, Filter('arcade.riga_preventivo', id_preventivo = p.id_preventivo)))
+          )
+        );
     Children:
       - ScreenContainer2:
           Control: GroupContainer@1.5.0
@@ -242,9 +252,7 @@ Screens:
                             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
                             Properties:
                               Fill: =nfColoreSuperficie
-                              Items: |-
-                                =Sort(Filter('arcade.riga_preventivo',
-                                                      id_preventivo = galApprovazioni.Selected.id_preventivo), riga)
+                              Items: =Sort(Filter(colAppRighe, id_preventivo = galApprovazioni.Selected.id_preventivo), riga)
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                             Children:
@@ -360,11 +368,20 @@ Screens:
                               LayoutMinHeight: =16
                               LayoutMinWidth: =16
                               OnSelect: |-
-                                =Refresh('arcade.preventivo');
-                                UpdateContext({ locApprovaOk: true });
-                                With({ p: LookUp('arcade.preventivo', id_preventivo = galApprovazioni.Selected.id_preventivo) },
-                                  // il preventivo nel frattempo è cambiato (rimandato, già approvato)?
-                                  If(p.stato <> "in_approvazione",
+                                =UpdateContext({ locApprovaOk: true });
+
+                                IfError(
+                                  UpdateContext({ locApprPrev: LookUp('arcade.preventivo', id_preventivo = galApprovazioni.Selected.id_preventivo) }),
+                                  UpdateContext({ locApprPrev: LookUp('arcade.preventivo', id_preventivo = galApprovazioni.Selected.id_preventivo) })
+                                );
+
+                                With({ p: locApprPrev },
+                                  If(
+                                    IsBlank(p),
+                                    UpdateContext({ locApprovaOk: false });
+                                    Notify("Non riesco a leggere il preventivo: riprova tra qualche secondo", NotificationType.Error),
+
+                                    p.stato <> "in_approvazione",
                                     UpdateContext({ locApprovaOk: false });
                                     RemoveIf(colInApprovazione, id_preventivo = p.id_preventivo);
                                     Notify("Il preventivo non è più in approvazione", NotificationType.Warning),
@@ -382,10 +399,18 @@ Screens:
                                       Notify("Approvazione non riuscita: " & FirstError.Message, NotificationType.Error)
                                     )
                                   );
-                                  // esito: solo se l'approvazione è riuscita tolgo dall'elenco, avviso e torno agli stand
                                   If(locApprovaOk,
                                     RemoveIf(colInApprovazione, id_preventivo = p.id_preventivo);
-                                    Notify("Preventivo n. " & p.id_preventivo & " approvato e inviato", NotificationType.Success);
+                                    IfError(
+                                      UpdateContext({ locEsitoMail: Invia_preventivo.Run(Text(p.id_preventivo)) }),
+                                      UpdateContext({ locEsitoMail: { esito: "errore", messaggio: "chiamata al flusso non riuscita" } })
+                                    );
+                                    If(locEsitoMail.esito = "ok",
+                                      Notify("Preventivo n. " & p.id_preventivo & " approvato e inviato. " & locEsitoMail.messaggio,
+                                             NotificationType.Success),
+                                      Notify("Preventivo n. " & p.id_preventivo & " approvato, ma l'e-mail non è partita: " &
+                                             locEsitoMail.messaggio & ". Il preventivo resta valido: avvisa il commerciale o riprova.",
+                                             NotificationType.Warning));
                                     Navigate(scrStand, ScreenTransition.Fade)
                                   )
                                 )
@@ -411,7 +436,6 @@ Screens:
                                     UpdateContext({ locRimandaOk: false });
                                     Notify("Operazione non riuscita: " & FirstError.Message, NotificationType.Error)
                                   );
-                                  // esito: solo se il rimando è riuscito tolgo dall'elenco, avviso e torno agli stand
                                   If(locRimandaOk,
                                     RemoveIf(colInApprovazione, id_preventivo = p.id_preventivo);
                                     Notify("Preventivo n. " & p.id_preventivo & " rimandato in bozza: lo stand torna libero",

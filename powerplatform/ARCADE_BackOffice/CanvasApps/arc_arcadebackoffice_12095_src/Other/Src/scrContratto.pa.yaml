@@ -11,12 +11,29 @@ Screens:
     Properties:
       Fill: =nfColoreSfondo
       OnVisible: |-
-        =Refresh('arcade.contratto'); Refresh('arcade.riga_contratto'); Refresh('arcade.pagamento');
-        Set(gblContratto, LookUp('arcade.contratto', id_contratto = gblIdContratto));
+        =// Pagamenti scritti dal flusso 1.9: aggiorno la cache, ignorando un eventuale errore a freddo
+        IfError(Refresh('arcade.pagamento'), true);
+        // Contratto, con ripetizione
+        IfError(
+            Set(gblContratto, LookUp('arcade.contratto', id_contratto = gblIdContratto)),
+            Set(gblContratto, LookUp('arcade.contratto', id_contratto = gblIdContratto))
+        );
+        // Data di apertura dalla collezione già caricata in OnStart
         Set(gblApertura, LookUp(colEdizioni, id_edizione = gblContratto.id_edizione).data_inizio);
-        ClearCollect(colPagContratto,
-          ShowColumns(Filter('arcade.pagamento', id_contratto = gblIdContratto),
-            id_pagamento, id_contratto, tipo, importo, scadenza, pagato_il, data_dedotta, annullato))
+        // Righe del contratto, con ripetizione
+        IfError(
+            ClearCollect(colRigheContratto, Filter('arcade.riga_contratto', id_contratto = gblIdContratto)),
+            ClearCollect(colRigheContratto, Filter('arcade.riga_contratto', id_contratto = gblIdContratto))
+        );
+        // Pagamenti del contratto, con ripetizione
+        IfError(
+            ClearCollect(colPagContratto,
+                ShowColumns(Filter('arcade.pagamento', id_contratto = gblIdContratto),
+                    id_pagamento, id_contratto, tipo, importo, scadenza, pagato_il, data_dedotta, annullato)),
+            ClearCollect(colPagContratto,
+                ShowColumns(Filter('arcade.pagamento', id_contratto = gblIdContratto),
+                    id_pagamento, id_contratto, tipo, importo, scadenza, pagato_il, data_dedotta, annullato))
+        )
     Children:
       - btnIndietroContr:
           Control: Classic/Icon@2.5.0

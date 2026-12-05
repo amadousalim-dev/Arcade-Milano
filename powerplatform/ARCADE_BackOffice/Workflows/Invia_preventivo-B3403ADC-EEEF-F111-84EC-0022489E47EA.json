@@ -1,0 +1,395 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "arc_sharedmpet5farcade20supabase20rest5f7a398d02ce005cad_a5008"
+        },
+        "api": {
+          "name": "shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0",
+          "logicalName": "mpet_5Farcade-20supabase-20rest"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "arc_sharedoffice365_9d325"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "167e552e-0049-43d9-b02d-be4cf140eb5e"
+          },
+          "type": "Request",
+          "kind": "PowerAppV2",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "description": "Id del preventivo già in stato «inviato»",
+                  "title": "id_preventivo",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Inizializza_EmailTest": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "c1a5d003-adb3-48b6-af17-6577a11a28d5"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varEmailTest",
+                "type": "string",
+                "value": "test@example.com"
+              }
+            ]
+          }
+        },
+        "Prova": {
+          "actions": {
+            "LeggiPreventivo": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "868541be-d5d8-4a9c-8e55-3e1acd707445"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+                  "operationId": "LeggiRighe",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0"
+                },
+                "parameters": {
+                  "tabella": "preventivo",
+                  "select": "id_preventivo,id_edizione,id_espositore,codice_stand,sconto_pct,imponibile_eur,aliquota_iva,stato,valido_fino",
+                  "and": "(id_preventivo.eq.@{trim(triggerBody()?['text'])})",
+                  "Accept-Profile": "arcade"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Preventivo": {
+              "runAfter": {
+                "LeggiPreventivo": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "f8f7f20f-d331-4b64-af7e-72b8358562f9"
+              },
+              "type": "Compose",
+              "inputs": "@first(body('LeggiPreventivo'))"
+            },
+            "Controlla_preventivo": {
+              "actions": {
+                "LeggiEspositore": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "d4182d83-21df-4847-90b8-95fa74f9431e"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+                      "operationId": "LeggiRighe",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0"
+                    },
+                    "parameters": {
+                      "tabella": "espositore",
+                      "select": "ragione_sociale,email_referente",
+                      "and": "(id_espositore.eq.@{outputs('Preventivo')?['id_espositore']})",
+                      "Accept-Profile": "arcade"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "LeggiRighePreventivo": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "e2f576bd-f76b-4352-9b35-fc0979437b84"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_mpet-5farcade-20supabase-20rest-5f7a398d02ce005cad",
+                      "operationId": "LeggiRighe",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_mpet-5farcade-20supabase-20rest-5f130e0b49bf8ce5b0"
+                    },
+                    "parameters": {
+                      "tabella": "riga_preventivo",
+                      "select": "riga,codice_voce,descrizione,quantita,importo_eur",
+                      "and": "(id_preventivo.eq.@{outputs('Preventivo')?['id_preventivo']})",
+                      "Accept-Profile": "arcade"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Importi": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "6e68a009-bf92-4176-b9bb-4bf0959f728b"
+                  },
+                  "type": "Compose",
+                  "inputs": {
+                    "imponibile": "@float(outputs('Preventivo')?['imponibile_eur'])",
+                    "aliquota": "@float(coalesce(outputs('Preventivo')?['aliquota_iva'], 0.22))",
+                    "iva": "@float(formatNumber(mul(float(outputs('Preventivo')?['imponibile_eur']), float(coalesce(outputs('Preventivo')?['aliquota_iva'], 0.22))), '0.00', 'en-US'))"
+                  }
+                },
+                "Destinatario": {
+                  "runAfter": {
+                    "LeggiEspositore": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "2bc9bbc6-689e-47a1-9ff2-5846e4398e94"
+                  },
+                  "type": "Compose",
+                  "inputs": "@if(empty(variables('varEmailTest')), first(body('LeggiEspositore'))?['email_referente'], variables('varEmailTest'))"
+                },
+                "Righe_per_tabella": {
+                  "runAfter": {
+                    "LeggiRighePreventivo": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "7ed6e366-dc92-4293-b884-5a5627c726ce"
+                  },
+                  "type": "Select",
+                  "inputs": {
+                    "from": "@sort(body('LeggiRighePreventivo'), 'riga')",
+                    "select": {
+                      "Voce": "@coalesce(item()?['descrizione'], item()?['codice_voce'])",
+                      "Quantità": "@formatNumber(float(item()?['quantita']), '0.##', 'it-IT')",
+                      "Importo (€)": "@formatNumber(float(item()?['importo_eur']), 'N2', 'it-IT')"
+                    }
+                  }
+                },
+                "Tabella_righe": {
+                  "runAfter": {
+                    "Righe_per_tabella": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "87098a22-efd2-4c09-98cf-74696c556e3c"
+                  },
+                  "type": "Table",
+                  "inputs": {
+                    "from": "@body('Righe_per_tabella')",
+                    "format": "HTML"
+                  }
+                },
+                "InviaEmail": {
+                  "runAfter": {
+                    "Destinatario": [
+                      "Succeeded"
+                    ],
+                    "Importi": [
+                      "Succeeded"
+                    ],
+                    "Tabella_righe": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "d84668d4-d824-4eda-bbd0-50e2bd04546f"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_office365",
+                      "operationId": "SendEmailV2",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365"
+                    },
+                    "parameters": {
+                      "emailMessage/To": "@{outputs('Destinatario')}",
+                      "emailMessage/Subject": "ARCADE Milano @{outputs('Preventivo')?['id_edizione']} – Preventivo n. @{outputs('Preventivo')?['id_preventivo']} per lo stand @{outputs('Preventivo')?['codice_stand']}",
+                      "emailMessage/Body": "<p>Gentile @{first(body('LeggiEspositore'))?['ragione_sociale']},</p><p>le inviamo il preventivo n. @{outputs('Preventivo')?['id_preventivo']} per lo stand <b>@{outputs('Preventivo')?['codice_stand']}</b> di ARCADE Milano @{outputs('Preventivo')?['id_edizione']}.</p>@{body('Tabella_righe')}<p>@{if(greater(float(coalesce(outputs('Preventivo')?['sconto_pct'], 0)), 0), concat('Sconto applicato: ', formatNumber(mul(float(outputs('Preventivo')?['sconto_pct']), 100), '0.#', 'it-IT'), '%<br>'), '')}Imponibile: € @{formatNumber(outputs('Importi')?['imponibile'], 'N2', 'it-IT')}<br>IVA @{formatNumber(mul(outputs('Importi')?['aliquota'], 100), '0', 'it-IT')}%: € @{formatNumber(outputs('Importi')?['iva'], 'N2', 'it-IT')}<br><b>Totale: € @{formatNumber(add(outputs('Importi')?['imponibile'], outputs('Importi')?['iva']), 'N2', 'it-IT')}</b></p><p>Il preventivo è valido fino al <b>@{formatDateTime(outputs('Preventivo')?['valido_fino'], 'dd/MM/yyyy')}</b>. Per accettarlo risponda a questa e-mail o contatti il suo referente commerciale.</p><p>Cordiali saluti,<br>Ufficio commerciale – ARCADE Milano</p>",
+                      "emailMessage/Importance": "Normal"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Risposta_ok": {
+                  "runAfter": {
+                    "InviaEmail": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "6eb456bd-1c5c-4faf-b6f5-46cd8b4f89f0"
+                  },
+                  "type": "Response",
+                  "kind": "PowerApp",
+                  "inputs": {
+                    "statusCode": 200,
+                    "body": {
+                      "esito": "ok",
+                      "messaggio": "@{concat('E-mail del preventivo ', string(outputs('Preventivo')?['id_preventivo']), ' inviata a ', outputs('Destinatario'))}"
+                    },
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "esito": {
+                          "title": "esito",
+                          "x-ms-dynamically-added": true,
+                          "type": "string"
+                        },
+                        "messaggio": {
+                          "title": "messaggio",
+                          "x-ms-dynamically-added": true,
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Preventivo": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Risposta_non_inviabile": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "cba1ddd8-6568-40fa-9e38-f077a452cc33"
+                    },
+                    "type": "Response",
+                    "kind": "PowerApp",
+                    "inputs": {
+                      "statusCode": 200,
+                      "body": {
+                        "esito": "errore",
+                        "messaggio": "@{if(empty(body('LeggiPreventivo')), concat('Preventivo ', trim(triggerBody()?['text']), ' non trovato'), concat('Il preventivo è in stato «', string(outputs('Preventivo')?['stato']), '»: l''e-mail parte solo per i preventivi inviati'))}"
+                      },
+                      "schema": {
+                        "type": "object",
+                        "properties": {
+                          "esito": {
+                            "title": "esito",
+                            "x-ms-dynamically-added": true,
+                            "type": "string"
+                          },
+                          "messaggio": {
+                            "title": "messaggio",
+                            "x-ms-dynamically-added": true,
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": "@and(not(empty(body('LeggiPreventivo'))), equals(outputs('Preventivo')?['stato'], 'inviato'))",
+              "metadata": {
+                "operationMetadataId": "db2388af-612e-4c8e-af5e-a2247adf157a"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Inizializza_EmailTest": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "d5087987-ac56-4cfa-86fe-c32c90f067a6"
+          },
+          "type": "Scope"
+        },
+        "Filtra_errori": {
+          "runAfter": {
+            "Prova": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "21b703bb-9085-4659-a3bd-a39a200f7474"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@result('Prova')",
+            "where": "@equals(item()?['status'], 'Failed')"
+          }
+        },
+        "Risposta_errore": {
+          "runAfter": {
+            "Filtra_errori": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "4dc8bbd4-03df-48a3-bfcc-54e42e1b31b4"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "esito": "errore",
+              "messaggio": "@{concat('Invio non riuscito: ', string(coalesce(first(body('Filtra_errori'))?['error']?['message'], 'errore durante la lettura o l''invio dell''e-mail. Il preventivo resta inviato: si può riprovare.')))}"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "esito": {
+                  "title": "esito",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                },
+                "messaggio": {
+                  "title": "messaggio",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputs": {}
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

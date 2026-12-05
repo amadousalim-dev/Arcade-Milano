@@ -172,7 +172,7 @@ Screens:
                   X: =86
                   Y: =139
       - drpTipoVoce:
-          Control: ModernDropdown@1.0.3
+          Control: ModernDropdown@1.0.4
           Properties:
             Default: |-
               ={Value: "Tutti"}

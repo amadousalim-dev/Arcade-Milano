@@ -6,15 +6,21 @@ scrPreventivo As screen:
     Fill: =nfColoreSfondo
     LoadingSpinnerColor: =App.Theme.Colors.Primary
     OnVisible: |-
-        =// listino dell'edizione delle vendite, colonne esplicite
-        ClearCollect(colListinoVend,
-          ShowColumns(Filter('arcade.listino', id_edizione = EdizioneSel.id_edizione),
-            codice_voce, descrizione, tipo_voce, unita, prezzo_unitario,
-            quantita_disponibile, codice_padiglione_vincolo));
+        =// listino dell'edizione delle vendite, colonne esplicite (con un secondo tentativo)
+        IfError(
+          ClearCollect(colListinoVend,
+            ShowColumns(Filter('arcade.listino', id_edizione = EdizioneSel.id_edizione),
+              codice_voce, descrizione, tipo_voce, unita, prezzo_unitario,
+              quantita_disponibile, codice_padiglione_vincolo)),
+          ClearCollect(colListinoVend,
+            ShowColumns(Filter('arcade.listino', id_edizione = EdizioneSel.id_edizione),
+              codice_voce, descrizione, tipo_voce, unita, prezzo_unitario,
+              quantita_disponibile, codice_padiglione_vincolo))
+        );
         
         If(IsBlank(gblIdPreventivo),
         
-          // ===== NUOVO: righe automatiche dal listino =====
+        
           With({
             area: LookUp(colListinoVend, codice_voce = "SPAZIO-" & gblStand.codice_padiglione),
             magg: LookUp(colListinoVend, codice_voce = "MAGG-" & Upper(gblStand.posizione))
@@ -37,13 +43,23 @@ scrPreventivo As screen:
           Set(gblPreventivo, Blank());
           Set(gblStato, "bozza"),
         
-          // ===== ESISTENTE: testata e righe dal database =====
-          With({ p: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) },
-            Set(gblPreventivo, p);
-            Set(gblStato, p.stato);
+        
+          IfError(
+            Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo)),
+            Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo))
+          );
+          Set(gblStato, gblPreventivo.stato);
+          IfError(
             ClearCollect(colRighe,
               AddColumns(Filter('arcade.riga_preventivo', id_preventivo = gblIdPreventivo),
-                automatica, StartsWith(codice_voce, "SPAZIO") || StartsWith(codice_voce, "MAGG"))))
+                automatica, StartsWith(codice_voce, "SPAZIO") || StartsWith(codice_voce, "MAGG"))),
+            ClearCollect(colRighe,
+              AddColumns(Filter('arcade.riga_preventivo', id_preventivo = gblIdPreventivo),
+                automatica, StartsWith(codice_voce, "SPAZIO") || StartsWith(codice_voce, "MAGG")))
+          );
+        
+          Reset(txtSconto);
+          Reset(cmbEspositore)
         );
         
         Select(btnRicalcola);
@@ -214,9 +230,7 @@ scrPreventivo As screen:
             AccessibleLabel: ="1"
             Appearance: =Appearance.FilledDarker
             BorderStyle: =""
-            Default: |-
-                =If(IsBlank(gblIdPreventivo), "0",
-                              Text(LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo).sconto_pct * 100))
+            Default: =If(IsBlank(gblIdPreventivo), "0", Text(gblPreventivo.sconto_pct * 100))
             DisplayMode: =If(gblPuo.preventivi, DisplayMode.Edit, DisplayMode.Disabled)
             Font: =""
             LayoutMaxHeight: =0
@@ -793,52 +807,91 @@ scrPreventivo As screen:
             LayoutMinHeight: =16
             LayoutMinWidth: =16
             OnSelect: |-
-                =Refresh('arcade.preventivo'); Refresh('arcade.contratto');
+                =
+                IfError(
+                  ClearCollect(colInvAttivi,
+                    Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione && stato = "attivo")),
+                  ClearCollect(colInvAttivi,
+                    Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione && stato = "attivo"))
+                );
                 
-                // contratti attivi dell'edizione (filtro semplice: funziona)
-                ClearCollect(colInvAttivi,
-                  Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione && stato = "attivo"));
-                // preventivi dell'edizione: al database solo il filtro sull'edizione...
-                ClearCollect(colInvAperti,
-                  Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione));
-                // ...poi nell'app tengo solo quelli aperti, escluso quello che sto inviando
+                IfError(
+                  ClearCollect(colInvAperti, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione)),
+                  ClearCollect(colInvAperti, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione))
+                );
+                
                 RemoveIf(colInvAperti,
                   !(stato = "in_approvazione" || (stato = "inviato" && valido_fino >= Today())) ||
                   id_preventivo = gblIdPreventivo);
                 
+                
+                Clear(colInvRigheContr); Clear(colInvRighePrev);
+                IfError(
+                  ForAll(Distinct(Filter(colRighe, StartsWith(codice_voce, "SP-")), codice_voce) As sp,
+                    Collect(colInvRigheContr, Filter('arcade.riga_contratto',  codice_voce = sp.Value));
+                    Collect(colInvRighePrev,  Filter('arcade.riga_preventivo', codice_voce = sp.Value))),
+                  Clear(colInvRigheContr); Clear(colInvRighePrev);
+                  ForAll(Distinct(Filter(colRighe, StartsWith(codice_voce, "SP-")), codice_voce) As sp,
+                    Collect(colInvRigheContr, Filter('arcade.riga_contratto',  codice_voce = sp.Value));
+                    Collect(colInvRighePrev,  Filter('arcade.riga_preventivo', codice_voce = sp.Value)))
+                );
+                
                 If(
-                  // 1. c'è una sponsorizzazione del preventivo non più disponibile?
+                
                   CountRows(Filter(colRighe As r,
                     StartsWith(r.codice_voce, "SP-") &&
                     LookUp(colListinoVend, codice_voce = r.codice_voce).quantita_disponibile
-                      - Sum(Filter('arcade.riga_contratto', codice_voce = r.codice_voce &&
+                      - Sum(Filter(colInvRigheContr, codice_voce = r.codice_voce &&
                               id_contratto in colInvAttivi.id_contratto), quantita)
-                      - Sum(Filter('arcade.riga_preventivo', codice_voce = r.codice_voce &&
+                      - Sum(Filter(colInvRighePrev, codice_voce = r.codice_voce &&
                               id_preventivo in colInvAperti.id_preventivo), quantita)
                       < r.quantita)) > 0,
                   Notify("Una sponsorizzazione del preventivo non è più disponibile: toglila prima di inviare",
                          NotificationType.Error),
                 
-                  // 2. lo stand nel frattempo è stato venduto o opzionato da un altro preventivo?
+                
                   !IsBlank(LookUp(colInvAttivi, codice_stand = gblStand.codice_stand)) ||
                   !IsBlank(LookUp(colInvAperti, codice_stand = gblStand.codice_stand)),
                   Notify("Lo stand non è più disponibile", NotificationType.Error),
                 
-                  // 3. tutto a posto: invio
-                  With({ p: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) },
-                    IfError(
-                      If(p.sconto_pct > SogliaApprovazione,
-                        // sconto oltre il 10%: va al direttore commerciale
-                        Patch('arcade.preventivo', p, { stato: "in_approvazione" }),
-                        // sconto fino al 10%: inviato e valido 30 giorni
-                        Patch('arcade.preventivo', p, { stato: "inviato", inviato_il: Now(),
-                          valido_fino: DateAdd(Today(), GiorniValidita, TimeUnit.Days) }));
-                      Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
-                      Set(gblStato, gblPreventivo.stato);
-                      Notify("Preventivo " & Substitute(gblStato, "_", " "), NotificationType.Success),
                 
-                      // errore: di solito l'indice univoco del database ha rifiutato
-                      Notify("Lo stand è già opzionato da un altro preventivo", NotificationType.Error)
+                  UpdateContext({ locInvioOk: false });
+                  IfError(
+                    With({ p: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) },
+                      If(p.sconto_pct > SogliaApprovazione,
+                
+                        Patch('arcade.preventivo', p, { stato: "in_approvazione" }),
+                
+                        Patch('arcade.preventivo', p, { stato: "inviato", inviato_il: Now(),
+                          valido_fino: DateAdd(Today(), GiorniValidita, TimeUnit.Days) })));
+                    Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
+                    Set(gblStato, gblPreventivo.stato);
+                    UpdateContext({ locInvioOk: true });
+                    true,
+                
+                
+                    Notify(If(IsMatch(FirstError.Message, "ux_preventivo_aperto", MatchOptions.Contains),
+                              "Lo stand è già opzionato da un altro preventivo",
+                              "Invio non riuscito: " & FirstError.Message),
+                           NotificationType.Error)
+                  );
+                
+                
+                  If(locInvioOk,
+                    If(gblStato = "inviato",
+                
+                      IfError(
+                        UpdateContext({ locEsitoMail: Invia_preventivo.Run(Text(gblIdPreventivo)) }),
+                        UpdateContext({ locEsitoMail: { esito: "errore", messaggio: "chiamata al flusso non riuscita" } })
+                      );
+                      If(locEsitoMail.esito = "ok",
+                        Notify("Preventivo inviato. " & locEsitoMail.messaggio, NotificationType.Success),
+                        Notify("Preventivo inviato, ma l'e-mail non è partita: " & locEsitoMail.messaggio &
+                               ". Il preventivo resta valido: avvisa l'espositore o riprova.",
+                               NotificationType.Warning)),
+                
+                      Notify("Preventivo in approvazione: l'e-mail all'espositore partirà dopo l'approvazione",
+                             NotificationType.Success)
                     )
                   )
                 );
@@ -950,36 +1003,143 @@ scrPreventivo As screen:
                 // aggiorna la copia locale dei dati prima di calcolare numeri e controlli
                 // aggiorna la copia locale dei dati prima di calcolare numeri e controlli
                 // aggiorna la copia locale dei dati prima di calcolare numeri e controlli
-                Refresh('arcade.contratto'); Refresh('arcade.riga_contratto'); Refresh('arcade.pagamento');
-                UpdateContext({ locFirmaOk: true, locEsitoTesto: "", locEsitoMsg: "" });
+                /*UpdateContext({ locFirmaOk: true; locEsitoTesto: ""; locEsitoMsg: "" });;
+                
+                IfError(
+                  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo) });
+                  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo) })
+                );;
+                IfError(
+                  ClearCollect(colFirmaContrEd;
+                    ShowColumns(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione); id_contratto));
+                  ClearCollect(colFirmaContrEd;
+                    ShowColumns(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione); id_contratto))
+                );;
+                If(IsBlank(locFirmaPrev);
+                  UpdateContext({ locFirmaOk: false });;
+                  Notify("Non riesco a leggere il preventivo: riprova tra qualche secondo"; NotificationType.Error)
+                );;
+                
                 With({
-                    p: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo),
+                    p: locFirmaPrev;
+                
                     idC: "C" & EdizioneSel.id_edizione & "-" & Text(
-                           Coalesce(Max(Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione),
-                                        Value(Right(id_contratto, 4))), 0) + 1, "0000")
+                           Coalesce(Max(colFirmaContrEd; Value(Right(id_contratto; 4))); 0) + 1; "0000")
+                };
+                
+                  If(locFirmaOk;
+                    IfError(
+                      Patch('arcade.contratto'; Defaults('arcade.contratto'); {
+                          id_contratto: idC; id_edizione: p.id_edizione; id_espositore: p.id_espositore;
+                          id_preventivo: p.id_preventivo; codice_stand: p.codice_stand;
+                          data_firma: Today();
+                          imponibile_listino_eur: p.imponibile_listino_eur;
+                          sconto_pct: p.sconto_pct; imponibile_eur: p.imponibile_eur;
+                          rinnovo: !IsBlank(LookUp('arcade.contratto'; id_edizione = p.id_edizione - 1 &&
+                                     id_espositore = p.id_espositore && stato = "attivo"));
+                          metodo_abbinamento: "id da sistema sorgente";
+                          aliquota_iva: p.aliquota_iva; stato: "attivo" });;
+                      ForAll(Filter('arcade.riga_preventivo'; id_preventivo = p.id_preventivo) As r;
+                        Patch('arcade.riga_contratto'; Defaults('arcade.riga_contratto'); {
+                          id_contratto: idC; riga: r.riga; codice_voce: r.codice_voce;
+                          descrizione: r.descrizione; quantita: r.quantita;
+                          prezzo_unitario: r.prezzo_unitario; importo_eur: r.importo_eur }));;
+                      Patch('arcade.preventivo'; p; { stato: "accettato" });;
+                      true;
+                      UpdateContext({ locFirmaOk: false });;
+                      Notify("Firma non riuscita: " & FirstError.Message; NotificationType.Error)
+                    )
+                  );;
+                
+                  If(locFirmaOk;
+                    Set(gblEsitoFlusso; Crea_pagamenti_alla_firma.Run(idC; Text(Today(); "yyyy-mm-dd")));;
+                
+                    UpdateContext({
+                        locEsitoTesto: IfError(Coalesce(gblEsitoFlusso.esito; ""); "errore");
+                        locEsitoMsg:   IfError(Coalesce(gblEsitoFlusso.messaggio; ""); "chiamata al flusso non riuscita") })
+                  );;
+                  If(locFirmaOk && locEsitoTesto <> "ok";
+                    UpdateContext({ locFirmaOk: false });;
+                    Notify("Pagamenti non creati: " & Coalesce(locEsitoMsg; "nessuna risposta dal flusso"); NotificationType.Error)
+                  );;
+                  If(locFirmaOk;
+                    Set(gblIdContratto; idC);;
+                    Notify("Contratto " & idC & " firmato"; NotificationType.Success);;
+                    Navigate(scrContratto);
+                    If(!IsBlank(locFirmaPrev);
+                      RemoveIf('arcade.pagamento'; id_contratto = idC);;
+                      RemoveIf('arcade.contratto'; id_contratto = idC);;
+                      Patch('arcade.preventivo'; LookUp('arcade.preventivo'; id_preventivo = p.id_preventivo);
+                            { stato: "inviato" }))
+                  )
+                )*/
+                UpdateContext({ locFirmaOk: true, locEsitoTesto: "", locEsitoMsg: "" });
+                
+                // ---------- 0. letture preparatorie (con un secondo tentativo) ----------
+                IfError(
+                  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) }),
+                  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) })
+                );
+                IfError(
+                  ClearCollect(colFirmaContrEd,
+                    ShowColumns(Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione), id_contratto)),
+                  ClearCollect(colFirmaContrEd,
+                    ShowColumns(Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione), id_contratto))
+                );
+                If(IsBlank(locFirmaPrev),
+                  UpdateContext({ locFirmaOk: false });
+                  Notify("Non riesco a leggere il preventivo: riprova tra qualche secondo", NotificationType.Error)
+                );
+                
+                With({
+                    p: locFirmaPrev,
+                    // numero del contratto: massimo dell'edizione + 1, calcolato sulla collezione appena letta
+                    idC: "C" & EdizioneSel.id_edizione & "-" & Text(
+                           Coalesce(Max(colFirmaContrEd, Value(Right(id_contratto, 4))), 0) + 1, "0000")
                 },
-                  // ---------- 1. contratto, righe, preventivo accettato ----------
-                  IfError(
-                    Patch('arcade.contratto', Defaults('arcade.contratto'), {
-                        id_contratto: idC, id_edizione: p.id_edizione, id_espositore: p.id_espositore,
-                        id_preventivo: p.id_preventivo, codice_stand: p.codice_stand,
-                        data_firma: Today(),
-                        imponibile_listino_eur: p.imponibile_listino_eur,
-                        sconto_pct: p.sconto_pct, imponibile_eur: p.imponibile_eur,
-                        rinnovo: !IsBlank(LookUp('arcade.contratto', id_edizione = p.id_edizione - 1 &&
-                                   id_espositore = p.id_espositore && stato = "attivo")),
-                        metodo_abbinamento: "id da sistema sorgente",
-                        aliquota_iva: p.aliquota_iva, stato: "attivo" });
-                    ForAll(Filter('arcade.riga_preventivo', id_preventivo = p.id_preventivo) As r,
-                      Patch('arcade.riga_contratto', Defaults('arcade.riga_contratto'), {
-                        id_contratto: idC, riga: r.riga, codice_voce: r.codice_voce,
-                        descrizione: r.descrizione, quantita: r.quantita,
-                        prezzo_unitario: r.prezzo_unitario, importo_eur: r.importo_eur }));
-                    Patch('arcade.preventivo', p, { stato: "accettato" });
-                    true,
-                    UpdateContext({ locFirmaOk: false });
-                    Notify("Firma non riuscita: " & FirstError.Message, NotificationType.Error)
+                
+                  // ---------- 1. contratto, righe, preventivo accettato: un passo alla volta ----------
+                  // 1a. testata del contratto
+                  If(locFirmaOk,
+                    IfError(
+                      Patch('arcade.contratto', Defaults('arcade.contratto'), {
+                          id_contratto: idC, id_edizione: p.id_edizione, id_espositore: p.id_espositore,
+                          id_preventivo: p.id_preventivo, codice_stand: p.codice_stand,
+                          data_firma: Today(),
+                          imponibile_listino_eur: p.imponibile_listino_eur,
+                          sconto_pct: p.sconto_pct, imponibile_eur: p.imponibile_eur,
+                          rinnovo: !IsBlank(LookUp('arcade.contratto', id_edizione = p.id_edizione - 1 &&
+                                     id_espositore = p.id_espositore && stato = "attivo")),
+                          metodo_abbinamento: "id da sistema sorgente",
+                          aliquota_iva: p.aliquota_iva, stato: "attivo" });
+                      true,
+                      UpdateContext({ locFirmaOk: false });
+                      Notify("Contratto non creato: " & FirstError.Message, NotificationType.Error)
+                    )
                   );
+                  // 1b. righe copiate dal preventivo (solo se la testata c'è)
+                  If(locFirmaOk,
+                    IfError(
+                      ForAll(Filter('arcade.riga_preventivo', id_preventivo = p.id_preventivo) As r,
+                        Patch('arcade.riga_contratto', Defaults('arcade.riga_contratto'), {
+                          id_contratto: idC, riga: r.riga, codice_voce: r.codice_voce,
+                          descrizione: r.descrizione, quantita: r.quantita,
+                          prezzo_unitario: r.prezzo_unitario, importo_eur: r.importo_eur }));
+                      true,
+                      UpdateContext({ locFirmaOk: false });
+                      Notify("Righe del contratto non create: " & FirstError.Message, NotificationType.Error)
+                    )
+                  );
+                  // 1c. preventivo accettato (solo se contratto e righe ci sono)
+                  If(locFirmaOk,
+                    IfError(
+                      Patch('arcade.preventivo', p, { stato: "accettato" });
+                      true,
+                      UpdateContext({ locFirmaOk: false });
+                      Notify("Preventivo non aggiornato: " & FirstError.Message, NotificationType.Error)
+                    )
+                  );
+                
                   // ---------- 2. pagamenti dal flusso: l'esito si legge dalla risposta ----------
                   If(locFirmaOk,
                     Set(gblEsitoFlusso, Crea_pagamenti_alla_firma.Run(idC, Text(Today(), "yyyy-mm-dd")));
@@ -992,19 +1152,21 @@ scrPreventivo As screen:
                     UpdateContext({ locFirmaOk: false });
                     Notify("Pagamenti non creati: " & Coalesce(locEsitoMsg, "nessuna risposta dal flusso"), NotificationType.Error)
                   );
+                
                   // ---------- 3. esito: vado al contratto oppure annullo tutto ----------
                   If(locFirmaOk,
-                    Refresh('arcade.pagamento');
                     Set(gblIdContratto, idC);
                     Notify("Contratto " & idC & " firmato", NotificationType.Success);
                     Navigate(scrContratto),
-                    // annullamento: le righe del contratto si cancellano da sole (ON DELETE CASCADE)
-                    RemoveIf('arcade.pagamento', id_contratto = idC);
-                    RemoveIf('arcade.contratto', id_contratto = idC);
-                    Patch('arcade.preventivo', LookUp('arcade.preventivo', id_preventivo = p.id_preventivo),
-                          { stato: "inviato" })
+                    // annullamento (solo se il preventivo era stato letto): le righe si cancellano da sole (ON DELETE CASCADE)
+                    If(!IsBlank(locFirmaPrev),
+                      RemoveIf('arcade.pagamento', id_contratto = idC);
+                      RemoveIf('arcade.contratto', id_contratto = idC);
+                      Patch('arcade.preventivo', LookUp('arcade.preventivo', id_preventivo = p.id_preventivo),
+                            { stato: "inviato" }))
                   )
                 )
+                 
             Size: =0
             Text: ="Firma"
             ZIndex: =4
