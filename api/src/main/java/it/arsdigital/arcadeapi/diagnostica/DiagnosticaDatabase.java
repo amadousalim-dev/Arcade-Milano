@@ -37,7 +37,8 @@ public class DiagnosticaDatabase implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        LOG.info("DB url={} utente={} lunghezza password={}", url, utente, password.length());
+        LOG.info("DB configurazione: URL presente={}, utente={}, password presente={}",
+                url != null && !url.isBlank(), utente, password != null && !password.isBlank());
         try {
             Integer uno = jdbc.sql("SELECT 1").query(Integer.class).single();
             LOG.info("DB connessione riuscita (SELECT 1 = {})", uno);

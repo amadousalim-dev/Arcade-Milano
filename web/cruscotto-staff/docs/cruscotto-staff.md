@@ -33,6 +33,12 @@ massimo giornaliero per mostrare il picco. Così il numero è identico in tutte 
 Se `presenti_stimati` manca (è facoltativo finché l'endpoint è in stato «proposta»), il cruscotto
 mostra «Stima non disponibile» e solo gli ingressi: non inventa un valore.
 
+## Autenticazione e collegamento
+
+Il frontend non incorpora più un JWT in `VITE_API_TOKEN`, perché le variabili `VITE_*` finiscono nel bundle pubblico. Lo staff incolla il proprio token nella schermata: viene conservato solo in `sessionStorage` per la scheda corrente e inviato nell'header `Authorization`. Generare il token in ambiente fidato con `api/tools/genera-token.ps1 -Ruolo staff`; non inserire `JWT_SECRET` nel frontend e non committare il token.
+
+In sviluppo Vite inoltra `/api/...` a Spring Boot su `http://localhost:8080`; per usare il mock impostare `API_PROXY_TARGET=http://localhost:8001`. In produzione impostare `VITE_API_BASE_URL` all'origine API con il prefisso `/v1` (oppure configurare un reverse proxy same-origin).
+
 ## Limiti noti
 
 - `ingressi_validi` conta le **letture** ai varchi, non le persone distinte. Letture ripetute dello
