@@ -35,7 +35,8 @@ public class CruscottoStaffController implements CruscottoStaffApi {
         if (!repository.edizioneEsiste(idEdizione)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Edizione non trovata");
         }
-        String passoSql = PASSI_SQL.get(intervallo);
+        String intervalloEffettivo = (intervallo == null || intervallo.isBlank()) ? "5m" : intervallo;
+        String passoSql = PASSI_SQL.get(intervalloEffettivo);
         if (passoSql == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Intervallo non valido");
         }
@@ -55,7 +56,7 @@ public class CruscottoStaffController implements CruscottoStaffApi {
         AndamentoIngressi risposta = new AndamentoIngressi(
                 idEdizione,
                 adesso,
-                AndamentoIngressi.IntervalloEnum.fromValue(intervallo),
+                AndamentoIngressi.IntervalloEnum.fromValue(intervalloEffettivo),
                 serie);
         risposta.setNonRiconosciuti(repository.contaNonRiconosciuti(idEdizione));
         return ResponseEntity.ok(risposta);

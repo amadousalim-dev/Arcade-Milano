@@ -23,7 +23,7 @@ disponibile, `presenti_stimati`.
   Valore proposto: **120 minuti** (da confermare con il cliente, punto aperto 2), configurabile.
 - **Picco stimato** = valore massimo della stima nella giornata, **per padiglione** (non sul totale
   della fiera), con l'orario in cui si raggiunge. A parità vale il primo momento.
-- **Family**: si conta una persona per ogni lettura valida, fino a 4.
+- **Family**: ogni lettura valida conta una persona, fino a 4 letture per biglietto al giorno (ora italiana).
 - Staff, espositori e fornitori non passano dai varchi e non sono compresi.
 
 ## Dove vive il calcolo
@@ -79,5 +79,5 @@ Vedi `frontend/.env.example`. Valori principali: `VITE_API_BASE_URL`, `VITE_ID_E
 > **Picco di presenza.** Stima, per ciascun padiglione, delle persone entrate nell'ultima fascia di
 > permanenza (predefinita 120 minuti, in attesa di conferma del cliente), calcolata sugli ingressi
 > validi ai varchi. Il picco giornaliero è il valore massimo raggiunto in una giornata e l'orario in
-> cui si verifica. Per i biglietti Family si conta una persona per ogni lettura valida, fino a 4.
+> cui si verifica. Per i biglietti Family ogni lettura valida conta una persona, fino a 4 letture per biglietto al giorno (ora italiana).
 > Staff, espositori e fornitori non sono compresi.

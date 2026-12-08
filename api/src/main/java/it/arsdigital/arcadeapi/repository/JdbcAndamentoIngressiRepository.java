@@ -17,6 +17,18 @@ public class JdbcAndamentoIngressiRepository implements AndamentoIngressiReposit
                    CAST(:da AS timestamptz) AS da,
                    CAST(:a AS timestamptz) AS a
         ),
+        letture_family_classificate AS (
+            SELECT i.id_ingresso,
+                   ROW_NUMBER() OVER (
+                       PARTITION BY i.id_biglietto, (i.momento AT TIME ZONE 'Europe/Rome')::date
+                       ORDER BY i.momento, i.id_ingresso
+                   ) AS numero_lettura
+            FROM arcade.ingresso i
+            JOIN arcade.biglietto b ON b.id_biglietto = i.id_biglietto
+            WHERE i.id_edizione = :idEdizione
+              AND i.esito = 'valido'
+              AND b.tipo_biglietto = 'family'
+        ),
         bucket AS (
             SELECT p.codice_padiglione, g.inizio
             FROM arcade.padiglione p
@@ -32,13 +44,19 @@ public class JdbcAndamentoIngressiRepository implements AndamentoIngressiReposit
         aggregati AS (
             SELECT v.codice_padiglione,
                    date_bin(x.passo, i.momento, TIMESTAMPTZ '2000-01-01 00:00:00+00') AS inizio,
-                   COALESCE(SUM(CASE WHEN i.esito = 'valido'
-                       THEN CASE WHEN b.tipo_biglietto = 'family' THEN COALESCE(b.persone, 1) ELSE 1 END
-                       ELSE 0 END), 0)::integer AS ingressi_validi,
+                   COALESCE(SUM(
+                       CASE
+                           WHEN i.esito <> 'valido' THEN 0
+                           WHEN b.tipo_biglietto = 'family'
+                               THEN CASE WHEN lf.numero_lettura <= 4 THEN 1 ELSE 0 END
+                           ELSE 1
+                       END
+                   ), 0)::integer AS ingressi_validi,
                    COUNT(*) FILTER (WHERE i.esito = 'rifiutato')::integer AS ingressi_rifiutati
             FROM arcade.ingresso i
             JOIN arcade.varco v ON v.id_varco = i.id_varco
             LEFT JOIN arcade.biglietto b ON b.id_biglietto = i.id_biglietto
+            LEFT JOIN letture_family_classificate lf ON lf.id_ingresso = i.id_ingresso
             CROSS JOIN parametri x
             WHERE i.id_edizione = :idEdizione
               AND i.momento >= x.da AND i.momento <= x.a
@@ -53,11 +71,12 @@ public class JdbcAndamentoIngressiRepository implements AndamentoIngressiReposit
                (
                  SELECT (
                    COUNT(DISTINCT i2.id_biglietto) FILTER (WHERE COALESCE(b2.tipo_biglietto, '') <> 'family')
-                   + COALESCE(SUM(CASE WHEN b2.tipo_biglietto = 'family' THEN COALESCE(b2.persone, 1) ELSE 0 END), 0)
+                   + COUNT(*) FILTER (WHERE b2.tipo_biglietto = 'family' AND lf2.numero_lettura <= 4)
                  )::integer
                  FROM arcade.ingresso i2
                  JOIN arcade.varco v2 ON v2.id_varco = i2.id_varco
                  LEFT JOIN arcade.biglietto b2 ON b2.id_biglietto = i2.id_biglietto
+                 LEFT JOIN letture_family_classificate lf2 ON lf2.id_ingresso = i2.id_ingresso
                  CROSS JOIN parametri x2
                  WHERE i2.id_edizione = :idEdizione
                    AND i2.esito = 'valido'

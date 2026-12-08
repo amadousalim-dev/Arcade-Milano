@@ -30,6 +30,6 @@ Le variabili richieste dall'app sono `DB_URL` (JDBC URL, non la URL `postgres://
 
 ## Importante
 
-La query considera Family come il numero di persone del biglietto; per la stima dei presenti deduplica i biglietti non-Family nella finestra di permanenza. Le presenze restano una stima perché il sistema registra ingressi, non uscite. Prima della consegna verificate la regola di permanenza di 120 minuti con il referente cliente.
+Ogni lettura valida di un biglietto Family conta come una persona, fino a un massimo di quattro letture per biglietto nel giorno di calendario italiano. La stessa regola si applica agli ingressi validi e ai presenti stimati; per i biglietti non-Family la stima dei presenti deduplica i biglietti nella finestra di permanenza. Le presenze restano una stima perché il sistema registra ingressi, non uscite. Prima della consegna verificate la regola di permanenza di 120 minuti con il referente cliente.
 
 Questa patch non implementa ancora la ricezione POST dei dati dai varchi: l'endpoint di andamento legge i record già presenti in `arcade.ingresso`. Se la tabella è vuota, il cruscotto mostrerà correttamente zero ingressi.

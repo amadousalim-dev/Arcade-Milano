@@ -63,6 +63,17 @@ class CruscottoStaffControllerTests {
     }
 
     @Test
+    void intervalloAssenteUsaCinqueMinutiComeDefault() throws Exception {
+        when(repository.edizioneEsiste(2026)).thenReturn(true);
+        when(repository.leggiSerie(eq(2026), isNull(), any(), any(), eq("5 minutes"), eq(120)))
+                .thenReturn(List.of());
+
+        mockMvc.perform(get(prefisso + "/edizioni/2026/ingressi/andamento")
+                        .contextPath(prefisso).with(staff())
+                        .param("permanenza_minuti", "120"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intervallo").value("5m"));
+    }
     void espositoreNonPuoLeggereIlCruscottoStaff() throws Exception {
         mockMvc.perform(get(prefisso + "/edizioni/2026/ingressi/andamento")
                         .contextPath(prefisso).with(espositore()))
