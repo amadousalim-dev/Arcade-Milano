@@ -234,6 +234,25 @@ Direttore commerciale ruolo distinto; sconto fedeltà 5% anche cambiando stand (
 - **Motivo:** la regola del gruppo vuole le soluzioni spacchettate e complete; l'indirizzo del progetto Supabase non è un segreto, mentre la chiave sta solo nella connessione (D-31), che non viene esportata. Controllato prima del commit: nessuna chiave nei file.
 - **Chi:** Vittorio. **Stato:** Applicata (5/12), da confermare con il BID nella PR.
 
+#### D-59 – App di scansione: scrittura diretta su `scansione_stand` (provvisoria)
+- **Decisione:** l'app scrive in `arcade.scansione_stand` con il connettore PostgreSQL, con gli stessi campi di `POST /scansioni` (`id_client`, `codice_stand`, `codice_letto`, `momento`). `id_client` rende sicuro ripetere l'invio.
+- **Motivo:** `POST /scansioni` risponde ancora 501. La mappatura è pronta per passare all'API.
+- **Chi:** Vittorio, Davide. **Stato:** Applicata, provvisoria. Da rivedere con il BID dopo la consegna.
+
+#### D-60 – Contatti in modalità demo con regola prudente
+- **Decisione:** il contatto si propone solo per biglietti noti di adulti (fascia 18-24…45+, non ridotto né gratuito). Mai per codici sconosciuti.
+- **Motivo:** manca la verifica sul server al ritorno della rete. Così nessun contatto di un minorenne può arrivare all'espositore.
+- **Chi:** Vittorio. **Stato:** Applicata per la demo. Soluzione completa: elenco di esclusione dall'API e verifica sul server (`verificato_il`).
+
+#### D-61 – Biglietti dimostrativi 2026
+- **Decisione:** quattro biglietti in `arcade.biglietto` con `id_ordine = 'DEMO-2026'` (adulto, ridotto, minorenne con intero, gratuito under 8). Si cancellano dopo la consegna, insieme alle scansioni e ai contatti collegati.
+- **Motivo:** nel database non ci sono biglietti 2026: senza di essi non si possono mostrare i casi del contatto.
+- **Chi:** Vittorio, con l'OK del BID. **Stato:** Temporanea.
+
+#### D-62 – Informativa `bozza-0.2`
+- **Decisione:** nuova riga in `informativa_privacy`, senza modificare `bozza-0.1`. Contiene titolare, dati raccolti, finalità, consenso per espositore, solo maggiorenni, conservazione al 31/12 del secondo anno e diritti.
+- **Motivo:** testo più completo per la demo. Il testo definitivo e i dati del titolare li approva il cliente.
+- **Chi:** Vittorio. **Stato:** Bozza.
 ---
 
 ## Database e API
