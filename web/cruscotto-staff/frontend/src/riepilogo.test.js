@@ -46,7 +46,7 @@ describe('riepilogaPadiglioni', () => {
   it('senza presenti_stimati mostra solo gli ingressi e non inventa la stima', () => {
     const serie = [punto('P1', '2026-12-18T09:00:00+01:00', 6)];
     const [p1] = riepilogaPadiglioni(serie);
-    expect(p1).toEqual({ codice: 'P1', ingressiOggi: 6, haStima: false, presentiOra: null, picco: null });
+    expect(p1).toMatchObject({ codice: 'P1', ingressiEdizione: 6, ingressiOggi: 6, haStima: false, presentiUltimo: null, presentiOra: null, picco: null });
   });
 
   it('tratta null come stima mancante e usa gli altri punti', () => {

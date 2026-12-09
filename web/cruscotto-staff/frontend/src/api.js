@@ -1,8 +1,5 @@
-// Lettura dell'andamento degli ingressi.
-// Endpoint: GET /edizioni/{id_edizione}/ingressi/andamento (ruoli staff e direzione).
 const BASE = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
 
-export const ID_EDIZIONE = Number(import.meta.env.VITE_ID_EDIZIONE || 2026);
 export const PERMANENZA_MINUTI = Number(import.meta.env.VITE_PERMANENZA_MINUTI || 120);
 export const REFRESH_MS = Number(import.meta.env.VITE_REFRESH_MS || 60000);
 const TIMEOUT_MS = 15000;
@@ -15,38 +12,61 @@ export class ErroreApi extends Error {
   }
 }
 
-export async function leggiAndamento({ da, signal, token } = {}) {
+export async function leggiAndamento({ idEdizione, da, a, signal, token } = {}) {
   const parametri = new URLSearchParams({
-    intervallo: '1m',
+    intervallo: '5m',
     permanenza_minuti: String(PERMANENZA_MINUTI),
   });
-  if (da) parametri.set('da', da);
 
-  // Un'unica richiesta non deve bloccare l'aggiornamento: dopo 15 secondi si interrompe.
+  if (da) parametri.set('da', da);
+  if (a) parametri.set('a', a);
+
   const controllo = new AbortController();
-  const timer = setTimeout(() => controllo.abort(), TIMEOUT_MS);
-  signal?.addEventListener('abort', () => controllo.abort());
+  let scaduto = false;
+
+  const timer = setTimeout(() => {
+    scaduto = true;
+    controllo.abort();
+  }, TIMEOUT_MS);
+
+  const annulla = () => controllo.abort();
+
+  if (signal?.aborted) {
+    controllo.abort();
+  } else {
+    signal?.addEventListener('abort', annulla, { once: true });
+  }
 
   try {
-    const risposta = await fetch(`${BASE}/edizioni/${ID_EDIZIONE}/ingressi/andamento?${parametri}`, {
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    const risposta = await fetch(
+      `${BASE}/edizioni/${encodeURIComponent(idEdizione)}/ingressi/andamento?${parametri}`,
+      {
+        headers: {
+          Accept: 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        signal: controllo.signal,
       },
-      signal: controllo.signal,
-    });
+    );
 
     if (!risposta.ok) {
       let corpo = null;
       try {
         corpo = await risposta.json();
       } catch {
-        /* il corpo dell'errore non è JSON */
+        // Il corpo dell'errore potrebbe non essere JSON.
       }
       throw new ErroreApi(corpo?.messaggio || `Errore ${risposta.status}`, risposta.status);
     }
+
     return await risposta.json();
+  } catch (errore) {
+    if (scaduto) {
+      throw new ErroreApi('La richiesta ha superato il tempo massimo di attesa.', 408);
+    }
+    throw errore;
   } finally {
     clearTimeout(timer);
+    signal?.removeEventListener('abort', annulla);
   }
 }
