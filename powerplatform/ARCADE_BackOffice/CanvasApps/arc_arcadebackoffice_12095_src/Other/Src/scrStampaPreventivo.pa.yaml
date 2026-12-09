@@ -1,0 +1,422 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrStampaPreventivo:
+    Properties:
+      Height: =1123
+      OnVisible: |-
+        =IfError(
+            UpdateContext({locStpEsp: First(ShowColumns(Filter('arcade.espositore', id_espositore = gblPreventivo.id_espositore), id_espositore, ragione_sociale, partita_iva, referente))}),
+            UpdateContext({locStpEsp: First(ShowColumns(Filter('arcade.espositore', id_espositore = gblPreventivo.id_espositore), id_espositore, ragione_sociale, partita_iva, referente))})
+        );
+        UpdateContext({locStpIva: Round(gblPreventivo.imponibile_eur * gblPreventivo.aliquota_iva, 2)});
+        UpdateContext({locStpTotale: gblPreventivo.imponibile_eur + locStpIva})
+      Width: =794
+    Children:
+      - conStpPagina:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =Color.White
+            Height: =1052
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =40
+            PaddingLeft: =40
+            PaddingRight: =40
+            PaddingTop: =40
+            Width: =Parent.Width
+            Y: =If(scrStampaPreventivo.Printing, 0, conStpComandi.Height)
+          Children:
+            - lblStpFiligrana:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =nfColoreErrore
+                  BorderThickness: =2
+                  Color: =nfColoreErrore
+                  FontWeight: =FontWeight.Bold
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Size: =16
+                  Text: |-
+                    =Switch(gblPreventivo.stato,
+                        "bozza", "BOZZA – non valido come offerta",
+                        "in_approvazione", "IN APPROVAZIONE – non valido come offerta",
+                        "scaduto", "SCADUTO – offerta non più valida",
+                        "perso", "NON ACCETTATO – offerta non più valida",
+                        "")
+                  Visible: =!(gblPreventivo.stato in ["inviato", "accettato"])
+            - lblStpTitolo:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfStampaTesto
+                  FontWeight: =FontWeight.Bold
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Size: =22
+                  Text: ="ARCADE Milano " & gblPreventivo.id_edizione & " – Preventivo n. " & gblPreventivo.id_preventivo
+            - lblStpDate:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfStampaSecondario
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Size: =12
+                  Text: |-
+                    ="Creato il " & Text(gblPreventivo.data_creazione, "dd/mm/yyyy") &
+                    If(IsBlank(gblPreventivo.inviato_il), "", "  ·  Inviato il " & Text(gblPreventivo.inviato_il, "dd/mm/yyyy")) &
+                    If(IsBlank(gblPreventivo.valido_fino), "", "  ·  Valido fino al " & Text(gblPreventivo.valido_fino, "dd/mm/yyyy"))
+            - conStpDati:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =96
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - lblStpEspositore:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfStampaTesto
+                        FillPortions: =1
+                        Height: =96
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Text: |-
+                          ="Espositore" & Char(10) &
+                          locStpEsp.ragione_sociale & Char(10) &
+                          "P. IVA " & locStpEsp.partita_iva & Char(10) &
+                          "Referente: " & Coalesce(locStpEsp.referente, "—")
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width/2
+                  - lblStpStand:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfStampaTesto
+                        FillPortions: =1
+                        Height: =96
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Text: |-
+                          ="Stand" & Char(10) &
+                          gblPreventivo.codice_stand & Char(10) &
+                          "Padiglione " & Left(gblPreventivo.codice_stand, 2)
+                        VerticalAlign: =VerticalAlign.Top
+                        Width: =Parent.Width/2
+            - conStpTabella:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =28 + 1 + galStpRighe.Height
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =16
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - conStpIntestRighe:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =28
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                      Children:
+                        - Voce:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =nfStampaSecondario
+                              FillPortions: =52
+                              FontWeight: =FontWeight.Bold
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Size: =11
+                              Text: ="Voce"
+                        - Quantita:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =nfStampaSecondario
+                              FillPortions: =12
+                              FontWeight: =FontWeight.Bold
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Size: =11
+                              Text: ="Quantità"
+                              X: =458
+                        - PrezzoUnitario:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =nfStampaSecondario
+                              FillPortions: =18
+                              FontWeight: =FontWeight.Bold
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Size: =11
+                              Text: ="Prezzo unitario"
+                              X: =458
+                        - Importo:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =nfStampaSecondario
+                              FillPortions: =18
+                              FontWeight: =FontWeight.Bold
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              Size: =11
+                              Text: ="Importo"
+                  - rtgStpLineaIntest:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Fill: =nfStampaBordo
+                        Height: =1
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - galStpRighe:
+                      Control: Gallery@2.15.0
+                      Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
+                      Properties:
+                        FillPortions: =0
+                        Height: =CountRows(colRighe) * 40 + 4
+                        Items: =Sort(colRighe, riga)
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        ShowScrollbar: =false
+                        TemplateSize: =40
+                      Children:
+                        - Separator9:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              Fill: =nfStampaBordo
+                              Height: =1
+                              OnSelect: =Select(Parent)
+                              Width: =Parent.TemplateWidth
+                              Y: =Parent.TemplateHeight - Self.Height
+                        - lblStpRVoce:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =nfStampaTesto
+                              Height: =Parent.TemplateHeight
+                              OnSelect: =Select(Parent)
+                              Size: =12
+                              Text: =Coalesce(ThisItem.descrizione, ThisItem.codice_voce)
+                              Width: =Voce.Width
+                              X: =Voce.X
+                        - lblStpRQta:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =nfStampaTesto
+                              Height: =Parent.TemplateHeight
+                              OnSelect: =Select(Parent)
+                              Size: =12
+                              Text: |-
+                                =If(Mod(ThisItem.quantita, 1) = 0,
+                                    Text(ThisItem.quantita, "[$-en-US]#,##0", "it-IT"),
+                                    Text(ThisItem.quantita, "[$-en-US]#,##0.00", "it-IT"))
+                              Width: =Quantita.Width
+                              X: =Quantita.X
+                        - lblStpRPrezzo:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =nfStampaTesto
+                              Height: =Parent.TemplateHeight
+                              OnSelect: =Select(Parent)
+                              Size: =12
+                              Text: =Text(ThisItem.prezzo_unitario, "[$-en-US]#,##0.00", "it-IT") & " €"
+                              Width: =PrezzoUnitario.Width
+                              X: =PrezzoUnitario.X
+                        - lblStpRImporto:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Right
+                              Color: =nfStampaTesto
+                              Height: =Parent.TemplateHeight
+                              OnSelect: =Select(Parent)
+                              Size: =12
+                              Text: =Text(ThisItem.importo_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                              Width: =Importo.Width
+                              X: =Importo.X
+            - conStpTotali:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.End
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                  Width: =320
+                Children:
+                  - lblStpListino:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Text: |-
+                          ="Totale a listino: " & Text(gblPreventivo.imponibile_listino_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                  - lblStpSconto:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Text: |-
+                          ="Sconto " &
+                          If(Mod(gblPreventivo.sconto_pct * 100, 1) = 0,
+                              Text(gblPreventivo.sconto_pct * 100, "[$-en-US]0", "it-IT"),
+                              Text(gblPreventivo.sconto_pct * 100, "[$-en-US]0.0", "it-IT")) &
+                          "%: − " & Text(gblPreventivo.imponibile_listino_eur - gblPreventivo.imponibile_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                        Visible: =gblPreventivo.sconto_pct > 0
+                  - lblStpImponibile:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Text: |-
+                          ="Imponibile: " & Text(gblPreventivo.imponibile_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                  - lblStpIva:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Text: |-
+                          ="IVA " & Text(gblPreventivo.aliquota_iva * 100, "[$-en-US]0", "it-IT") & "%: " & Text(locStpIva, "[$-en-US]#,##0.00", "it-IT") & " €"
+                  - rtgStpLineaIntest_1:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        Fill: =nfStampaBordo
+                        Height: =1
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                  - Label19:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        FontWeight: =FontWeight.Bold
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Size: =16
+                        Text: |-
+                          ="Totale: " & Text(locStpTotale, "[$-en-US]#,##0.00", "it-IT") & " €"
+            - Label20:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  Color: =nfStampaSecondario
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Size: =10
+                  Text: |-
+                    ="Condizioni: il preventivo è valido 30 giorni dall'invio. Importi in euro, IVA esclusa salvo il totale. " &
+                    "Alla firma del contratto: acconto del 30% dell'imponibile entro 15 giorni; saldo entro 30 giorni prima " &
+                    "dell'apertura della fiera, secondo le date indicate nel contratto. Nessuna penale né interesse sui pagamenti."
+      - conStpComandi:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            Fill: =nfColoreSuperficie
+            Height: =71
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =10
+            LayoutJustifyContent: =LayoutJustifyContent.End
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =20
+            PaddingTop: =8
+            Visible: =!scrStampaPreventivo.Printing
+            Width: =794
+          Children:
+            - btnStpIndietro:
+                Control: ModernButton@1.0.0
+                Properties:
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  OnSelect: =Back()
+                  Text: ="Torna al preventivo"
+                  Width: =150
+            - PrintButton1:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Align: =Align.Center
+                  Appearance: =ButtonAppearance.Secondary
+                  FontWeight: =""
+                  OnSelect: =Print()
+                  PaddingBottom: =5
+                  PaddingLeft: =12
+                  PaddingRight: =12
+                  PaddingTop: =5
+                  RadiusBottomLeft: =4
+                  RadiusBottomRight: =4
+                  RadiusTopLeft: =4
+                  RadiusTopRight: =4
+                  Text: ="Stampa"
+                  VerticalAlign: =VerticalAlign.Middle
+                  Visible: =Not(scrStampaPreventivo.Printing)
+                  Width: =150
+                  X: =404
+                  Y: =368
+            - Label1:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfColoreTestoSecondario
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Size: =12
+                  Text: ="Nella finestra di stampa scegli 'Salva come PDF'"
+                  Width: =400
