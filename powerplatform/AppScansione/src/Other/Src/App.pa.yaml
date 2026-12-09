@@ -1,0 +1,35 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+App:
+  Properties:
+    Formulas: |-
+      =// Colori (tema scuro; il magenta è il colore dell'azione principale)
+      nfColoreSfondo = RGBA(15, 17, 26, 1);
+      nfColoreSuperficie = RGBA(28, 31, 46, 1);
+      nfColoreBordo = RGBA(60, 64, 86, 1);
+      nfColoreTesto = RGBA(240, 242, 255, 1);
+      nfColoreTestoSecondario = RGBA(150, 156, 184, 1);
+      nfColorePrimario = RGBA(255, 79, 163, 1);
+      // Accenti secondari (bordi, dettagli): mai per l'azione principale
+      nfColoreAccento = RGBA(124, 92, 255, 1);
+      nfColoreAccentoCiano = RGBA(0, 209, 255, 1);
+      // Colori di stato
+      nfColoreOk = RGBA(46, 204, 113, 1);
+      nfColoreAvviso = RGBA(255, 176, 32, 1);
+      nfColoreErrore = RGBA(255, 77, 109, 1);
+      nfColoreDisabilitato = RGBA(60, 64, 86, 1);
+      nfColoreTestoDisabilitato = RGBA(160, 166, 190, 1);
+      // Misure
+      nfRaggio = 8;
+      nfMargine = 20;
+      nfDimSpazio = 12;
+      nfDimSpazioGrande = 16;
+      nfDimPulsante = 56;
+      nfDimCampo = 52;
+    Theme: =PowerAppsTheme

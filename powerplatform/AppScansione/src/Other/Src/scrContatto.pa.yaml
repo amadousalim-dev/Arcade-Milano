@@ -1,0 +1,290 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrContatto:
+    Properties:
+      Fill: =nfColoreSfondo
+      OnVisible: |-
+        =Set(varInformativaMostrataIl, Now());
+        Reset(txtEmail);
+        Reset(chkMaggiorenne);
+        Reset(chkConsenso);
+        Reset(ddFasciaEta_1)
+    Children:
+      - conContattoRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+          Children:
+            - conContattoTesta:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =140
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =8
+                  PaddingLeft: =nfMargine
+                  PaddingRight: =nfMargine
+                  PaddingTop: =8
+                Children:
+                  - btnContattoIndietro:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Align: =Align.Left
+                        BorderThickness: =0
+                        Color: =nfColoreTestoSecondario
+                        Fill: =Color.Transparent
+                        Height: =48
+                        HoverFill: =nfColoreSuperficie
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Back()
+                        PressedFill: =nfColoreSuperficie
+                        Size: =14
+                        Text: ="‹ Annulla"
+                  - lblContattoTitolo:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreTesto
+                        FontWeight: =FontWeight.Bold
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =24
+                        Text: ="Lascia il tuo contatto"
+                  - lblContattoSotto:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreTestoSecondario
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: ="Stand " & varStand & "  ·  biglietto " & varUltimoCodice
+            - conContattoCorpo:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =nfDimSpazio
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =8
+                  PaddingLeft: =nfMargine
+                  PaddingRight: =nfMargine
+                  PaddingTop: =8
+                Children:
+                  - lblInformativa:
+                      Control: Label@2.5.1
+                      Properties:
+                        BorderColor: =nfColoreBordo
+                        BorderThickness: =1
+                        Color: =nfColoreTesto
+                        Fill: =nfColoreSuperficie
+                        Height: =180
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Overflow: =Overflow.Scroll
+                        PaddingBottom: =12
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        PaddingTop: =12
+                        Size: =14
+                        Text: |-
+                          =If(
+                              IsEmpty(colInformativa),
+                              "Informativa non disponibile: collega il telefono alla rete e riapri l'app.",
+                              "Informativa privacy (versione " & First(colInformativa).versione & ")" & Char(10) & Char(10) &
+                              First(colInformativa).testo
+                          )
+                        VerticalAlign: =VerticalAlign.Top
+                  - chkMaggiorenne:
+                      Control: Classic/CheckBox@2.1.0
+                      Properties:
+                        CheckboxBackgroundFill: =nfColoreSuperficie
+                        CheckboxBorderColor: =nfColoreAccento
+                        CheckmarkFill: =nfColoreAccentoCiano
+                        Color: =nfColoreTesto
+                        Height: =56
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: ="Dichiaro di avere almeno 18 anni"
+                  - txtEmail:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        BorderColor: =nfColoreBordo
+                        Color: =nfColoreTesto
+                        Default: =""
+                        DisabledColor: =nfColoreTestoDisabilitato
+                        DisabledFill: =nfColoreDisabilitato
+                        DisplayMode: =If(chkMaggiorenne.Value, DisplayMode.Edit, DisplayMode.Disabled)
+                        Fill: =nfColoreSuperficie
+                        Height: =nfDimCampo
+                        HintText: ="La tua e-mail"
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =16
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =16
+                  - conFascia:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =56
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =nfDimSpazio
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblFasciaEta_1:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =nfColoreTesto
+                              FillPortions: =1
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =14
+                              Text: ="Fascia d'età"
+                        - ddFasciaEta_1:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              BorderColor: =nfColoreBordo
+                              ChevronBackground: =nfColoreAccento
+                              ChevronFill: =Color.White
+                              Color: =nfColoreTesto
+                              Default: ="18-24"
+                              DisabledColor: =nfColoreTestoDisabilitato
+                              DisabledFill: =nfColoreSuperficie
+                              DisplayMode: =If(chkMaggiorenne.Value, DisplayMode.Edit, DisplayMode.Disabled)
+                              Fill: =nfColoreSuperficie
+                              FillPortions: =1
+                              Items: =["18-24", "25-34", "35-44", "45+"]
+                              Items.Value: =Value
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              SelectionFill: =nfColoreAccento
+                              Size: =15
+                  - chkConsenso:
+                      Control: Classic/CheckBox@2.1.0
+                      Properties:
+                        CheckboxBackgroundFill: =nfColoreSuperficie
+                        CheckboxBorderColor: =nfColoreAccento
+                        CheckmarkFill: =nfColoreAccentoCiano
+                        Color: =nfColoreTesto
+                        DisplayMode: =If(chkMaggiorenne.Value, DisplayMode.Edit, DisplayMode.Disabled)
+                        Height: =72
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: ="Acconsento a essere ricontattato da questo espositore"
+            - conContattoPiede:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =nfColoreSuperficie
+                  FillPortions: =0
+                  Height: =128
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =nfMargine
+                  PaddingRight: =nfMargine
+                  PaddingTop: =12
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - lblContattoAvviso:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreAvviso
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: |-
+                          =If(
+                              !chkMaggiorenne.Value, "Il contatto si raccoglie solo da maggiorenni.",
+                              !IsBlank(txtEmail.Text) && !IsMatch(Trim(txtEmail.Text), Match.Email), "Controlla l'indirizzo e-mail.",
+                              !chkConsenso.Value, "Serve il consenso per salvare il contatto.",
+                              ""
+                          )
+                  - btnSalvaContatto:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, Color.White)
+                        DisabledColor: =nfColoreTestoDisabilitato
+                        DisabledFill: =nfColoreDisabilitato
+                        DisplayMode: |-
+                          =If(
+                              chkMaggiorenne.Value && chkConsenso.Value &&
+                              IsMatch(Trim(txtEmail.Text), Match.Email) && !IsEmpty(colInformativa),
+                              DisplayMode.Edit,
+                              DisplayMode.Disabled
+                          )
+                        Fill: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColorePrimario)
+                        FontWeight: =FontWeight.Bold
+                        Height: =nfDimPulsante
+                        HoverFill: =ColorFade(nfColorePrimario, 15%)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Collect(
+                              colContatti,
+                              {
+                                  id_contatto: "APP-" & Upper(Left(Substitute(Text(GUID()), "-", ""), 16)),
+                                  id_edizione: varEdizione,
+                                  codice_stand: varStand,
+                                  id_espositore: varIdEspositore,
+                                  momento: varInformativaMostrataIl,
+                                  email: Lower(Trim(txtEmail.Text)),
+                                  fascia_eta: ddFasciaEta_1.Selected.Value,
+                                  consenso_marketing: true,
+                                  id_informativa: First(colInformativa).id_informativa,
+                                  maggiorenne_dichiarato: true,
+                                  id_scansione: varUltimaScansione,
+                                  scadenza_conservazione: Date(varEdizione + 2, 12, 31)
+                              }
+                          );
+                          IfError(SaveData(colContatti, "arcade_contatti"), false);
+                          Set(varContattoPossibile, false);
+                          Notify("Contatto salvato. Grazie!", NotificationType.Success);
+                          Navigate(scrScansione, ScreenTransition.UnCover)
+                        PressedFill: =ColorFade(nfColorePrimario, -20%)
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =16
+                        Text: ="Salva contatto"

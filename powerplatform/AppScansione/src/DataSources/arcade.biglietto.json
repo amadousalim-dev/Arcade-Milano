@@ -1,0 +1,31 @@
+[
+  {
+    "ApiId": "/providers/microsoft.powerapps/apis/shared_postgresql",
+    "CdpRevision": {
+      "BaseUrl": "/",
+      "LastChangedTimeString": "2026-10-21T20:06:42.6080000Z",
+      "RevisionNumber": 1
+    },
+    "ConnectedDataSourceInfoNameMapping": {
+      "canale": "canale",
+      "codice_sconto": "codice_sconto",
+      "data_acquisto": "data_acquisto",
+      "fascia_eta": "fascia_eta",
+      "giorno_valido": "giorno_valido",
+      "id_biglietto": "id_biglietto",
+      "id_edizione": "id_edizione",
+      "id_ordine": "id_ordine",
+      "persone": "persone",
+      "prezzo": "prezzo",
+      "provincia": "provincia",
+      "tipo_biglietto": "tipo_biglietto",
+      "tipo_originale": "tipo_originale"
+    },
+    "DatasetName": "default",
+    "EncodeDataset": true,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "Name": "arcade.biglietto",
+    "Type": "ConnectedDataSourceInfo"
+  }
+]

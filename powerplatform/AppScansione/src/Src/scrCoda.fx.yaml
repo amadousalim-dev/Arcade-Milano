@@ -1,0 +1,156 @@
+scrCoda As screen:
+    ContentLanguage: =""
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =RGBA(15, 17, 26, 1)
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+
+    btnCodaIndietro As button:
+        Align: =Align.Left
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Color: =RGBA(150, 156, 184, 1)
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Fill: =Color.Transparent
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =48
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =RGBA(28, 31, 46, 1)
+        OnSelect: =Back()
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =RGBA(28, 31, 46, 1)
+        Size: =14
+        Text: ="‹ Indietro"
+        X: =16
+        Y: =24
+        ZIndex: =1
+
+    lblCodaTitolo As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(240, 242, 255, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Bold
+        Height: =50
+        Size: =24
+        Text: ="Coda sul telefono"
+        Width: =Parent.Width - 64
+        X: =32
+        Y: =84
+        ZIndex: =2
+
+    lblCodaRiepilogo As label:
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =RGBA(150, 156, 184, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        Height: =34
+        Size: =13
+        Text: |-
+            =CountRows(Filter(colScansioni, !inviata)) & " scansioni da inviare  ·  " &
+            CountRows(colContatti) & " contatti da inviare"
+        Width: =Parent.Width - 64
+        X: =32
+        Y: =134
+        ZIndex: =3
+
+    galCoda As gallery.galleryVertical:
+        '#CopilotOverlayLabel': ="Filtro applicato"
+        BorderColor: =App.Theme.Colors.Darker40
+        DelayItemLoading: =true
+        Height: =Parent.Height - 300
+        Items: =Sort(colScansioni, momento, SortOrder.Descending)
+        Layout: =Layout.Vertical
+        LoadingSpinner: =LoadingSpinner.Data
+        TemplatePadding: =4
+        TemplateSize: =76
+        Width: =Parent.Width - 64
+        X: =32
+        Y: =184
+        ZIndex: =4
+
+        recRigaCoda As rectangle:
+            BorderColor: =App.Theme.Colors.Darker40
+            Fill: =RGBA(28, 31, 46, 1)
+            Height: =Parent.TemplateHeight - 4
+            Width: =Parent.TemplateWidth
+            ZIndex: =1
+
+        lblRigaCodice As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =RGBA(240, 242, 255, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Semibold
+            Height: =34
+            Text: =ThisItem.codice_letto
+            Width: =Parent.TemplateWidth - 180
+            X: =16
+            Y: =6
+            ZIndex: =2
+
+        lblRigaOra As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =RGBA(150, 156, 184, 1)
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =30
+            Size: =11
+            Text: |-
+                =Text(ThisItem.momento, "dd/mm hh:mm:ss") & If(ThisItem.conteggiata, "", "  ·  doppia")
+            Width: =Parent.TemplateWidth - 180
+            X: =16
+            Y: =36
+            ZIndex: =3
+
+        lblRigaStato As label:
+            Align: =Align.Right
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =If(ThisItem.inviata, RGBA(46, 204, 113, 1), RGBA(255, 176, 32, 1))
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Semibold
+            Height: =36
+            Size: =12
+            Text: =If(ThisItem.inviata, "✔ Inviata", "● In coda")
+            Width: =144
+            X: =Parent.TemplateWidth - 160
+            Y: =18
+            ZIndex: =4
+
+    btnCodaInvia As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Fill: =RGBA(124, 92, 255, 1)
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =64
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =RGBA(140, 112, 255, 1)
+        OnSelect: |-
+            =Set(varRichiestaInvio, true);
+            Navigate(scrScansione, ScreenTransition.UnCover)
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =RGBA(100, 72, 220, 1)
+        RadiusBottomLeft: =12
+        RadiusBottomRight: =12
+        RadiusTopLeft: =12
+        RadiusTopRight: =12
+        Size: =16
+        Text: ="Torna e invia ora"
+        Width: =Parent.Width - 64
+        X: =32
+        Y: =Parent.Height - 96
+        ZIndex: =5
+

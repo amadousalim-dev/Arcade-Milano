@@ -1,0 +1,496 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrScansione:
+    Properties:
+      Fill: =nfColoreSfondo
+      OnVisible: =If(varRichiestaInvio, Set(varRichiestaInvio, false); Select(btnInvia))
+    Children:
+      - btnInvia:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfColoreAccento
+            Color: =nfColoreTesto
+            DisabledColor: =nfColoreTestoDisabilitato
+            DisabledFill: =nfColoreDisabilitato
+            DisplayMode: =If(varInvioInCorso, DisplayMode.Disabled, DisplayMode.Edit)
+            Fill: =Color.Transparent
+            Height: =64
+            HoverFill: =nfColoreSuperficie
+            OnSelect: |-
+              =If(
+                  !Connection.Connected,
+                  Notify("Nessuna rete: i dati restano sul telefono e partiranno al ritorno della connessione", NotificationType.Warning),
+                  Set(varInvioInCorso, true);
+                  Clear(colOkScan);
+                  Clear(colOkContatti);
+                  // ===== 1) Scansioni → arcade.scansione_stand =====
+                  ForAll(
+                      Filter(colScansioni, !inviata) As s,
+                      With(
+                          {
+                              r: {
+                                  id_scansione: s.id_scansione,
+                                  id_edizione: s.id_edizione,
+                                  codice_stand: s.codice_stand,
+                                  id_biglietto: s.codice_letto,
+                                  codice_letto: s.codice_letto,
+                                  momento: s.momento,
+                                  id_utente: s.id_utente,
+                                  id_client: GUID(s.id_client),
+                                  ricevuta_il: Now(),
+                                  conteggiata: s.conteggiata
+                              }
+                          },
+                          IfError(
+                              Patch('arcade.scansione_stand', Defaults('arcade.scansione_stand'), r),
+                              // Già presente nel database (invio ripetuto): vale come inviata
+                              If(
+                                  "23505" in FirstError.Message || "duplicate" in Lower(FirstError.Message),
+                                  Collect(colOkScan, {id: s.id_scansione}),
+                                  // Codice letto che non è un biglietto in archivio: si salva senza id_biglietto
+                                  "23503" in FirstError.Message || "foreign key" in Lower(FirstError.Message),
+                                  IfError(
+                                      Patch('arcade.scansione_stand', Defaults('arcade.scansione_stand'), r, {id_biglietto: Blank()}),
+                                      If(
+                                          "23505" in FirstError.Message || "duplicate" in Lower(FirstError.Message),
+                                          Collect(colOkScan, {id: s.id_scansione})
+                                      ),
+                                      Collect(colOkScan, {id: s.id_scansione})
+                                  )
+                              ),
+                              Collect(colOkScan, {id: s.id_scansione})
+                          )
+                      )
+                  );
+                  UpdateIf(colScansioni, id_scansione in colOkScan.id, {inviata: true});
+                  // ===== 2) Contatti → arcade.contatto_stand (solo se la loro scansione è già nel database) =====
+                  ForAll(
+                      Filter(colContatti, id_scansione in Filter(colScansioni, inviata).id_scansione) As c,
+                      IfError(
+                          Patch(
+                              'arcade.contatto_stand',
+                              Defaults('arcade.contatto_stand'),
+                              {
+                                  id_contatto: c.id_contatto,
+                                  id_edizione: c.id_edizione,
+                                  codice_stand: c.codice_stand,
+                                  id_espositore: c.id_espositore,
+                                  momento: c.momento,
+                                  email: c.email,
+                                  fascia_eta: c.fascia_eta,
+                                  consenso_marketing: c.consenso_marketing,
+                                  id_informativa: c.id_informativa,
+                                  maggiorenne_dichiarato: c.maggiorenne_dichiarato,
+                                  id_scansione: c.id_scansione,
+                                  scadenza_conservazione: c.scadenza_conservazione
+                              }
+                          ),
+                          If(
+                              "23505" in FirstError.Message || "duplicate" in Lower(FirstError.Message),
+                              Collect(colOkContatti, {id: c.id_contatto})
+                          ),
+                          Collect(colOkContatti, {id: c.id_contatto})
+                      )
+                  );
+                  // I contatti inviati escono subito dal telefono
+                  RemoveIf(colContatti, id_contatto in colOkContatti.id);
+                  // Le scansioni inviate restano solo per il controllo dei 30 minuti
+                  RemoveIf(
+                      colScansioni,
+                      inviata && DateDiff(momento, Now(), TimeUnit.Minutes) >= varFinestraMin &&
+                      !(id_scansione in colContatti.id_scansione)
+                  );
+                  IfError(
+                      SaveData(colScansioni, "arcade_scansioni"),
+                      Notify("Attenzione: scansione NON salvata sul telefono", NotificationType.Error)
+                  );
+                  IfError(SaveData(colContatti, "arcade_contatti"), false);
+                  If(CountRows(colOkScan) + CountRows(colOkContatti) > 0, Set(varUltimoInvio, Now()));
+                  Set(varInvioInCorso, false);
+                  If(
+                      CountRows(Filter(colScansioni, !inviata)) + CountRows(colContatti) = 0,
+                      Notify("Tutto inviato", NotificationType.Success),
+                      Notify("Alcuni dati non sono partiti: restano in coda", NotificationType.Warning)
+                  )
+              )
+            PressedFill: =nfColoreBordo
+            RadiusBottomLeft: =nfRaggio
+            RadiusBottomRight: =nfRaggio
+            RadiusTopLeft: =nfRaggio
+            RadiusTopRight: =nfRaggio
+            Text: =If(varInvioInCorso, "Invio in corso…", "Invia ora")
+            Width: =(Parent.Width - 80) / 2
+            X: =32
+            Y: =Parent.Height - 168
+      - btnVediCoda:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderColor: =nfColoreAccento
+            Color: =nfColoreTesto
+            Fill: =Color.Transparent
+            Height: =64
+            HoverFill: =nfColoreSuperficie
+            OnSelect: =Navigate(scrCoda, ScreenTransition.Cover)
+            PressedFill: =nfColoreBordo
+            RadiusBottomLeft: =nfRaggio
+            RadiusBottomRight: =nfRaggio
+            RadiusTopLeft: =nfRaggio
+            RadiusTopRight: =nfRaggio
+            Text: ="Vedi coda"
+            Width: =(Parent.Width - 80) / 2
+            X: =48 + (Parent.Width - 80) / 2
+            Y: =Parent.Height - 168
+      - btnCambiaStand:
+          Control: Classic/Button@2.2.0
+          Properties:
+            BorderThickness: =0
+            Color: =nfColoreTestoSecondario
+            Fill: =Color.Transparent
+            Height: =48
+            HoverFill: =nfColoreSuperficie
+            OnSelect: =Navigate(scrAvvio, ScreenTransition.UnCover)
+            PressedFill: =nfColoreSuperficie
+            Size: =14
+            Text: ="Cambia stand"
+            Width: =Parent.Width - 64
+            X: =32
+            Y: =Parent.Height - 88
+      - tmrInvioAutomatico:
+          Control: Timer@2.1.0
+          Properties:
+            AutoStart: =true
+            OnTimerEnd: |-
+              =If(
+                  Connection.Connected && !varInvioInCorso &&
+                  CountRows(Filter(colScansioni, !inviata)) + CountRows(colContatti) > 0,
+                  Select(btnInvia)
+              )
+            Repeat: =true
+            Visible: =false
+      - btnRegistraCodice:
+          Control: Classic/Button@2.2.0
+          Properties:
+            OnSelect: |-
+              =With(
+                  {cod: Trim(varCodiceDaRegistrare)},
+                  If(
+                      IsBlank(cod),
+                      Notify("Codice non letto, riprova", NotificationType.Error),
+                      With(
+                          {
+                              // Visita già contata per questo biglietto, in questo stand, negli ultimi 30 minuti?
+                              doppia: !IsBlank(
+                                  LookUp(
+                                      colScansioni,
+                                      codice_stand = varStand && codice_letto = cod && conteggiata &&
+                                      DateDiff(momento, Now(), TimeUnit.Minutes) < varFinestraMin
+                                  )
+                              ),
+                              // ammesso = biglietto noto di un adulto, non ridotto/gratuito; noto = biglietto presente in archivio
+                              ammesso: cod in colAmmessi.id_biglietto,
+                              noto: cod in colNoti.id_biglietto,
+                              // id numerico generato dall'app: data-ora al millesimo + una cifra casuale
+                              nuovoId: Value(Text(Now(), "yymmddhhmmssfff") & RandBetween(0, 9))
+                          },
+                          // Si salva sempre: le doppie vanno al database con conteggiata = false
+                          Collect(
+                              colScansioni,
+                              {
+                                  id_scansione: nuovoId,
+                                  id_client: Text(GUID()),
+                                  id_edizione: varEdizione,
+                                  codice_stand: varStand,
+                                  codice_letto: cod,
+                                  momento: Now(),
+                                  id_utente: varIdUtente,
+                                  conteggiata: !doppia,
+                                  inviata: false
+                              }
+                          );
+                          // Se il salvataggio sul telefono fallisce, si avvisa: la visita non deve andare persa in silenzio
+                          IfError(
+                              SaveData(colScansioni, "arcade_scansioni"),
+                              Notify("Attenzione: scansione NON salvata sul telefono", NotificationType.Error)
+                          );
+                          Set(varUltimoCodice, cod);
+                          Set(varUltimaScansione, nuovoId);
+                          Set(varEsito, If(doppia, "doppia", "ok"));
+                          // Contatto: solo per visite nuove, biglietti noti di adulti (mai codici sconosciuti), con espositore e informativa
+                          Set(
+                              varContattoPossibile,
+                              !doppia && ammesso && !IsBlank(varIdEspositore) && !IsEmpty(colInformativa)
+                          );
+                          // Motivo mostrato in lblEsitoDettaglio quando il contatto non è proposto
+                          Set(
+                              varMotivoContatto,
+                              If(
+                                  varContattoPossibile || doppia, "",
+                                  ammesso, "Contatto non proposto: manca l'informativa o l'espositore",
+                                  noto, "Contatto non proposto: minorenne, ridotto o gratuito",
+                                  "Contatto non proposto: biglietto non ancora verificato"
+                              )
+                          );
+                          If(
+                              doppia,
+                              Notify("Già contata negli ultimi " & varFinestraMin & " minuti", NotificationType.Warning),
+                              Notify("Visita registrata", NotificationType.Success)
+                          )
+                      )
+                  )
+              )
+            Text: ="Registra codice"
+            Visible: =false
+      - conScansioneRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height - 176
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+          Children:
+            - conScanTesta:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =nfColoreSuperficie
+                  FillPortions: =0
+                  Height: =100
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =nfDimSpazio
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =20
+                  PaddingLeft: =nfMargine
+                  PaddingRight: =nfMargine
+                  PaddingTop: =20
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - conScanTitoli:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblScanStand:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =nfColoreTesto
+                              FontWeight: =FontWeight.Bold
+                              Height: =36
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =22
+                              Text: ="Stand " & varStand
+                        - lblScanSotto:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =nfColoreTestoSecondario
+                              Height: =24
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =14
+                              Text: ="ARCADE Milano " & varEdizione
+                  - lblRete:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =If(Connection.Connected, nfColoreOk, nfColoreAvviso)
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: =If(Connection.Connected, "● Online", "● Offline")
+                        Width: =100
+            - conScanCorpo:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =nfDimSpazio
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =8
+                  PaddingLeft: =nfMargine
+                  PaddingRight: =nfMargine
+                  PaddingTop: =12
+                Children:
+                  - bcrBiglietto:
+                      Control: BarcodeReader@1.0.25
+                      Properties:
+                        BarcodeType: ='BarcodeReader.BarcodeType'.QRCode
+                        BorderFillColor: =nfColorePrimario
+                        BorderRadius: =nfRaggio
+                        FillColor: =nfColorePrimario
+                        FontSize: =18
+                        Height: =96
+                        HoverBorderColor: =ColorFade(nfColorePrimario, 15%)
+                        HoverFillColor: =ColorFade(nfColorePrimario, 15%)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnScan: =Set(varCodiceDaRegistrare, First(Self.Barcodes).Value); Select(btnRegistraCodice)
+                        PressedBorderColor: =ColorFade(nfColorePrimario, -20%)
+                        PressedContentColor: =Color.White
+                        PressedFillColor: =ColorFade(nfColorePrimario, -20%)
+                        ScanningMode: ='BarcodeReader.ScanningMode'.SelectToScan
+                        Text: ="Scansiona il QR del biglietto"
+                        TextColor: =Color.White
+                  - conCodiceManuale:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =52
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =nfDimSpazio
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - txtCodiceManuale:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              BorderColor: =nfColoreBordo
+                              Color: =nfColoreTesto
+                              Default: =""
+                              Fill: =nfColoreSuperficie
+                              FillPortions: =1
+                              Height: =nfDimCampo
+                              HintText: ="Codice biglietto, es. T26000001"
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =16
+                              RadiusBottomLeft: =nfRaggio
+                              RadiusBottomRight: =nfRaggio
+                              RadiusTopLeft: =nfRaggio
+                              RadiusTopRight: =nfRaggio
+                              Size: =14
+                        - btnCodiceManuale:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              BorderColor: =nfColoreAccento
+                              Color: =nfColoreTesto
+                              DisabledColor: =nfColoreTestoDisabilitato
+                              DisabledFill: =nfColoreDisabilitato
+                              DisplayMode: =If(IsBlank(Trim(txtCodiceManuale.Text)), DisplayMode.Disabled, DisplayMode.Edit)
+                              Fill: =Color.Transparent
+                              Height: =nfDimCampo
+                              HoverFill: =nfColoreSuperficie
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varCodiceDaRegistrare, Upper(Trim(txtCodiceManuale.Text)));
+                                Reset(txtCodiceManuale);
+                                Select(btnRegistraCodice)
+                              PressedFill: =nfColoreBordo
+                              RadiusBottomLeft: =nfRaggio
+                              RadiusBottomRight: =nfRaggio
+                              RadiusTopLeft: =nfRaggio
+                              RadiusTopRight: =nfRaggio
+                              Size: =14
+                              Text: ="Registra"
+                              Width: =120
+                  - conEsito:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =Switch(varEsito, "ok", nfColoreOk, "doppia", nfColoreAvviso, nfColoreBordo)
+                        BorderThickness: =2
+                        DropShadow: =DropShadow.None
+                        Fill: =nfColoreSuperficie
+                        FillPortions: =0
+                        Height: =128
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =12
+                        PaddingLeft: =16
+                        PaddingRight: =16
+                        PaddingTop: =12
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                      Children:
+                        - lblEsitoTitolo:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =Switch(varEsito, "ok", nfColoreOk, "doppia", nfColoreAvviso, nfColoreTesto)
+                              FontWeight: =FontWeight.Bold
+                              Height: =32
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =20
+                              Text: =Switch(varEsito, "ok", "✔ Visita registrata", "doppia", "⟳ Già contata", "Pronto a scansionare")
+                        - lblEsitoDettaglio:
+                            Control: Label@2.5.1
+                            Properties:
+                              Color: =nfColoreTestoSecondario
+                              Height: =64
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =14
+                              Text: |-
+                                =If(
+                                    IsBlank(varUltimoCodice),
+                                    "Inquadra il QR del biglietto del visitatore.",
+                                    "Biglietto " & varUltimoCodice &
+                                    If(varEsito = "ok" && !IsBlank(varMotivoContatto), Char(10) & varMotivoContatto, "")
+                                )
+                  - btnContatto:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderColor: =nfColoreAccentoCiano
+                        Color: =nfColoreTesto
+                        Fill: =Color.Transparent
+                        FontWeight: =FontWeight.Bold
+                        Height: =nfDimPulsante
+                        HoverFill: =nfColoreSuperficie
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =Navigate(scrContatto, ScreenTransition.Cover)
+                        PressedFill: =nfColoreBordo
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =16
+                        Text: ="+ Il visitatore lascia il contatto"
+                        Visible: =varContattoPossibile
+                  - lblCoda:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreTestoSecondario
+                        Height: =64
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: |-
+                          ="In attesa di invio: " & CountRows(Filter(colScansioni, !inviata)) & " scansioni, " &
+                          CountRows(colContatti) & " contatti" &
+                          If(IsBlank(varUltimoInvio), "", Char(10) & "Ultimo invio riuscito: " & Text(varUltimoInvio, "hh:mm"))
+                        Visible: =!varContattoPossibile
