@@ -10,6 +10,8 @@ Screens:
   scrContratti:
     Properties:
       Fill: =nfColoreSfondo
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =nfAccentoContratti
       OnVisible: |-
         =Refresh('arcade.contratto'); Refresh('arcade.pagamento');
         // tutti i pagamenti (circa 400): una sola richiesta semplice
@@ -59,7 +61,7 @@ Screens:
                         Color: =nfColoreTesto
                         Height: =61
                         Icon: =Icon.BackArrow
-                        OnSelect: =Navigate(scrHome)
+                        OnSelect: =Navigate(scrHome, ScreenTransition.UnCover)
                         TabIndex: =1
                         Width: =53
                         X: =34
@@ -73,6 +75,19 @@ Screens:
                         Role: =TextRole.Heading1
                         Size: =nfDimTitolo
                         Text: ="Contratti"
+                  - lblDidEdizioneContr:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =nfColoreTestoSecondario
+                        Height: =24
+                        LayoutMinHeight: =0
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        Size: =nfDimDidascalia
+                        Text: ="Edizione"
+                        Width: =88
+                        Wrap: =false
                   - drpEdizioneContr:
                       Control: ModernDropdown@1.0.4
                       Properties:
@@ -85,6 +100,19 @@ Screens:
                         Width: =280
                         X: =719
                         Y: =33
+                  - lblDidFiltroPag:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =nfColoreTestoSecondario
+                        Height: =24
+                        LayoutMinHeight: =0
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        Size: =nfDimDidascalia
+                        Text: ="Pagamenti"
+                        Width: =88
+                        Wrap: =false
                   - drpFiltroPag:
                       Control: ModernDropdown@1.0.4
                       Properties:
@@ -125,7 +153,7 @@ Screens:
                         FillPortions: =2
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
-                        Placeholder: ="Cerca contratto..."
+                        Placeholder: ="Cerca per contratto o stand"
                   - lblContrNumero:
                       Control: Label@2.5.1
                       Properties:
@@ -166,6 +194,19 @@ Screens:
                   RadiusTopLeft: =nfRaggio
                   RadiusTopRight: =nfRaggio
                 Children:
+                  - lblVuotoContratti:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =nfColoreTestoSecondario
+                        Height: =32
+                        LayoutMinHeight: =0
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        Size: =nfDimTesto
+                        Text: ="Nessun contratto per questi filtri"
+                        Visible: =CountRows(galContratti.AllItems) = 0
+                        Width: =Parent.Width - 32
                   - galContratti:
                       Control: Gallery@2.15.0
                       Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
@@ -189,7 +230,7 @@ Screens:
                         LayoutMinWidth: =16
                         OnSelect: |-
                           =Set(gblIdContratto, ThisItem.id_contratto);
-                          Navigate(scrContratto)
+                          Navigate(scrContratto, ScreenTransition.Cover)
                         TabIndex: =1
                         TemplateSize: =150
                       Children:
@@ -247,8 +288,8 @@ Screens:
                               AccessibleLabel: =Self.Tooltip
                               BorderColor: =RGBA(0, 0, 0, 1)
                               Color: =nfColoreTestoSecondario
-                              DisabledBorderColor: =RGBA(56, 56, 56, 1)
-                              DisabledColor: =RGBA(119, 119, 119, 1)
+                              DisabledBorderColor: =nfColoreDisabilitato
+                              DisabledColor: =nfColoreTestoDisabilitato
                               Height: =50
                               Icon: =Icon.ChevronRight
                               OnSelect: =Select(Parent)
@@ -256,7 +297,7 @@ Screens:
                               PaddingLeft: =16
                               PaddingRight: =16
                               PaddingTop: =16
-                              Tooltip: ="Visualizza dettagli elementi"
+                              Tooltip: ="Apri il contratto"
                               Width: =50
                               X: =Parent.TemplateWidth - Self.Width - 12
                               Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)

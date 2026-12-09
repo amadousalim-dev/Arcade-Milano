@@ -80,7 +80,7 @@ scrApprovazioni As screen:
                 Icon: =Icon.BackArrow
                 LayoutMaxHeight: =0
                 LayoutMaxWidth: =0
-                OnSelect: =Navigate(scrStand)
+                OnSelect: =Navigate(scrStand, ScreenTransition.UnCover)
                 TabIndex: =1
                 Width: =53
                 ZIndex: =1
@@ -144,6 +144,24 @@ scrApprovazioni As screen:
                 RadiusTopRight: =nfRaggio
                 ZIndex: =1
 
+                lblVuotoApprovazioni As label:
+                    Align: =Align.Center
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfColoreTestoSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =32
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    PaddingBottom: =0
+                    PaddingTop: =0
+                    Size: =nfDimTesto
+                    Text: ="Nessun preventivo in attesa di approvazione"
+                    Visible: =IsEmpty(colInApprovazione)
+                    Width: =Parent.Width - 32
+                    ZIndex: =1
+
                 "galApprovazioni As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
                     '#CopilotOverlayLabel': ="Filtro applicato"
                     BorderColor: =App.Theme.Colors.Darker40
@@ -158,19 +176,19 @@ scrApprovazioni As screen:
                     LoadingSpinner: =LoadingSpinner.Data
                     TemplatePadding: =0
                     TemplateSize: =200
-                    ZIndex: =1
+                    ZIndex: =2
 
                     Image3 As image:
                         BorderColor: =App.Theme.Colors.Darker40
                         DisabledBorderColor: =RGBA(166, 166, 166, 1)
                         DisabledFill: =RGBA(244, 244, 244, 1)
-                        Height: =72
+                        Height: =0
                         OnSelect: =Select(Parent)
                         RadiusBottomLeft: =8
                         RadiusBottomRight: =8
                         RadiusTopLeft: =8
                         RadiusTopRight: =8
-                        Width: =72
+                        Width: =0
                         X: =16
                         Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
                         ZIndex: =1
@@ -317,13 +335,13 @@ scrApprovazioni As screen:
                         BorderColor: =App.Theme.Colors.Darker40
                         DisabledBorderColor: =RGBA(166, 166, 166, 1)
                         DisabledFill: =RGBA(244, 244, 244, 1)
-                        Height: =72
+                        Height: =0
                         OnSelect: =Select(Parent)
                         RadiusBottomLeft: =8
                         RadiusBottomRight: =8
                         RadiusTopLeft: =8
                         RadiusTopRight: =8
-                        Width: =72
+                        Width: =0
                         X: =16
                         Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
                         ZIndex: =1
@@ -368,8 +386,9 @@ scrApprovazioni As screen:
 
                     NextArrow4 As icon:
                         AccessibleLabel: =Self.Tooltip
-                        Color: =nfColoreTestoSecondario
+                        Color: =Color.Transparent
                         Height: =50
+                        HoverColor: =Color.Transparent
                         Icon: =Icon.ChevronRight
                         OnSelect: =Select(Parent)
                         PaddingBottom: =16
@@ -421,9 +440,9 @@ scrApprovazioni As screen:
                         ZIndex: =7
 
                 btnApprova As modernButton:
-                    BasePaletteColor: =nfAccentoPreventivi
+                    BasePaletteColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColorePrimario)
                     BorderStyle: =""
-                    Color: =nfColoreTestoSuAccento
+                    Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreTesto)
                     DisplayMode: |-
                         =If(gblPuo.approvare && !IsBlank(galApprovazioni.Selected) && Today() <= ChiusuraVendite,
                                          DisplayMode.Edit, DisplayMode.Disabled)
@@ -481,12 +500,33 @@ scrApprovazioni As screen:
                         )
                     Size: =nfDimTesto
                     Text: ="Approva"
+                    Width: =160
                     ZIndex: =2
 
+                lblMotivoApprova As label:
+                    Align: =Align.Center
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfColoreTestoSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =24
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    PaddingBottom: =0
+                    PaddingTop: =0
+                    Size: =nfDimDidascalia
+                    Text: =If(IsBlank(galApprovazioni.Selected), "Scegli un preventivo", Today() > ChiusuraVendite, "Vendite chiuse il " & Text(ChiusuraVendite, "dd/mm/yyyy"), "")
+                    Visible: =btnApprova.DisplayMode = DisplayMode.Disabled
+                    Width: =Parent.Width - 16
+                    ZIndex: =3
+
                 btnRimanda As modernButton:
+                    Appearance: =ButtonAppearance.Outline
                     BasePaletteColor: =nfColoreNeutro
+                    BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColoreErrore)
                     BorderStyle: =""
-                    Color: =nfColoreTestoSuAccento
+                    Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreErrore)
                     DisplayMode: |-
                         =If(IsBlank(galApprovazioni.Selected), DisplayMode.Disabled,
                            If(!gblPuo.approvare, DisplayMode.Disabled, DisplayMode.Edit))
@@ -514,7 +554,8 @@ scrApprovazioni As screen:
                         )
                     Size: =nfDimTesto
                     Text: ="Rimanda in bozza"
-                    ZIndex: =3
+                    Width: =160
+                    ZIndex: =4
 
     conSoloDirettore As groupContainer.horizontalAutoLayoutContainer:
         DropShadow: =DropShadow.Light
@@ -568,7 +609,7 @@ scrApprovazioni As screen:
             LayoutMaxWidth: =0
             LayoutMinHeight: =16
             LayoutMinWidth: =16
-            OnSelect: =Navigate(scrStand)
+            OnSelect: =Navigate(scrStand, ScreenTransition.UnCover)
             Size: =0
             Text: ="Torna agli stand"
             Width: =200

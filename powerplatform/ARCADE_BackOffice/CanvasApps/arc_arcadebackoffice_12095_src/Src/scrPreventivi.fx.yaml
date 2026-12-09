@@ -4,7 +4,8 @@ scrPreventivi As screen:
         ={ ScreenName: Self.Name }
     CopilotPromptSuggestions: =[]
     Fill: =nfColoreSfondo
-    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    LoadingSpinner: =LoadingSpinner.Data
+    LoadingSpinnerColor: =nfAccentoPreventivi
     OnVisible: |-
         =IfError(
           ClearCollect(colPreventivi, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione)),
@@ -70,7 +71,7 @@ scrPreventivi As screen:
                 Icon: =Icon.BackArrow
                 LayoutMaxHeight: =0
                 LayoutMaxWidth: =0
-                OnSelect: =Navigate(scrHome)
+                OnSelect: =Navigate(scrHome, ScreenTransition.UnCover)
                 TabIndex: =1
                 Width: =53
                 X: =34
@@ -91,6 +92,23 @@ scrPreventivi As screen:
                 Text: ="Preventivi"
                 ZIndex: =2
 
+            lblDidStatoPrev As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =24
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                PaddingBottom: =0
+                PaddingTop: =0
+                Size: =nfDimDidascalia
+                Text: ="Stato"
+                Width: =56
+                ZIndex: =3
+
             drpStatoPrev As modernDropdown:
                 AccessibleLabel: ="1"
                 Appearance: =Appearance.FilledDarker
@@ -109,7 +127,7 @@ scrPreventivi As screen:
                 Width: =280
                 X: =719
                 Y: =33
-                ZIndex: =3
+                ZIndex: =4
 
         MainContainer1 As groupContainer.horizontalAutoLayoutContainer:
             BorderColor: =nfAccentoPreventivi
@@ -137,6 +155,24 @@ scrPreventivi As screen:
             RadiusTopRight: =nfRaggio
             ZIndex: =3
 
+            lblVuotoPreventivi As label:
+                Align: =Align.Center
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =32
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                PaddingBottom: =0
+                PaddingTop: =0
+                Size: =nfDimTesto
+                Text: ="Nessun preventivo per questi filtri"
+                Visible: =CountRows(galPreventivi.AllItems) = 0
+                Width: =Parent.Width - 32
+                ZIndex: =1
+
             "galPreventivi As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
                 '#CopilotOverlayLabel': ="Filtro applicato"
                 AccessibleLabel: ="1"
@@ -157,11 +193,11 @@ scrPreventivi As screen:
                 OnSelect: |-
                     =Set(gblIdPreventivo, ThisItem.id_preventivo);
                     Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                    Navigate(scrPreventivo)
+                    Navigate(scrPreventivo, ScreenTransition.Cover)
                 TabIndex: =1
                 TemplatePadding: =0
                 TemplateSize: =104
-                ZIndex: =1
+                ZIndex: =2
 
                 Image4 As image:
                     BorderColor: =App.Theme.Colors.Darker40
@@ -220,17 +256,19 @@ scrPreventivi As screen:
                 NextArrow5 As icon:
                     AccessibleLabel: =Self.Tooltip
                     Color: =nfColoreTestoSecondario
+                    DisabledBorderColor: =nfColoreDisabilitato
+                    DisabledColor: =nfColoreTestoDisabilitato
                     Height: =50
                     Icon: =Icon.ChevronRight
                     OnSelect: |-
                         =Set(gblIdPreventivo, ThisItem.id_preventivo);
                         Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                        Navigate(scrPreventivo)
+                        Navigate(scrPreventivo, ScreenTransition.Cover)
                     PaddingBottom: =16
                     PaddingLeft: =16
                     PaddingRight: =16
                     PaddingTop: =16
-                    Tooltip: ="Visualizza dettagli elementi"
+                    Tooltip: ="Apri il preventivo"
                     Width: =50
                     X: =Parent.TemplateWidth - Self.Width - 12
                     Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
@@ -254,16 +292,43 @@ scrPreventivi As screen:
                     Width: =4
                     ZIndex: =6
 
+                lblSfondoPillolaPrev As modernText:
+                    BorderStyle: =""
+                    Fill: |-
+                        =Switch(ThisItem.stato,
+                          "bozza", nfColoreNeutro,
+                          "in_approvazione", nfColoreAvviso,
+                          "inviato", If(ThisItem.valido_fino < Today(), nfColoreAttenzione, nfColoreInfo),
+                          "accettato", nfColoreOk,
+                          "perso", nfColoreNeutro,
+                          "scaduto", nfColoreErrore,
+                          nfColoreNeutro)
+                    Font: =""
+                    Height: =lblPrevStato.Height
+                    PaddingBottom: =0
+                    PaddingTop: =0
+                    RadiusBottomLeft: =nfRaggioPillola
+                    RadiusBottomRight: =nfRaggioPillola
+                    RadiusTopLeft: =nfRaggioPillola
+                    RadiusTopRight: =nfRaggioPillola
+                    Text: =""
+                    Width: =lblPrevStato.Width
+                    X: =lblPrevStato.X
+                    Y: =lblPrevStato.Y
+                    ZIndex: =7
+
                 lblPrevStato As label:
-                    Color: =nfColoreTestoSecondario
+                    Align: =Align.Center
+                    Color: =nfColoreTestoSuAccento
                     DisabledColor: =RGBA(166, 166, 166, 1)
+                    Fill: =Color.Transparent
                     Font: =App.Theme.Font
                     FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
                     Height: =Self.Size * 1.8
                     OnSelect: |-
                         =Set(gblIdPreventivo, ThisItem.id_preventivo);
                         Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                        Navigate(scrPreventivo)
+                        Navigate(scrPreventivo, ScreenTransition.Cover)
                     PaddingBottom: =0
                     PaddingLeft: =0
                     PaddingRight: =0
@@ -272,11 +337,10 @@ scrPreventivi As screen:
                     Text: |-
                         =Upper(Substitute(ThisItem.stato, "_", " ")) &
                           If(ThisItem.stato = "inviato" && ThisItem.valido_fino < Today(), " – scaduto, da aggiornare", "")
-                    VerticalAlign: =VerticalAlign.Top
-                    Width: =lblPrevNumero.Width
+                    Width: =Min(lblPrevNumero.Width, Len(Self.Text) * 9 + 2 * nfSpazioM)
                     X: =103
                     Y: =52
-                    ZIndex: =7
+                    ZIndex: =8
 
                 lblPrevImporto As label:
                     Color: =nfColoreTestoSecondario
@@ -296,7 +360,7 @@ scrPreventivi As screen:
                     Width: =lblPrevNumero.Width
                     X: =103
                     Y: =31
-                    ZIndex: =8
+                    ZIndex: =9
 
                 lblPrevEsp As label:
                     Color: =nfColoreTesto
@@ -307,7 +371,7 @@ scrPreventivi As screen:
                     OnSelect: |-
                         =Set(gblIdPreventivo, ThisItem.id_preventivo);
                         Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                        Navigate(scrPreventivo)
+                        Navigate(scrPreventivo, ScreenTransition.Cover)
                     PaddingBottom: =0
                     PaddingLeft: =0
                     PaddingRight: =0
@@ -318,7 +382,7 @@ scrPreventivi As screen:
                     Width: =1056
                     X: =262
                     Y: =6
-                    ZIndex: =9
+                    ZIndex: =10
 
                 lblPrevValido As label:
                     Color: =nfColoreTestoSecondario
@@ -339,5 +403,5 @@ scrPreventivi As screen:
                     Width: =lblPrevNumero.Width
                     X: =103
                     Y: =77
-                    ZIndex: =10
+                    ZIndex: =11
 

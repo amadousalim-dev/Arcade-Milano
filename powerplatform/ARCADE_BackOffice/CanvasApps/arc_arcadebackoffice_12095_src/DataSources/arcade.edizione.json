@@ -7,6 +7,7 @@
       "RevisionNumber": 1
     },
     "ConnectedDataSourceInfoNameMapping": {
+      "57dfb1b5-7d79-4046-a4da-fd831d5befe1-KeyId": "KeyId",
       "data_fine": "data_fine",
       "data_inizio": "data_inizio",
       "id_edizione": "id_edizione",
@@ -16,7 +17,7 @@
     "DatasetName": "default",
     "EncodeDataset": true,
     "IsSampleData": false,
-    "IsWritable": true,
+    "IsWritable": false,
     "Name": "arcade.edizione",
     "Type": "ConnectedDataSourceInfo"
   }

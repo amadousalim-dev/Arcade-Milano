@@ -69,7 +69,7 @@ Screens:
                         Color: =nfColoreTesto
                         Height: =61
                         Icon: =Icon.BackArrow
-                        OnSelect: =Navigate(scrStand)
+                        OnSelect: =Navigate(scrStand, ScreenTransition.UnCover)
                         TabIndex: =1
                         Width: =53
                   - lblTitoloApprovazioni:
@@ -111,6 +111,19 @@ Screens:
                         RadiusTopLeft: =nfRaggio
                         RadiusTopRight: =nfRaggio
                       Children:
+                        - lblVuotoApprovazioni:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =nfColoreTestoSecondario
+                              Height: =32
+                              LayoutMinHeight: =0
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              Size: =nfDimTesto
+                              Text: ="Nessun preventivo in attesa di approvazione"
+                              Visible: =IsEmpty(colInApprovazione)
+                              Width: =Parent.Width - 32
                         - galApprovazioni:
                             Control: Gallery@2.15.0
                             Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
@@ -124,13 +137,13 @@ Screens:
                               - Image3:
                                   Control: Image@2.2.3
                                   Properties:
-                                    Height: =72
+                                    Height: =0
                                     OnSelect: =Select(Parent)
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
-                                    Width: =72
+                                    Width: =0
                                     X: =16
                                     Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
                               - lblAppTitolo:
@@ -259,13 +272,13 @@ Screens:
                               - Image5:
                                   Control: Image@2.2.3
                                   Properties:
-                                    Height: =72
+                                    Height: =0
                                     OnSelect: =Select(Parent)
                                     RadiusBottomLeft: =8
                                     RadiusBottomRight: =8
                                     RadiusTopLeft: =8
                                     RadiusTopRight: =8
-                                    Width: =72
+                                    Width: =0
                                     X: =16
                                     Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
                               - Title5:
@@ -309,10 +322,11 @@ Screens:
                                   Properties:
                                     AccessibleLabel: =Self.Tooltip
                                     BorderColor: =RGBA(0, 0, 0, 1)
-                                    Color: =nfColoreTestoSecondario
+                                    Color: =Color.Transparent
                                     DisabledBorderColor: =RGBA(56, 56, 56, 1)
                                     DisabledColor: =RGBA(119, 119, 119, 1)
                                     Height: =50
+                                    HoverColor: =Color.Transparent
                                     Icon: =Icon.ChevronRight
                                     OnSelect: =Select(Parent)
                                     PaddingBottom: =16
@@ -360,8 +374,8 @@ Screens:
                         - btnApprova:
                             Control: ModernButton@1.0.0
                             Properties:
-                              BasePaletteColor: =nfAccentoPreventivi
-                              Color: =nfColoreTestoSuAccento
+                              BasePaletteColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColorePrimario)
+                              Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreTesto)
                               DisplayMode: |-
                                 =If(gblPuo.approvare && !IsBlank(galApprovazioni.Selected) && Today() <= ChiusuraVendite,
                                                  DisplayMode.Edit, DisplayMode.Disabled)
@@ -416,11 +430,27 @@ Screens:
                                 )
                               Size: =nfDimTesto
                               Text: ="Approva"
+                              Width: =160
+                        - lblMotivoApprova:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =nfColoreTestoSecondario
+                              Height: =24
+                              LayoutMinHeight: =0
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              Size: =nfDimDidascalia
+                              Text: =If(IsBlank(galApprovazioni.Selected), "Scegli un preventivo", Today() > ChiusuraVendite, "Vendite chiuse il " & Text(ChiusuraVendite, "dd/mm/yyyy"), "")
+                              Visible: =btnApprova.DisplayMode = DisplayMode.Disabled
+                              Width: =Parent.Width - 16
                         - btnRimanda:
                             Control: ModernButton@1.0.0
                             Properties:
+                              Appearance: =ButtonAppearance.Outline
                               BasePaletteColor: =nfColoreNeutro
-                              Color: =nfColoreTestoSuAccento
+                              BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColoreErrore)
+                              Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreErrore)
                               DisplayMode: |-
                                 =If(IsBlank(galApprovazioni.Selected), DisplayMode.Disabled,
                                    If(!gblPuo.approvare, DisplayMode.Disabled, DisplayMode.Edit))
@@ -445,6 +475,7 @@ Screens:
                                 )
                               Size: =nfDimTesto
                               Text: ="Rimanda in bozza"
+                              Width: =160
       - conSoloDirettore:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
@@ -482,6 +513,6 @@ Screens:
                   Height: =50
                   LayoutMinHeight: =16
                   LayoutMinWidth: =16
-                  OnSelect: =Navigate(scrStand)
+                  OnSelect: =Navigate(scrStand, ScreenTransition.UnCover)
                   Text: ="Torna agli stand"
                   Width: =200

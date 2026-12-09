@@ -39,13 +39,13 @@ Screens:
                   DropShadow: =DropShadow.None
                   Fill: =nfColoreSuperficie
                   FillPortions: =0
-                  Height: =112
+                  Height: =nfAltezzaIntestazione + nfSpazioM
                   LayoutAlignItems: =LayoutAlignItems.Stretch
                   LayoutDirection: =LayoutDirection.Horizontal
-                  LayoutGap: =20
-                  PaddingBottom: =16
-                  PaddingRight: =24
-                  PaddingTop: =16
+                  LayoutGap: =nfSpazioL
+                  PaddingBottom: =nfSpazioS
+                  PaddingRight: =nfSpazioL
+                  PaddingTop: =nfSpazioS
                   RadiusBottomLeft: =nfRaggio
                   RadiusBottomRight: =nfRaggio
                   RadiusTopLeft: =nfRaggio
@@ -69,9 +69,8 @@ Screens:
                       Properties:
                         DropShadow: =DropShadow.None
                         LayoutDirection: =LayoutDirection.Vertical
-                        LayoutGap: =4
                         LayoutJustifyContent: =LayoutJustifyContent.Center
-                        LayoutMinHeight: =80
+                        LayoutMinHeight: =64
                       Children:
                         - lblHomeTitolo:
                             Control: Label@2.5.1
@@ -79,8 +78,9 @@ Screens:
                               AlignInContainer: =AlignInContainer.Stretch
                               Color: =nfColoreTesto
                               FontWeight: =FontWeight.Bold
-                              Height: =44
+                              PaddingBottom: =0
                               PaddingLeft: =0
+                              PaddingTop: =0
                               Role: =TextRole.Heading1
                               Size: =nfDimTitolo
                               Text: ="ARCADE Milano – Back-office commerciale"
@@ -89,8 +89,10 @@ Screens:
                             Properties:
                               AlignInContainer: =AlignInContainer.Stretch
                               Color: =nfColoreTestoSecondario
-                              Height: =28
+                              Height: =24
+                              PaddingBottom: =0
                               PaddingLeft: =0
+                              PaddingTop: =0
                               Size: =nfDimSottotitolo
                               Text: ="Edizione 2026 · 18–20 dicembre · 3 padiglioni"
                   - btnListino:
@@ -98,16 +100,30 @@ Screens:
                       Properties:
                         AccessibleLabel: ="Apri il listino prezzi"
                         AlignInContainer: =AlignInContainer.Center
-                        BasePaletteColor: =nfAccentoPrimario
-                        Color: =nfColoreTestoSuAccento
+                        Appearance: =ButtonAppearance.Outline
+                        BasePaletteColor: =nfColoreBordo
+                        BorderColor: =nfColoreBordo
+                        BorderThickness: =nfSpessoreBordo
+                        Color: =nfColoreTesto
                         FontWeight: =FontWeight.Semibold
                         Height: =44
                         Layout: =ButtonLayout.TextOnly
                         LayoutMinHeight: =44
                         LayoutMinWidth: =160
-                        OnSelect: =Navigate(scrListino)
+                        OnSelect: =Navigate(scrListino, ScreenTransition.Cover)
                         Text: ="Listino prezzi"
                         Width: =160
+                  - lblRuoloHome:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        AlignInContainer: =AlignInContainer.Center
+                        Color: =nfColoreTestoSecondario
+                        Height: =32
+                        LayoutMinWidth: =200
+                        Size: =nfDimTesto
+                        Text: =Substitute(gblRuolo, "_", " ")
+                        Width: =200
             - conHomeRiquadri:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -128,138 +144,202 @@ Screens:
                         LayoutGap: =24
                         LayoutMinHeight: =180
                       Children:
-                        - conHomeStand:
+                        - conCardStand:
                             Control: GroupContainer@1.5.0
-                            Variant: AutoLayout
+                            Variant: ManualLayout
                             Properties:
-                              BorderColor: =nfAccentoStand
-                              BorderThickness: =nfSpessoreBordo
                               DropShadow: =DropShadow.None
-                              Fill: =nfColoreSuperficie
-                              LayoutDirection: =LayoutDirection.Vertical
-                              LayoutGap: =8
                               LayoutMinHeight: =180
                               LayoutMinWidth: =280
-                              PaddingBottom: =20
-                              PaddingLeft: =24
-                              PaddingRight: =24
-                              PaddingTop: =20
-                              RadiusBottomLeft: =nfRaggio
-                              RadiusBottomRight: =nfRaggio
-                              RadiusTopLeft: =nfRaggio
-                              RadiusTopRight: =nfRaggio
                             Children:
-                              - icoHomeStand:
-                                  Control: Classic/Icon@2.5.0
+                              - conHomeStand:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
                                   Properties:
-                                    Color: =nfAccentoStand
-                                    Height: =44
-                                    Icon: =Icon.Shop
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =44
-                                    Width: =44
-                              - lblHomeStandTit:
-                                  Control: Label@2.5.1
+                                    BorderColor: =nfAccentoStand
+                                    BorderThickness: =nfSpessoreBordo
+                                    DropShadow: =DropShadow.None
+                                    Fill: =nfColoreSuperficie
+                                    Height: =Parent.Height
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =nfSpazioS
+                                    PaddingBottom: =nfSpazioL
+                                    PaddingLeft: =nfSpazioL
+                                    PaddingRight: =nfSpazioL
+                                    PaddingTop: =nfSpazioL
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    Width: =Parent.Width
+                                  Children:
+                                    - icoHomeStand:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          Color: =nfAccentoStand
+                                          Height: =44
+                                          Icon: =Icon.Shop
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =44
+                                          Width: =44
+                                    - lblHomeStandTit:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTesto
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =36
+                                          PaddingLeft: =0
+                                          Role: =TextRole.Heading2
+                                          Size: =nfDimTitoloRiquadro
+                                          Text: ="Stand"
+                                    - lblHomeStandDesc:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTestoSecondario
+                                          FillPortions: =1
+                                          LayoutMinHeight: =28
+                                          PaddingLeft: =0
+                                          Size: =nfDimTesto
+                                          Text: ="Disponibilità e stato degli stand per padiglione"
+                                          VerticalAlign: =VerticalAlign.Top
+                                    - btnHomeStand:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Vai agli stand"
+                                          Appearance: =ButtonAppearance.Outline
+                                          BasePaletteColor: =nfAccentoStand
+                                          BorderColor: =nfAccentoStand
+                                          BorderThickness: =nfSpessoreBordo
+                                          Color: =nfAccentoStand
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          Layout: =ButtonLayout.TextOnly
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =140
+                                          OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                                          Text: ="Vai agli stand ›"
+                                          Width: =140
+                              - btnCardStand:
+                                  Control: Classic/Button@2.2.0
                                   Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTesto
-                                    FontWeight: =FontWeight.Bold
-                                    Height: =36
-                                    PaddingLeft: =0
-                                    Role: =TextRole.Heading2
-                                    Size: =nfDimTitoloRiquadro
-                                    Text: ="Stand"
-                              - lblHomeStandDesc:
-                                  Control: Label@2.5.1
-                                  Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTestoSecondario
-                                    FillPortions: =1
-                                    LayoutMinHeight: =28
-                                    PaddingLeft: =0
-                                    Size: =nfDimTesto
-                                    Text: ="Disponibilità e stato degli stand per padiglione"
-                                    VerticalAlign: =VerticalAlign.Top
-                              - btnHomeStand:
-                                  Control: ModernButton@1.0.0
-                                  Properties:
-                                    AccessibleLabel: ="Apri Stand"
-                                    BasePaletteColor: =nfAccentoStand
-                                    Color: =nfColoreTestoSuAccento
-                                    FontWeight: =FontWeight.Semibold
-                                    Height: =44
-                                    Layout: =ButtonLayout.TextOnly
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =140
-                                    OnSelect: =Navigate(scrStand)
-                                    Text: ="Apri ›"
-                                    Width: =140
-                        - conHomePreventivi:
+                                    BorderColor: =Color.Transparent
+                                    BorderThickness: =2 * nfSpessoreBordo
+                                    Fill: =Color.Transparent
+                                    FocusedBorderThickness: =0
+                                    Height: =Parent.Height
+                                    HoverBorderColor: =nfAccentoStand
+                                    HoverFill: =Color.Transparent
+                                    OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                                    PressedBorderColor: =nfAccentoStand
+                                    PressedFill: =Color.Transparent
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    TabIndex: =-1
+                                    Text: =""
+                                    Tooltip: ="Vai agli stand"
+                                    Width: =Parent.Width
+                        - conCardPreventivi:
                             Control: GroupContainer@1.5.0
-                            Variant: AutoLayout
+                            Variant: ManualLayout
                             Properties:
-                              BorderColor: =nfAccentoPreventivi
-                              BorderThickness: =nfSpessoreBordo
                               DropShadow: =DropShadow.None
-                              Fill: =nfColoreSuperficie
-                              LayoutDirection: =LayoutDirection.Vertical
-                              LayoutGap: =8
                               LayoutMinHeight: =180
                               LayoutMinWidth: =280
-                              PaddingBottom: =20
-                              PaddingLeft: =24
-                              PaddingRight: =24
-                              PaddingTop: =20
-                              RadiusBottomLeft: =nfRaggio
-                              RadiusBottomRight: =nfRaggio
-                              RadiusTopLeft: =nfRaggio
-                              RadiusTopRight: =nfRaggio
                             Children:
-                              - icoHomePreventivi:
-                                  Control: Classic/Icon@2.5.0
+                              - conHomePreventivi:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
                                   Properties:
-                                    Color: =nfAccentoPreventivi
-                                    Height: =44
-                                    Icon: =Icon.DetailList
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =44
-                                    Width: =44
-                              - lblHomePreventiviTit:
-                                  Control: Label@2.5.1
+                                    BorderColor: =nfAccentoPreventivi
+                                    BorderThickness: =nfSpessoreBordo
+                                    DropShadow: =DropShadow.None
+                                    Fill: =nfColoreSuperficie
+                                    Height: =Parent.Height
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =nfSpazioS
+                                    PaddingBottom: =nfSpazioL
+                                    PaddingLeft: =nfSpazioL
+                                    PaddingRight: =nfSpazioL
+                                    PaddingTop: =nfSpazioL
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    Width: =Parent.Width
+                                  Children:
+                                    - icoHomePreventivi:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          Color: =nfAccentoPreventivi
+                                          Height: =44
+                                          Icon: =Icon.DetailList
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =44
+                                          Width: =44
+                                    - lblHomePreventiviTit:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTesto
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =36
+                                          PaddingLeft: =0
+                                          Role: =TextRole.Heading2
+                                          Size: =nfDimTitoloRiquadro
+                                          Text: ="Preventivi"
+                                    - lblHomePreventiviDesc:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTestoSecondario
+                                          FillPortions: =1
+                                          LayoutMinHeight: =28
+                                          PaddingLeft: =0
+                                          Size: =nfDimTesto
+                                          Text: ="Elenco dei preventivi con stato e scadenze"
+                                          VerticalAlign: =VerticalAlign.Top
+                                    - btnHomePreventivi:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Vai ai preventivi"
+                                          Appearance: =ButtonAppearance.Outline
+                                          BasePaletteColor: =nfAccentoPreventivi
+                                          BorderColor: =nfAccentoPreventivi
+                                          BorderThickness: =nfSpessoreBordo
+                                          Color: =nfAccentoPreventivi
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          Layout: =ButtonLayout.TextOnly
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =140
+                                          OnSelect: =Navigate(scrPreventivi, ScreenTransition.Cover)
+                                          Text: ="Vai ai preventivi ›"
+                                          Width: =140
+                              - btnCardPreventivi:
+                                  Control: Classic/Button@2.2.0
                                   Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTesto
-                                    FontWeight: =FontWeight.Bold
-                                    Height: =36
-                                    PaddingLeft: =0
-                                    Role: =TextRole.Heading2
-                                    Size: =nfDimTitoloRiquadro
-                                    Text: ="Preventivi"
-                              - lblHomePreventiviDesc:
-                                  Control: Label@2.5.1
-                                  Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTestoSecondario
-                                    FillPortions: =1
-                                    LayoutMinHeight: =28
-                                    PaddingLeft: =0
-                                    Size: =nfDimTesto
-                                    Text: ="Elenco dei preventivi con stato e scadenze"
-                                    VerticalAlign: =VerticalAlign.Top
-                              - btnHomePreventivi:
-                                  Control: ModernButton@1.0.0
-                                  Properties:
-                                    AccessibleLabel: ="Apri Preventivi"
-                                    BasePaletteColor: =nfAccentoPreventivi
-                                    Color: =nfColoreTestoSuAccento
-                                    FontWeight: =FontWeight.Semibold
-                                    Height: =44
-                                    Layout: =ButtonLayout.TextOnly
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =140
-                                    OnSelect: =Navigate(scrPreventivi)
-                                    Text: ="Apri ›"
-                                    Width: =140
+                                    BorderColor: =Color.Transparent
+                                    BorderThickness: =2 * nfSpessoreBordo
+                                    Fill: =Color.Transparent
+                                    FocusedBorderThickness: =0
+                                    Height: =Parent.Height
+                                    HoverBorderColor: =nfAccentoPreventivi
+                                    HoverFill: =Color.Transparent
+                                    OnSelect: =Navigate(scrPreventivi, ScreenTransition.Cover)
+                                    PressedBorderColor: =nfAccentoPreventivi
+                                    PressedFill: =Color.Transparent
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    TabIndex: =-1
+                                    Text: =""
+                                    Tooltip: ="Vai ai preventivi"
+                                    Width: =Parent.Width
                   - conHomeRiga2:
                       Control: GroupContainer@1.5.0
                       Variant: AutoLayout
@@ -270,138 +350,217 @@ Screens:
                         LayoutGap: =24
                         LayoutMinHeight: =180
                       Children:
-                        - conHomeNuovoPrev:
+                        - conCardNuovoPrev:
                             Control: GroupContainer@1.5.0
-                            Variant: AutoLayout
+                            Variant: ManualLayout
                             Properties:
-                              BorderColor: =nfAccentoNuovoPrev
-                              BorderThickness: =nfSpessoreBordo
                               DropShadow: =DropShadow.None
-                              Fill: =nfColoreSuperficie
-                              LayoutDirection: =LayoutDirection.Vertical
-                              LayoutGap: =8
                               LayoutMinHeight: =180
                               LayoutMinWidth: =280
-                              PaddingBottom: =20
-                              PaddingLeft: =24
-                              PaddingRight: =24
-                              PaddingTop: =20
-                              RadiusBottomLeft: =nfRaggio
-                              RadiusBottomRight: =nfRaggio
-                              RadiusTopLeft: =nfRaggio
-                              RadiusTopRight: =nfRaggio
                             Children:
-                              - icoHomeNuovoPrev:
-                                  Control: Classic/Icon@2.5.0
+                              - conHomeNuovoPrev:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
                                   Properties:
-                                    Color: =nfAccentoNuovoPrev
-                                    Height: =44
-                                    Icon: =Icon.AddDocument
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =44
-                                    Width: =44
-                              - lblHomeNuovoPrevTit:
-                                  Control: Label@2.5.1
+                                    BorderColor: =If(gblPuo.preventivi, nfAccentoNuovoPrev, nfColoreDisabilitato)
+                                    BorderThickness: =nfSpessoreBordo
+                                    DropShadow: =DropShadow.None
+                                    Fill: =nfColoreSuperficie
+                                    Height: =Parent.Height
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =nfSpazioS
+                                    PaddingBottom: =nfSpazioL
+                                    PaddingLeft: =nfSpazioL
+                                    PaddingRight: =nfSpazioL
+                                    PaddingTop: =nfSpazioL
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    Width: =Parent.Width
+                                  Children:
+                                    - icoHomeNuovoPrev:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          Color: =If(gblPuo.preventivi, nfAccentoNuovoPrev, nfColoreDisabilitato)
+                                          Height: =44
+                                          Icon: =Icon.AddDocument
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =44
+                                          Width: =44
+                                    - lblHomeNuovoPrevTit:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTesto
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =36
+                                          PaddingLeft: =0
+                                          Role: =TextRole.Heading2
+                                          Size: =nfDimTitoloRiquadro
+                                          Text: ="Nuovo preventivo"
+                                    - lblHomeNuovoPrevDesc:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTestoSecondario
+                                          FillPortions: =1
+                                          LayoutMinHeight: =28
+                                          PaddingLeft: =0
+                                          Size: =nfDimTesto
+                                          Text: ="Scegli uno stand libero per creare un preventivo"
+                                          VerticalAlign: =VerticalAlign.Top
+                                    - btnHomeNuovoPrev:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Scegli lo stand per il nuovo preventivo"
+                                          Appearance: =ButtonAppearance.Outline
+                                          BasePaletteColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoNuovoPrev)
+                                          BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoNuovoPrev)
+                                          BorderThickness: =nfSpessoreBordo
+                                          Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfAccentoNuovoPrev)
+                                          DisplayMode: =If(gblPuo.preventivi, DisplayMode.Edit, DisplayMode.Disabled)
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          Layout: =ButtonLayout.TextOnly
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =140
+                                          OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                                          Text: ="Scegli lo stand ›"
+                                          Width: =140
+                                    - lblMotivoNuovoPrevHome:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTestoSecondario
+                                          Height: =24
+                                          LayoutMinHeight: =24
+                                          PaddingLeft: =0
+                                          Size: =nfDimDidascalia
+                                          Text: ="Solo commerciali e direttore commerciale"
+                                          Visible: =!gblPuo.preventivi
+                              - btnCardNuovoPrev:
+                                  Control: Classic/Button@2.2.0
                                   Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTesto
-                                    FontWeight: =FontWeight.Bold
-                                    Height: =36
-                                    PaddingLeft: =0
-                                    Role: =TextRole.Heading2
-                                    Size: =nfDimTitoloRiquadro
-                                    Text: ="Nuovo preventivo"
-                              - lblHomeNuovoPrevDesc:
-                                  Control: Label@2.5.1
-                                  Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTestoSecondario
-                                    FillPortions: =1
-                                    LayoutMinHeight: =28
-                                    PaddingLeft: =0
-                                    Size: =nfDimTesto
-                                    Text: ="Scegli uno stand libero per creare un preventivo"
-                                    VerticalAlign: =VerticalAlign.Top
-                              - btnHomeNuovoPrev:
-                                  Control: ModernButton@1.0.0
-                                  Properties:
-                                    AccessibleLabel: ="Apri Nuovo preventivo"
-                                    BasePaletteColor: =nfAccentoNuovoPrev
-                                    Color: =nfColoreTestoSuAccento
-                                    FontWeight: =FontWeight.Semibold
-                                    Height: =44
-                                    Layout: =ButtonLayout.TextOnly
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =140
-                                    OnSelect: =Navigate(scrStand)
-                                    Text: ="Apri ›"
-                                    Width: =140
-                        - conHomeContratti:
+                                    BorderColor: =Color.Transparent
+                                    BorderThickness: =2 * nfSpessoreBordo
+                                    DisabledBorderColor: =Color.Transparent
+                                    DisabledFill: =Color.Transparent
+                                    DisplayMode: =If(gblPuo.preventivi, DisplayMode.Edit, DisplayMode.Disabled)
+                                    Fill: =Color.Transparent
+                                    FocusedBorderThickness: =0
+                                    Height: =Parent.Height
+                                    HoverBorderColor: =nfAccentoNuovoPrev
+                                    HoverFill: =Color.Transparent
+                                    OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                                    PressedBorderColor: =nfAccentoNuovoPrev
+                                    PressedFill: =Color.Transparent
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    TabIndex: =-1
+                                    Text: =""
+                                    Tooltip: ="Scegli lo stand per il nuovo preventivo"
+                                    Width: =Parent.Width
+                        - conCardContratti:
                             Control: GroupContainer@1.5.0
-                            Variant: AutoLayout
+                            Variant: ManualLayout
                             Properties:
-                              BorderColor: =nfAccentoContratti
-                              BorderThickness: =nfSpessoreBordo
                               DropShadow: =DropShadow.None
-                              Fill: =nfColoreSuperficie
-                              LayoutDirection: =LayoutDirection.Vertical
-                              LayoutGap: =8
                               LayoutMinHeight: =180
                               LayoutMinWidth: =280
-                              PaddingBottom: =20
-                              PaddingLeft: =24
-                              PaddingRight: =24
-                              PaddingTop: =20
-                              RadiusBottomLeft: =nfRaggio
-                              RadiusBottomRight: =nfRaggio
-                              RadiusTopLeft: =nfRaggio
-                              RadiusTopRight: =nfRaggio
                             Children:
-                              - icoHomeContratti:
-                                  Control: Classic/Icon@2.5.0
+                              - conHomeContratti:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
                                   Properties:
-                                    Color: =nfAccentoContratti
-                                    Height: =44
-                                    Icon: =Icon.DocumentWithContent
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =44
-                                    Width: =44
-                              - lblHomeContrattiTit:
-                                  Control: Label@2.5.1
+                                    BorderColor: =nfAccentoContratti
+                                    BorderThickness: =nfSpessoreBordo
+                                    DropShadow: =DropShadow.None
+                                    Fill: =nfColoreSuperficie
+                                    Height: =Parent.Height
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =nfSpazioS
+                                    PaddingBottom: =nfSpazioL
+                                    PaddingLeft: =nfSpazioL
+                                    PaddingRight: =nfSpazioL
+                                    PaddingTop: =nfSpazioL
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    Width: =Parent.Width
+                                  Children:
+                                    - icoHomeContratti:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          Color: =nfAccentoContratti
+                                          Height: =44
+                                          Icon: =Icon.DocumentWithContent
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =44
+                                          Width: =44
+                                    - lblHomeContrattiTit:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTesto
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =36
+                                          PaddingLeft: =0
+                                          Role: =TextRole.Heading2
+                                          Size: =nfDimTitoloRiquadro
+                                          Text: ="Contratti"
+                                    - lblHomeContrattiDesc:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =nfColoreTestoSecondario
+                                          FillPortions: =1
+                                          LayoutMinHeight: =28
+                                          PaddingLeft: =0
+                                          Size: =nfDimTesto
+                                          Text: ="Elenco dei contratti con pagamenti e crediti aperti"
+                                          VerticalAlign: =VerticalAlign.Top
+                                    - btnHomeContratti:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Vai ai contratti"
+                                          Appearance: =ButtonAppearance.Outline
+                                          BasePaletteColor: =nfAccentoContratti
+                                          BorderColor: =nfAccentoContratti
+                                          BorderThickness: =nfSpessoreBordo
+                                          Color: =nfAccentoContratti
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =44
+                                          Layout: =ButtonLayout.TextOnly
+                                          LayoutMinHeight: =44
+                                          LayoutMinWidth: =140
+                                          OnSelect: =Navigate(scrContratti, ScreenTransition.Cover)
+                                          Text: ="Vai ai contratti ›"
+                                          Width: =140
+                              - btnCardContratti:
+                                  Control: Classic/Button@2.2.0
                                   Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTesto
-                                    FontWeight: =FontWeight.Bold
-                                    Height: =36
-                                    PaddingLeft: =0
-                                    Role: =TextRole.Heading2
-                                    Size: =nfDimTitoloRiquadro
-                                    Text: ="Contratti"
-                              - lblHomeContrattiDesc:
-                                  Control: Label@2.5.1
-                                  Properties:
-                                    AlignInContainer: =AlignInContainer.Stretch
-                                    Color: =nfColoreTestoSecondario
-                                    FillPortions: =1
-                                    LayoutMinHeight: =28
-                                    PaddingLeft: =0
-                                    Size: =nfDimTesto
-                                    Text: ="Elenco dei contratti con pagamenti e crediti aperti"
-                                    VerticalAlign: =VerticalAlign.Top
-                              - btnHomeContratti:
-                                  Control: ModernButton@1.0.0
-                                  Properties:
-                                    AccessibleLabel: ="Apri Contratti"
-                                    BasePaletteColor: =nfAccentoContratti
-                                    Color: =nfColoreTestoSuAccento
-                                    FontWeight: =FontWeight.Semibold
-                                    Height: =44
-                                    Layout: =ButtonLayout.TextOnly
-                                    LayoutMinHeight: =44
-                                    LayoutMinWidth: =140
-                                    OnSelect: =Navigate(scrContratti)
-                                    Text: ="Apri ›"
-                                    Width: =140
+                                    BorderColor: =Color.Transparent
+                                    BorderThickness: =2 * nfSpessoreBordo
+                                    Fill: =Color.Transparent
+                                    FocusedBorderThickness: =0
+                                    Height: =Parent.Height
+                                    HoverBorderColor: =nfAccentoContratti
+                                    HoverFill: =Color.Transparent
+                                    OnSelect: =Navigate(scrContratti, ScreenTransition.Cover)
+                                    PressedBorderColor: =nfAccentoContratti
+                                    PressedFill: =Color.Transparent
+                                    RadiusBottomLeft: =nfRaggio
+                                    RadiusBottomRight: =nfRaggio
+                                    RadiusTopLeft: =nfRaggio
+                                    RadiusTopRight: =nfRaggio
+                                    TabIndex: =-1
+                                    Text: =""
+                                    Tooltip: ="Vai ai contratti"
+                                    Width: =Parent.Width
       - conNonAutorizzato:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout

@@ -4,7 +4,8 @@ scrContratti As screen:
         ={ ScreenName: Self.Name }
     CopilotPromptSuggestions: =[]
     Fill: =nfColoreSfondo
-    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    LoadingSpinner: =LoadingSpinner.Data
+    LoadingSpinnerColor: =nfAccentoContratti
     OnVisible: |-
         =Refresh('arcade.contratto'); Refresh('arcade.pagamento');
         // tutti i pagamenti (circa 400): una sola richiesta semplice
@@ -70,7 +71,7 @@ scrContratti As screen:
                 Icon: =Icon.BackArrow
                 LayoutMaxHeight: =0
                 LayoutMaxWidth: =0
-                OnSelect: =Navigate(scrHome)
+                OnSelect: =Navigate(scrHome, ScreenTransition.UnCover)
                 TabIndex: =1
                 Width: =53
                 X: =34
@@ -91,6 +92,24 @@ scrContratti As screen:
                 Text: ="Contratti"
                 ZIndex: =2
 
+            lblDidEdizioneContr As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =24
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                PaddingBottom: =0
+                PaddingTop: =0
+                Size: =nfDimDidascalia
+                Text: ="Edizione"
+                Width: =88
+                Wrap: =false
+                ZIndex: =3
+
             drpEdizioneContr As modernDropdown:
                 AccessibleLabel: ="1"
                 Appearance: =Appearance.FilledDarker
@@ -108,6 +127,24 @@ scrContratti As screen:
                 Width: =280
                 X: =719
                 Y: =33
+                ZIndex: =4
+
+            lblDidFiltroPag As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =24
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                PaddingBottom: =0
+                PaddingTop: =0
+                Size: =nfDimDidascalia
+                Text: ="Pagamenti"
+                Width: =88
+                Wrap: =false
                 ZIndex: =5
 
             drpFiltroPag As modernDropdown:
@@ -165,7 +202,7 @@ scrContratti As screen:
                 LayoutMaxWidth: =0
                 LayoutMinHeight: =16
                 LayoutMinWidth: =16
-                Placeholder: ="Cerca contratto..."
+                Placeholder: ="Cerca per contratto o stand"
                 Required: =false
                 TriggerOutput: =TriggerOutput.Keypress
                 ValidationState: =ValidationState.None
@@ -227,6 +264,24 @@ scrContratti As screen:
             RadiusTopRight: =nfRaggio
             ZIndex: =3
 
+            lblVuotoContratti As label:
+                Align: =Align.Center
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =32
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                PaddingBottom: =0
+                PaddingTop: =0
+                Size: =nfDimTesto
+                Text: ="Nessun contratto per questi filtri"
+                Visible: =CountRows(galContratti.AllItems) = 0
+                Width: =Parent.Width - 32
+                ZIndex: =1
+
             "galContratti As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
                 '#CopilotOverlayLabel': ="Filtro applicato"
                 AccessibleLabel: ="1"
@@ -254,11 +309,11 @@ scrContratti As screen:
                 LoadingSpinner: =LoadingSpinner.Data
                 OnSelect: |-
                     =Set(gblIdContratto, ThisItem.id_contratto);
-                    Navigate(scrContratto)
+                    Navigate(scrContratto, ScreenTransition.Cover)
                 TabIndex: =1
                 TemplatePadding: =0
                 TemplateSize: =150
-                ZIndex: =6
+                ZIndex: =2
 
                 Rectangle4_1 As rectangle:
                     BorderColor: =App.Theme.Colors.Darker40
@@ -314,6 +369,8 @@ scrContratti As screen:
                 NextArrow5_1 As icon:
                     AccessibleLabel: =Self.Tooltip
                     Color: =nfColoreTestoSecondario
+                    DisabledBorderColor: =nfColoreDisabilitato
+                    DisabledColor: =nfColoreTestoDisabilitato
                     Height: =50
                     Icon: =Icon.ChevronRight
                     OnSelect: =Select(Parent)
@@ -321,7 +378,7 @@ scrContratti As screen:
                     PaddingLeft: =16
                     PaddingRight: =16
                     PaddingTop: =16
-                    Tooltip: ="Visualizza dettagli elementi"
+                    Tooltip: ="Apri il contratto"
                     Width: =50
                     X: =Parent.TemplateWidth - Self.Width - 12
                     Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)

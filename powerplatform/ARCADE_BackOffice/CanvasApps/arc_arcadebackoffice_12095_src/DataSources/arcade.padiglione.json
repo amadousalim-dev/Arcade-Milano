@@ -7,13 +7,14 @@
       "RevisionNumber": 1
     },
     "ConnectedDataSourceInfoNameMapping": {
+      "57dfb1b5-7d79-4046-a4da-fd831d5befe1-KeyId": "KeyId",
       "codice_padiglione": "codice_padiglione",
       "nome": "nome"
     },
     "DatasetName": "default",
     "EncodeDataset": true,
     "IsSampleData": false,
-    "IsWritable": true,
+    "IsWritable": false,
     "Name": "arcade.padiglione",
     "Type": "ConnectedDataSourceInfo"
   }
