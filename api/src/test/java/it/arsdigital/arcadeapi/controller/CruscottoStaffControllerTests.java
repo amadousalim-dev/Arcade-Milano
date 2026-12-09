@@ -74,6 +74,7 @@ class CruscottoStaffControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.intervallo").value("5m"));
     }
+    @Test
     void espositoreNonPuoLeggereIlCruscottoStaff() throws Exception {
         mockMvc.perform(get(prefisso + "/edizioni/2026/ingressi/andamento")
                         .contextPath(prefisso).with(espositore()))
