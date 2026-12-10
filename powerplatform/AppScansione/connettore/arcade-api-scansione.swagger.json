@@ -1,0 +1,459 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "ARCADE API Scansione",
+    "version": "1.0",
+    "description": "Connettore dell'app di scansione verso l'API ARCADE (accesso, scansioni, contatti, esclusioni, informativa). Nessuna chiave in questo file: il token si ottiene con Accedi e si passa in X-Arcade-Token."
+  },
+  "host": "INDIRIZZO-API.example.org",
+  "basePath": "/v1",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/accesso": {
+      "post": {
+        "operationId": "Accedi",
+        "summary": "Accesso con e-mail e password",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "email",
+                "password"
+              ],
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string",
+                  "x-ms-visibility": "important"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Accesso riuscito",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "token": {
+                  "type": "string"
+                },
+                "scade_il": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ruolo": {
+                  "type": "string"
+                },
+                "id_utente": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "id_espositore": {
+                  "type": "string"
+                },
+                "id_edizione": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "stand": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          }
+        }
+      }
+    },
+    "/scansioni": {
+      "post": {
+        "operationId": "InviaScansioni",
+        "summary": "Invia le scansioni (a lotti, ripetibile)",
+        "parameters": [
+          {
+            "name": "X-Arcade-Token",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Token",
+            "description": "Token restituito da Accedi"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "scansioni"
+              ],
+              "properties": {
+                "scansioni": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id_client",
+                      "codice_stand",
+                      "codice_letto"
+                    ],
+                    "properties": {
+                      "id_client": {
+                        "type": "string"
+                      },
+                      "codice_stand": {
+                        "type": "string"
+                      },
+                      "codice_letto": {
+                        "type": "string"
+                      },
+                      "momento": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Esito di ogni scansione",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "esiti": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id_client": {
+                        "type": "string"
+                      },
+                      "stato": {
+                        "type": "string"
+                      },
+                      "riconosciuta": {
+                        "type": "boolean"
+                      },
+                      "conteggiata": {
+                        "type": "boolean"
+                      },
+                      "proponi_contatto": {
+                        "type": "boolean"
+                      },
+                      "motivo": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          },
+          "401": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          },
+          "403": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          }
+        }
+      }
+    },
+    "/contatti": {
+      "post": {
+        "operationId": "InviaContatti",
+        "summary": "Invia i contatti (a lotti, ripetibile)",
+        "parameters": [
+          {
+            "name": "X-Arcade-Token",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Token",
+            "description": "Token restituito da Accedi"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "contatti"
+              ],
+              "properties": {
+                "contatti": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id_client",
+                      "id_client_scansione",
+                      "codice_stand",
+                      "email",
+                      "consenso_marketing",
+                      "maggiorenne_dichiarato",
+                      "id_informativa"
+                    ],
+                    "properties": {
+                      "id_client": {
+                        "type": "string"
+                      },
+                      "id_client_scansione": {
+                        "type": "string"
+                      },
+                      "codice_stand": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "fascia_eta": {
+                        "type": "string"
+                      },
+                      "provincia": {
+                        "type": "string"
+                      },
+                      "interesse": {
+                        "type": "string"
+                      },
+                      "momento": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "consenso_marketing": {
+                        "type": "boolean"
+                      },
+                      "maggiorenne_dichiarato": {
+                        "type": "boolean"
+                      },
+                      "id_informativa": {
+                        "type": "integer",
+                        "format": "int32"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Esito di ogni contatto",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "esiti": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id_client": {
+                        "type": "string"
+                      },
+                      "stato": {
+                        "type": "string"
+                      },
+                      "id_contatto": {
+                        "type": "string"
+                      },
+                      "motivo": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          },
+          "401": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          },
+          "403": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          }
+        }
+      }
+    },
+    "/edizioni/{id_edizione}/biglietti/esclusioni-contatto": {
+      "get": {
+        "operationId": "LeggiEsclusioni",
+        "summary": "Codici per cui non proporre il contatto",
+        "parameters": [
+          {
+            "name": "X-Arcade-Token",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Token",
+            "description": "Token restituito da Accedi"
+          },
+          {
+            "name": "id_edizione",
+            "in": "path",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Codici da escludere",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id_edizione": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "aggiornato_il": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "codici": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totale": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          },
+          "404": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          }
+        }
+      }
+    },
+    "/informativa/corrente": {
+      "get": {
+        "operationId": "LeggiInformativa",
+        "summary": "Informativa privacy in vigore",
+        "parameters": [
+          {
+            "name": "X-Arcade-Token",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "x-ms-summary": "Token",
+            "description": "Token restituito da Accedi"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Informativa",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id_informativa": {
+                  "type": "integer",
+                  "format": "int32"
+                },
+                "versione": {
+                  "type": "string"
+                },
+                "testo": {
+                  "type": "string"
+                },
+                "in_vigore_dal": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          },
+          "404": {
+            "description": "Errore",
+            "schema": {
+              "$ref": "#/definitions/Errore"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Errore": {
+      "type": "object",
+      "properties": {
+        "codice": {
+          "type": "string"
+        },
+        "messaggio": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
