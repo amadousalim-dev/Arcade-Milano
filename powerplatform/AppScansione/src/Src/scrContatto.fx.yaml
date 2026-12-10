@@ -1,0 +1,384 @@
+scrContatto As screen:
+    ContentLanguage: =""
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =nfColoreSfondo
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: |-
+        =Set(varInformativaMostrataIl, Now());
+        Reset(txtEmail);
+        Reset(chkMaggiorenne);
+        Reset(chkConsenso);
+        Reset(ddFasciaEta_1)
+
+    conContattoRoot As groupContainer.horizontalAutoLayoutContainer:
+        Height: =Parent.Height
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        LayoutDirection: =LayoutDirection.Vertical
+        LayoutGridColumnMinWidth: =0
+        LayoutGridColumns: =6
+        LayoutGridRowMinHeight: =0
+        LayoutGridRows: =6
+        LayoutMode: =LayoutMode.Auto
+        RadiusBottomLeft: =4
+        RadiusBottomRight: =4
+        RadiusTopLeft: =4
+        RadiusTopRight: =4
+        Width: =Parent.Width
+        ZIndex: =1
+
+        conContattoTesta As groupContainer.horizontalAutoLayoutContainer:
+            FillPortions: =0
+            Height: =140
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =4
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            PaddingBottom: =8
+            PaddingLeft: =nfMargine
+            PaddingRight: =nfMargine
+            PaddingTop: =8
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            ZIndex: =1
+
+            btnContattoIndietro As button:
+                Align: =Align.Left
+                BorderColor: =App.Theme.Colors.Primary
+                BorderThickness: =0
+                Color: =nfColoreTestoSecondario
+                DisabledBorderColor: =RGBA(244, 244, 244, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                Fill: =Color.Transparent
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                Height: =48
+                HoverBorderColor: =App.Theme.Colors.Darker10
+                HoverColor: =App.Theme.Colors.PrimaryForeground
+                HoverFill: =nfColoreSuperficie
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                OnSelect: =Back()
+                PressedBorderColor: =App.Theme.Colors.Darker40
+                PressedColor: =Self.Color
+                PressedFill: =nfColoreSuperficie
+                Size: =14
+                Text: ="‹ Annulla"
+                ZIndex: =1
+
+            lblContattoTitolo As label:
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTesto
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Bold
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Size: =24
+                Text: ="Lascia il tuo contatto"
+                ZIndex: =2
+
+            lblContattoSotto As label:
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =24
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Text: ="Stand " & varStand & "  ·  biglietto " & varUltimoCodice
+                ZIndex: =3
+
+        conContattoCorpo As groupContainer.horizontalAutoLayoutContainer:
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =nfDimSpazio
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =8
+            PaddingLeft: =nfMargine
+            PaddingRight: =nfMargine
+            PaddingTop: =8
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            ZIndex: =2
+
+            lblInformativa As label:
+                BorderColor: =nfColoreBordo
+                BorderThickness: =1
+                Color: =nfColoreTesto
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Fill: =nfColoreSuperficie
+                Font: =App.Theme.Font
+                Height: =180
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Overflow: =Overflow.Scroll
+                PaddingBottom: =12
+                PaddingLeft: =16
+                PaddingRight: =16
+                PaddingTop: =12
+                Text: |-
+                    =If(
+                        IsEmpty(colInformativa),
+                        "Informativa non disponibile: collega il telefono alla rete e riapri l'app.",
+                        "Informativa privacy (versione " & First(colInformativa).versione & ")" & Char(10) & Char(10) &
+                        First(colInformativa).testo
+                    )
+                VerticalAlign: =VerticalAlign.Top
+                ZIndex: =1
+
+            chkMaggiorenne As checkbox:
+                BorderColor: =App.Theme.Colors.Darker40
+                CheckboxBackgroundFill: =nfColoreSuperficie
+                CheckboxBorderColor: =nfColoreAccento
+                CheckmarkFill: =nfColoreAccentoCiano
+                Color: =nfColoreTesto
+                Font: =App.Theme.Font
+                Height: =56
+                HoverColor: =App.Theme.Colors.Darker30
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Text: ="Dichiaro di avere almeno 18 anni"
+                ZIndex: =2
+
+            txtEmail As text:
+                BorderColor: =nfColoreBordo
+                BorderThickness: =2
+                Color: =nfColoreTesto
+                Default: =""
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledColor: =nfColoreTestoDisabilitato
+                DisabledFill: =nfColoreDisabilitato
+                DisplayMode: =If(chkMaggiorenne.Value, DisplayMode.Edit, DisplayMode.Disabled)
+                Fill: =nfColoreSuperficie
+                FocusedBorderThickness: =4
+                Font: =App.Theme.Font
+                Height: =nfDimCampo
+                HintText: ="La tua e-mail"
+                HoverBorderColor: =App.Theme.Colors.Darker40
+                HoverColor: =RGBA(0, 0, 0, 1)
+                HoverFill: =App.Theme.Colors.Lighter70
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                PaddingLeft: =16
+                RadiusBottomLeft: =nfRaggio
+                RadiusBottomRight: =nfRaggio
+                RadiusTopLeft: =nfRaggio
+                RadiusTopRight: =nfRaggio
+                Size: =16
+                ZIndex: =3
+
+            conFascia As groupContainer.horizontalAutoLayoutContainer:
+                FillPortions: =0
+                Height: =56
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =nfDimSpazio
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                RadiusBottomLeft: =4
+                RadiusBottomRight: =4
+                RadiusTopLeft: =4
+                RadiusTopRight: =4
+                ZIndex: =4
+
+                lblFasciaEta_1 As label:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfColoreTesto
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    FillPortions: =1
+                    Font: =App.Theme.Font
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    Text: ="Fascia d'età"
+                    ZIndex: =1
+
+                ddFasciaEta_1 As dropdown:
+                    BorderColor: =nfColoreBordo
+                    ChevronBackground: =nfColoreAccento
+                    ChevronDisabledBackground: =RGBA(166, 166, 166, 1)
+                    ChevronDisabledFill: =RGBA(244, 244, 244, 1)
+                    ChevronFill: =Color.White
+                    ChevronHoverBackground: =App.Theme.Colors.Darker10
+                    ChevronHoverFill: =App.Theme.Colors.PrimaryForeground
+                    Color: =nfColoreTesto
+                    Default: ="18-24"
+                    DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                    DisabledColor: =nfColoreTestoDisabilitato
+                    DisabledFill: =nfColoreSuperficie
+                    DisplayMode: =If(chkMaggiorenne.Value, DisplayMode.Edit, DisplayMode.Disabled)
+                    Fill: =nfColoreSuperficie
+                    FillPortions: =1
+                    Font: =App.Theme.Font
+                    HoverColor: =RGBA(0, 0, 0, 1)
+                    HoverFill: =App.Theme.Colors.Lighter70
+                    Items: =["18-24", "25-34", "35-44", "45+"]
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    PressedColor: =App.Theme.Colors.PrimaryForeground
+                    PressedFill: =App.Theme.Colors.Darker30
+                    SelectionColor: =App.Theme.Colors.PrimaryForeground
+                    SelectionFill: =nfColoreAccento
+                    Size: =15
+                    ZIndex: =2
+
+            chkConsenso As checkbox:
+                BorderColor: =App.Theme.Colors.Darker40
+                CheckboxBackgroundFill: =nfColoreSuperficie
+                CheckboxBorderColor: =nfColoreAccento
+                CheckmarkFill: =nfColoreAccentoCiano
+                Color: =nfColoreTesto
+                DisplayMode: =If(chkMaggiorenne.Value, DisplayMode.Edit, DisplayMode.Disabled)
+                Font: =App.Theme.Font
+                Height: =72
+                HoverColor: =App.Theme.Colors.Darker30
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Text: ="Acconsento a essere ricontattato da questo espositore"
+                ZIndex: =5
+
+        conContattoPiede As groupContainer.horizontalAutoLayoutContainer:
+            Fill: =nfColoreSuperficie
+            FillPortions: =0
+            Height: =128
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            PaddingBottom: =12
+            PaddingLeft: =nfMargine
+            PaddingRight: =nfMargine
+            PaddingTop: =12
+            ZIndex: =3
+
+            lblContattoAvviso As label:
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreAvviso
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Text: |-
+                    =If(
+                        !chkMaggiorenne.Value, "Il contatto si raccoglie solo da maggiorenni.",
+                        !IsBlank(txtEmail.Text) && !IsMatch(Trim(txtEmail.Text), Match.Email), "Controlla l'indirizzo e-mail.",
+                        !chkConsenso.Value, "Serve il consenso per salvare il contatto.",
+                        ""
+                    )
+                ZIndex: =1
+
+            btnSalvaContatto As button:
+                BorderColor: =App.Theme.Colors.Primary
+                BorderThickness: =0
+                Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, Color.White)
+                DisabledBorderColor: =RGBA(244, 244, 244, 1)
+                DisabledColor: =nfColoreTestoDisabilitato
+                DisabledFill: =nfColoreDisabilitato
+                DisplayMode: |-
+                    =If(
+                        chkMaggiorenne.Value && chkConsenso.Value &&
+                        IsMatch(Trim(txtEmail.Text), Match.Email) && !IsEmpty(colInformativa),
+                        DisplayMode.Edit,
+                        DisplayMode.Disabled
+                    )
+                Fill: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColorePrimario)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Bold
+                Height: =nfDimPulsante
+                HoverBorderColor: =App.Theme.Colors.Darker10
+                HoverColor: =App.Theme.Colors.PrimaryForeground
+                HoverFill: =ColorFade(nfColorePrimario, 15%)
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                OnSelect: |-
+                    =Collect(
+                        colContatti,
+                        {
+                            id_contatto: "APP-" & Upper(Left(Substitute(Text(GUID()), "-", ""), 16)),
+                            id_edizione: varEdizione,
+                            codice_stand: varStand,
+                            id_espositore: varIdEspositore,
+                            momento: varInformativaMostrataIl,
+                            email: Lower(Trim(txtEmail.Text)),
+                            fascia_eta: ddFasciaEta_1.Selected.Value,
+                            consenso_marketing: true,
+                            id_informativa: First(colInformativa).id_informativa,
+                            maggiorenne_dichiarato: true,
+                            id_scansione: varUltimaScansione,
+                            scadenza_conservazione: Date(varEdizione + 2, 12, 31)
+                        }
+                    );
+                    IfError(SaveData(colContatti, "arcade_contatti"), false);
+                    Set(varContattoPossibile, false);
+                    Notify("Contatto salvato. Grazie!", NotificationType.Success);
+                    Navigate(scrScansione, ScreenTransition.UnCover)
+                PressedBorderColor: =App.Theme.Colors.Darker40
+                PressedColor: =Self.Color
+                PressedFill: =ColorFade(nfColorePrimario, -20%)
+                RadiusBottomLeft: =nfRaggio
+                RadiusBottomRight: =nfRaggio
+                RadiusTopLeft: =nfRaggio
+                RadiusTopRight: =nfRaggio
+                Size: =16
+                Text: ="Salva contatto"
+                ZIndex: =2
+

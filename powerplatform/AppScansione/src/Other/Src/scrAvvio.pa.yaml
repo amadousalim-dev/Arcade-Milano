@@ -1,0 +1,405 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrAvvio:
+    Properties:
+      Fill: =nfColoreSfondo
+      OnVisible: |-
+        =// ===== Impostazioni (modificabili) =====
+        Set(varEdizione, 2026);
+        Set(varFinestraMin, 30);
+        // Mesi di conservazione del contatto (da confermare con il gruppo)
+        Set(varMesiConservazione, 24);
+        // ===== Dati salvati sul telefono: UNA sola volta per sessione =====
+        // LoadData aggiunge alla collezione: si svuota prima, e solo la prima volta
+        // (tornando qui con "Cambia stand" non si ricarica sopra i dati già in memoria)
+        If(
+            !varDatiCaricati,
+            Clear(colScansioni);
+            Clear(colContatti);
+            Clear(colStand);
+            Clear(colAmmessi);
+            Clear(colNoti);
+            Clear(colInformativa);
+            Clear(colStandSalvato);
+            Clear(colUtenteSalvato);
+            LoadData(colScansioni, "arcade_scansioni", true);
+            LoadData(colContatti, "arcade_contatti", true);
+            LoadData(colStand, "arcade_stand_contratti", true);
+            LoadData(colAmmessi, "arcade_biglietti_ammessi", true);
+            LoadData(colNoti, "arcade_biglietti_noti", true);
+            LoadData(colInformativa, "arcade_informativa", true);
+            LoadData(colStandSalvato, "arcade_stand", true);
+            LoadData(colUtenteSalvato, "arcade_utente", true);
+            If(!IsEmpty(colStandSalvato), Set(varStand, First(colStandSalvato).stand));
+            Set(varDatiCaricati, true)
+        );
+        // ===== Letture dal database: UNA volta per sessione, si ritenta finché non riescono tutte =====
+        // Schema di ogni lettura: si legge in una collezione TEMPORANEA (colTmp...), con una ripetizione.
+        // Solo se la lettura riesce si copia nella collezione vera e si fa SaveData:
+        // se fallisce, la collezione vera e il salvataggio sul telefono non vengono toccati.
+        // --- 1) Utente: si riconosce dall'e-mail con cui si entra in Power Apps ---
+        If(
+            !varDbLetto && Connection.Connected,
+            Set(varErroreLettura, false);
+            Set(
+                varLetturaOk,
+                !IsError(
+                    IfError(
+                        ClearCollect(
+                            colTmpUtente,
+                            ShowColumns(
+                                Filter('arcade.utente', Lower(email) = Lower(User().Email)),
+                                id_utente,
+                                id_espositore,
+                                email,
+                                ruolo
+                            )
+                        ),
+                        ClearCollect(
+                            colTmpUtente,
+                            ShowColumns(
+                                Filter('arcade.utente', Lower(email) = Lower(User().Email)),
+                                id_utente,
+                                id_espositore,
+                                email,
+                                ruolo
+                            )
+                        )
+                    )
+                )
+            );
+            If(
+                varLetturaOk,
+                // Letta bene: se l'utente non esiste la tabella è vuota e "non trovato" è la risposta giusta
+                ClearCollect(colUtenteSalvato, colTmpUtente);
+                SaveData(colUtenteSalvato, "arcade_utente"),
+                Set(varErroreLettura, true)
+            )
+        );
+        // Entra solo chi ha ruolo "espositore": per gli altri id utente ed espositore restano vuoti
+        // (btnInizia è già disabilitato quando varIdUtente è vuoto)
+        Set(varRuoloOk, !IsEmpty(colUtenteSalvato) && Lower(First(colUtenteSalvato).ruolo) = "espositore");
+        Set(varIdUtente, If(varRuoloOk, First(colUtenteSalvato).id_utente, Blank()));
+        Set(varIdEspositore, If(varRuoloOk, First(colUtenteSalvato).id_espositore, Blank()));
+        // --- 2) Stand, biglietti esclusi, informativa ---
+        If(
+            !varDbLetto && Connection.Connected,
+            // Stand: solo contratti dell'edizione e dell'espositore (filtro semplice sul database),
+            // lo stato "attivo" si controlla in locale
+            If(
+                varRuoloOk,
+                Set(
+                    varLetturaOk,
+                    !IsError(
+                        IfError(
+                            ClearCollect(
+                                colTmpStand,
+                                ShowColumns(
+                                    Filter('arcade.contratto', id_edizione = varEdizione && id_espositore = varIdEspositore),
+                                    codice_stand,
+                                    stato
+                                )
+                            ),
+                            ClearCollect(
+                                colTmpStand,
+                                ShowColumns(
+                                    Filter('arcade.contratto', id_edizione = varEdizione && id_espositore = varIdEspositore),
+                                    codice_stand,
+                                    stato
+                                )
+                            )
+                        )
+                    )
+                );
+                If(
+                    varLetturaOk,
+                    RemoveIf(colTmpStand, Lower(stato) <> "attivo");
+                    ClearCollect(colStand, Sort(colTmpStand, codice_stand));
+                    SaveData(colStand, "arcade_stand_contratti"),
+                    Set(varErroreLettura, true)
+                ),
+                // Utente non espositore: nessuno stand
+                Clear(colStand);
+                SaveData(colStand, "arcade_stand_contratti")
+            );
+            // Biglietti dell'edizione: unico filtro verso il database = id_edizione.
+            // colNoti = tutti i biglietti noti; colAmmessi = solo quelli per cui si propone il contatto
+            Set(
+                varLetturaOk,
+                !IsError(
+                    IfError(
+                        ClearCollect(
+                            colTmpAmmessi,
+                            ShowColumns(
+                                Filter('arcade.biglietto', id_edizione = varEdizione),
+                                id_biglietto,
+                                tipo_biglietto,
+                                fascia_eta
+                            )
+                        ),
+                        ClearCollect(
+                            colTmpAmmessi,
+                            ShowColumns(
+                                Filter('arcade.biglietto', id_edizione = varEdizione),
+                                id_biglietto,
+                                tipo_biglietto,
+                                fascia_eta
+                            )
+                        )
+                    )
+                )
+            );
+            If(
+                varLetturaOk,
+                // Prima si copiano tutti i codici noti, poi si tolgono i non ammessi:
+                // fascia diversa da 18-24, 25-34, 35-44, 45+ (minorenni, famiglia, vuota) e tipo ridotto / gratuito under 8
+                ClearCollect(colNoti, ShowColumns(colTmpAmmessi, id_biglietto));
+                RemoveIf(
+                    colTmpAmmessi,
+                    !(fascia_eta in ["18-24", "25-34", "35-44", "45+"]) ||
+                    tipo_biglietto = "ridotto" || tipo_biglietto = "gratuito under 8"
+                );
+                ClearCollect(colAmmessi, colTmpAmmessi);
+                SaveData(colAmmessi, "arcade_biglietti_ammessi");
+                SaveData(colNoti, "arcade_biglietti_noti"),
+                Set(varErroreLettura, true)
+            );
+            // Informativa in vigore oggi: nessun filtro sulle date verso il database.
+            // Si legge tutta la tabella ordinata dalla più recente, poi in locale si tolgono le versioni future
+            Set(
+                varLetturaOk,
+                !IsError(
+                    IfError(
+                        ClearCollect(
+                            colTmpInformativa,
+                            ShowColumns(
+                                Sort('arcade.informativa_privacy', in_vigore_dal, SortOrder.Descending),
+                                id_informativa,
+                                in_vigore_dal,
+                                versione,
+                                testo
+                            )
+                        ),
+                        ClearCollect(
+                            colTmpInformativa,
+                            ShowColumns(
+                                Sort('arcade.informativa_privacy', in_vigore_dal, SortOrder.Descending),
+                                id_informativa,
+                                in_vigore_dal,
+                                versione,
+                                testo
+                            )
+                        )
+                    )
+                )
+            );
+            If(
+                varLetturaOk,
+                RemoveIf(colTmpInformativa, in_vigore_dal > Today());
+                ClearCollect(colInformativa, FirstN(colTmpInformativa, 1));
+                SaveData(colInformativa, "arcade_informativa"),
+                Set(varErroreLettura, true)
+            );
+            // Letture finite: si considerano fatte solo se sono riuscite tutte, altrimenti si ritenta alla prossima visita
+            Set(varDbLetto, !varErroreLettura)
+        )
+    Children:
+      - conAvvioRoot:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            BorderStyle: =BorderStyle.None
+            DropShadow: =DropShadow.None
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+          Children:
+            - recAvvioHeader_1:
+                Control: Rectangle@2.3.0
+                Properties:
+                  Fill: =nfColoreAccento
+                  Height: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+            - conAvvioCorpo:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =nfDimSpazioGrande
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =12
+                  PaddingLeft: =nfMargine
+                  PaddingRight: =nfMargine
+                  PaddingTop: =24
+                Children:
+                  - lblAvvioBrand_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreAccentoCiano
+                        FontWeight: =FontWeight.Bold
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: ="ARCADE MILANO " & varEdizione
+                  - lblAvvioTitolo_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreTesto
+                        FontWeight: =FontWeight.Bold
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =24
+                        Text: ="Scansione allo stand"
+                  - lblAvvioUtente:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =If(IsBlank(varIdUtente), nfColoreErrore, nfColoreTestoSecondario)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: |-
+                          =If(
+                              IsBlank(varIdUtente),
+                              If(
+                                  // Errore di lettura (o rete assente) senza un utente salvato: non vuol dire "utente non trovato"
+                                  (varErroreLettura || !Connection.Connected) && IsEmpty(colUtenteSalvato),
+                                  "Impossibile leggere l'utente dal database. Serve la rete: controllala e riapri l'app.",
+                                  IsEmpty(colUtenteSalvato),
+                                  "La tua e-mail (" & User().Email & ") non è tra gli utenti abilitati. Chiedi di essere aggiunto alla tabella utente.",
+                                  "L'accesso è riservato agli espositori."
+                              ),
+                              "Accesso come " & User().Email & If(IsBlank(varIdEspositore), "", "  ·  espositore " & varIdEspositore)
+                          )
+                  - lblAvvioCampo_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =nfColoreTesto
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingTop: =nfMargine
+                        Size: =14
+                        Text: ="Il tuo stand"
+                  - ddStand:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        BorderColor: =nfColoreBordo
+                        ChevronBackground: =nfColoreAccento
+                        ChevronFill: =Color.White
+                        Color: =nfColoreTesto
+                        Default: =varStand
+                        Fill: =nfColoreSuperficie
+                        Height: =nfDimPulsante
+                        Items: =colStand
+                        Items.Value: =codice_stand
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingLeft: =16
+                        SelectionFill: =nfColoreAccento
+                        Size: =16
+                  - lblAvvioStato_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =If(Connection.Connected, nfColoreOk, nfColoreAvviso)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingTop: =nfMargine
+                        Size: =14
+                        Text: =If(Connection.Connected, "● Online", "● Offline")
+                  - lblAvvioNota_1:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =nfColoreTestoSecondario
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: ="Senza rete l'app continua a funzionare. Le scansioni restano sul telefono e partono da sole quando torna la connessione."
+                  - lblAvvioDettaglio:
+                      Control: Label@2.5.1
+                      Properties:
+                        AutoHeight: =true
+                        Color: =nfColoreTestoSecondario
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: |-
+                          ="Stand: " & CountRows(colStand) &
+                          "  ·  Biglietti con contatto: " & CountRows(colAmmessi) &
+                          "  ·  Informativa " & If(IsEmpty(colInformativa), "mancante", First(colInformativa).versione)
+            - conAvvioPiede:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  DropShadow: =DropShadow.None
+                  Fill: =nfColoreSuperficie
+                  FillPortions: =0
+                  Height: =112
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =12
+                  PaddingLeft: =nfMargine
+                  PaddingRight: =nfMargine
+                  PaddingTop: =12
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - lblAvvioMotivo:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreAvviso
+                        Height: =24
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Size: =14
+                        Text: =If(IsBlank(varIdUtente), "Per iniziare serve un utente abilitato.", IsBlank(ddStand.Selected.codice_stand), "Scegli il tuo stand per iniziare.", "")
+                  - btnInizia_1:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        BorderThickness: =0
+                        Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, Color.White)
+                        DisabledColor: =nfColoreTestoDisabilitato
+                        DisabledFill: =nfColoreDisabilitato
+                        DisplayMode: =If(IsBlank(ddStand.Selected.codice_stand) || IsBlank(varIdUtente), DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColorePrimario)
+                        FontWeight: =FontWeight.Bold
+                        Height: =nfDimPulsante
+                        HoverFill: =ColorFade(nfColorePrimario, 15%)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varStand, ddStand.Selected.codice_stand);
+                          ClearCollect(colStandSalvato, {stand: varStand});
+                          IfError(SaveData(colStandSalvato, "arcade_stand"), false);
+                          Navigate(scrScansione, ScreenTransition.Fade)
+                        PressedFill: =ColorFade(nfColorePrimario, -20%)
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =16
+                        Text: ="Inizia a scansionare"

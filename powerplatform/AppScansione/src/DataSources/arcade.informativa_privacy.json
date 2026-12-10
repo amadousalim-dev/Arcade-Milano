@@ -1,0 +1,22 @@
+[
+  {
+    "ApiId": "/providers/microsoft.powerapps/apis/shared_postgresql",
+    "CdpRevision": {
+      "BaseUrl": "/",
+      "LastChangedTimeString": "2026-10-21T20:06:42.6080000Z",
+      "RevisionNumber": 1
+    },
+    "ConnectedDataSourceInfoNameMapping": {
+      "id_informativa": "id_informativa",
+      "in_vigore_dal": "in_vigore_dal",
+      "testo": "testo",
+      "versione": "versione"
+    },
+    "DatasetName": "default",
+    "EncodeDataset": true,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "Name": "arcade.informativa_privacy",
+    "Type": "ConnectedDataSourceInfo"
+  }
+]

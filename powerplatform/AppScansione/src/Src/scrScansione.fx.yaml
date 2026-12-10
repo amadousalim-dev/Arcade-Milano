@@ -1,0 +1,666 @@
+scrScansione As screen:
+    ContentLanguage: =""
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =nfColoreSfondo
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: =If(varRichiestaInvio, Set(varRichiestaInvio, false); Select(btnInvia))
+
+    btnInvia As button:
+        BorderColor: =nfColoreAccento
+        Color: =nfColoreTesto
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =nfColoreTestoDisabilitato
+        DisabledFill: =nfColoreDisabilitato
+        DisplayMode: =If(varInvioInCorso, DisplayMode.Disabled, DisplayMode.Edit)
+        Fill: =Color.Transparent
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =64
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =nfColoreSuperficie
+        OnSelect: |-
+            =If(
+                !Connection.Connected,
+                Notify("Nessuna rete: i dati restano sul telefono e partiranno al ritorno della connessione", NotificationType.Warning),
+                Set(varInvioInCorso, true);
+                Clear(colOkScan);
+                Clear(colOkContatti);
+                // ===== 1) Scansioni → arcade.scansione_stand =====
+                ForAll(
+                    Filter(colScansioni, !inviata) As s,
+                    With(
+                        {
+                            r: {
+                                id_scansione: s.id_scansione,
+                                id_edizione: s.id_edizione,
+                                codice_stand: s.codice_stand,
+                                id_biglietto: s.codice_letto,
+                                codice_letto: s.codice_letto,
+                                momento: s.momento,
+                                id_utente: s.id_utente,
+                                id_client: GUID(s.id_client),
+                                ricevuta_il: Now(),
+                                conteggiata: s.conteggiata
+                            }
+                        },
+                        IfError(
+                            Patch('arcade.scansione_stand', Defaults('arcade.scansione_stand'), r),
+                            // Già presente nel database (invio ripetuto): vale come inviata
+                            If(
+                                "23505" in FirstError.Message || "duplicate" in Lower(FirstError.Message),
+                                Collect(colOkScan, {id: s.id_scansione}),
+                                // Codice letto che non è un biglietto in archivio: si salva senza id_biglietto
+                                "23503" in FirstError.Message || "foreign key" in Lower(FirstError.Message),
+                                IfError(
+                                    Patch('arcade.scansione_stand', Defaults('arcade.scansione_stand'), r, {id_biglietto: Blank()}),
+                                    If(
+                                        "23505" in FirstError.Message || "duplicate" in Lower(FirstError.Message),
+                                        Collect(colOkScan, {id: s.id_scansione})
+                                    ),
+                                    Collect(colOkScan, {id: s.id_scansione})
+                                )
+                            ),
+                            Collect(colOkScan, {id: s.id_scansione})
+                        )
+                    )
+                );
+                UpdateIf(colScansioni, id_scansione in colOkScan.id, {inviata: true});
+                // ===== 2) Contatti → arcade.contatto_stand (solo se la loro scansione è già nel database) =====
+                ForAll(
+                    Filter(colContatti, id_scansione in Filter(colScansioni, inviata).id_scansione) As c,
+                    IfError(
+                        Patch(
+                            'arcade.contatto_stand',
+                            Defaults('arcade.contatto_stand'),
+                            {
+                                id_contatto: c.id_contatto,
+                                id_edizione: c.id_edizione,
+                                codice_stand: c.codice_stand,
+                                id_espositore: c.id_espositore,
+                                momento: c.momento,
+                                email: c.email,
+                                fascia_eta: c.fascia_eta,
+                                consenso_marketing: c.consenso_marketing,
+                                id_informativa: c.id_informativa,
+                                maggiorenne_dichiarato: c.maggiorenne_dichiarato,
+                                id_scansione: c.id_scansione,
+                                scadenza_conservazione: c.scadenza_conservazione
+                            }
+                        ),
+                        If(
+                            "23505" in FirstError.Message || "duplicate" in Lower(FirstError.Message),
+                            Collect(colOkContatti, {id: c.id_contatto})
+                        ),
+                        Collect(colOkContatti, {id: c.id_contatto})
+                    )
+                );
+                // I contatti inviati escono subito dal telefono
+                RemoveIf(colContatti, id_contatto in colOkContatti.id);
+                // Le scansioni inviate restano solo per il controllo dei 30 minuti
+                RemoveIf(
+                    colScansioni,
+                    inviata && DateDiff(momento, Now(), TimeUnit.Minutes) >= varFinestraMin &&
+                    !(id_scansione in colContatti.id_scansione)
+                );
+                IfError(
+                    SaveData(colScansioni, "arcade_scansioni"),
+                    Notify("Attenzione: scansione NON salvata sul telefono", NotificationType.Error)
+                );
+                IfError(SaveData(colContatti, "arcade_contatti"), false);
+                If(CountRows(colOkScan) + CountRows(colOkContatti) > 0, Set(varUltimoInvio, Now()));
+                Set(varInvioInCorso, false);
+                If(
+                    CountRows(Filter(colScansioni, !inviata)) + CountRows(colContatti) = 0,
+                    Notify("Tutto inviato", NotificationType.Success),
+                    Notify("Alcuni dati non sono partiti: restano in coda", NotificationType.Warning)
+                )
+            )
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =nfColoreBordo
+        RadiusBottomLeft: =nfRaggio
+        RadiusBottomRight: =nfRaggio
+        RadiusTopLeft: =nfRaggio
+        RadiusTopRight: =nfRaggio
+        Size: =15
+        Text: =If(varInvioInCorso, "Invio in corso…", "Invia ora")
+        Width: =(Parent.Width - 80) / 2
+        X: =32
+        Y: =Parent.Height - 168
+        ZIndex: =1
+
+    btnVediCoda As button:
+        BorderColor: =nfColoreAccento
+        Color: =nfColoreTesto
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Fill: =Color.Transparent
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =64
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =nfColoreSuperficie
+        OnSelect: =Navigate(scrCoda, ScreenTransition.Cover)
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =nfColoreBordo
+        RadiusBottomLeft: =nfRaggio
+        RadiusBottomRight: =nfRaggio
+        RadiusTopLeft: =nfRaggio
+        RadiusTopRight: =nfRaggio
+        Size: =15
+        Text: ="Vedi coda"
+        Width: =(Parent.Width - 80) / 2
+        X: =48 + (Parent.Width - 80) / 2
+        Y: =Parent.Height - 168
+        ZIndex: =2
+
+    btnCambiaStand As button:
+        BorderColor: =App.Theme.Colors.Primary
+        BorderThickness: =0
+        Color: =nfColoreTestoSecondario
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Fill: =Color.Transparent
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        Height: =48
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =nfColoreSuperficie
+        OnSelect: =Navigate(scrAvvio, ScreenTransition.UnCover)
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =nfColoreSuperficie
+        Size: =14
+        Text: ="Cambia stand"
+        Width: =Parent.Width - 64
+        X: =32
+        Y: =Parent.Height - 88
+        ZIndex: =3
+
+    tmrInvioAutomatico As timer:
+        AutoStart: =true
+        BorderColor: =App.Theme.Colors.Primary
+        Color: =App.Theme.Colors.PrimaryForeground
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Fill: =App.Theme.Colors.Primary
+        Font: =App.Theme.Font
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =App.Theme.Colors.Darker10
+        OnTimerEnd: |-
+            =If(
+                Connection.Connected && !varInvioInCorso &&
+                CountRows(Filter(colScansioni, !inviata)) + CountRows(colContatti) > 0,
+                Select(btnInvia)
+            )
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =App.Theme.Colors.Darker40
+        Repeat: =true
+        Visible: =false
+        ZIndex: =4
+
+    btnRegistraCodice As button:
+        BorderColor: =App.Theme.Colors.Primary
+        Color: =App.Theme.Colors.PrimaryForeground
+        DisabledBorderColor: =RGBA(244, 244, 244, 1)
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        DisabledFill: =RGBA(244, 244, 244, 1)
+        Fill: =App.Theme.Colors.Primary
+        Font: =App.Theme.Font
+        FontWeight: =FontWeight.Semibold
+        HoverBorderColor: =App.Theme.Colors.Darker10
+        HoverColor: =App.Theme.Colors.PrimaryForeground
+        HoverFill: =App.Theme.Colors.Darker10
+        OnSelect: |-
+            =With(
+                {cod: Trim(varCodiceDaRegistrare)},
+                If(
+                    IsBlank(cod),
+                    Notify("Codice non letto, riprova", NotificationType.Error),
+                    With(
+                        {
+                            // Visita già contata per questo biglietto, in questo stand, negli ultimi 30 minuti?
+                            doppia: !IsBlank(
+                                LookUp(
+                                    colScansioni,
+                                    codice_stand = varStand && codice_letto = cod && conteggiata &&
+                                    DateDiff(momento, Now(), TimeUnit.Minutes) < varFinestraMin
+                                )
+                            ),
+                            // ammesso = biglietto noto di un adulto, non ridotto/gratuito; noto = biglietto presente in archivio
+                            ammesso: cod in colAmmessi.id_biglietto,
+                            noto: cod in colNoti.id_biglietto,
+                            // id numerico generato dall'app: data-ora al millesimo + una cifra casuale
+                            nuovoId: Value(Text(Now(), "yymmddhhmmssfff") & RandBetween(0, 9))
+                        },
+                        // Si salva sempre: le doppie vanno al database con conteggiata = false
+                        Collect(
+                            colScansioni,
+                            {
+                                id_scansione: nuovoId,
+                                id_client: Text(GUID()),
+                                id_edizione: varEdizione,
+                                codice_stand: varStand,
+                                codice_letto: cod,
+                                momento: Now(),
+                                id_utente: varIdUtente,
+                                conteggiata: !doppia,
+                                inviata: false
+                            }
+                        );
+                        // Se il salvataggio sul telefono fallisce, si avvisa: la visita non deve andare persa in silenzio
+                        IfError(
+                            SaveData(colScansioni, "arcade_scansioni"),
+                            Notify("Attenzione: scansione NON salvata sul telefono", NotificationType.Error)
+                        );
+                        Set(varUltimoCodice, cod);
+                        Set(varUltimaScansione, nuovoId);
+                        Set(varEsito, If(doppia, "doppia", "ok"));
+                        // Contatto: solo per visite nuove, biglietti noti di adulti (mai codici sconosciuti), con espositore e informativa
+                        Set(
+                            varContattoPossibile,
+                            !doppia && ammesso && !IsBlank(varIdEspositore) && !IsEmpty(colInformativa)
+                        );
+                        // Motivo mostrato in lblEsitoDettaglio quando il contatto non è proposto
+                        Set(
+                            varMotivoContatto,
+                            If(
+                                varContattoPossibile || doppia, "",
+                                ammesso, "Contatto non proposto: manca l'informativa o l'espositore",
+                                noto, "Contatto non proposto: minorenne, ridotto o gratuito",
+                                "Contatto non proposto: biglietto non ancora verificato"
+                            )
+                        );
+                        If(
+                            doppia,
+                            Notify("Già contata negli ultimi " & varFinestraMin & " minuti", NotificationType.Warning),
+                            Notify("Visita registrata", NotificationType.Success)
+                        )
+                    )
+                )
+            )
+        PressedBorderColor: =App.Theme.Colors.Darker40
+        PressedColor: =Self.Color
+        PressedFill: =App.Theme.Colors.Darker40
+        Size: =15
+        Text: ="Registra codice"
+        Visible: =false
+        ZIndex: =5
+
+    conScansioneRoot As groupContainer.horizontalAutoLayoutContainer:
+        Height: =Parent.Height - 176
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        LayoutDirection: =LayoutDirection.Vertical
+        LayoutGridColumnMinWidth: =0
+        LayoutGridColumns: =6
+        LayoutGridRowMinHeight: =0
+        LayoutGridRows: =6
+        LayoutMode: =LayoutMode.Auto
+        RadiusBottomLeft: =4
+        RadiusBottomRight: =4
+        RadiusTopLeft: =4
+        RadiusTopRight: =4
+        Width: =Parent.Width
+        ZIndex: =6
+
+        conScanTesta As groupContainer.horizontalAutoLayoutContainer:
+            Fill: =nfColoreSuperficie
+            FillPortions: =0
+            Height: =100
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =nfDimSpazio
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            PaddingBottom: =20
+            PaddingLeft: =nfMargine
+            PaddingRight: =nfMargine
+            PaddingTop: =20
+            ZIndex: =1
+
+            conScanTitoli As groupContainer.horizontalAutoLayoutContainer:
+                BorderStyle: =BorderStyle.None
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutDirection: =LayoutDirection.Vertical
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                RadiusBottomLeft: =4
+                RadiusBottomRight: =4
+                RadiusTopLeft: =4
+                RadiusTopRight: =4
+                ZIndex: =1
+
+                lblScanStand As label:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfColoreTesto
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    FontWeight: =FontWeight.Bold
+                    Height: =36
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    Size: =22
+                    Text: ="Stand " & varStand
+                    ZIndex: =1
+
+                lblScanSotto As label:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfColoreTestoSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =24
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    Text: ="ARCADE Milano " & varEdizione
+                    ZIndex: =2
+
+            lblRete As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =If(Connection.Connected, nfColoreOk, nfColoreAvviso)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Semibold
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Text: =If(Connection.Connected, "● Online", "● Offline")
+                Width: =100
+                ZIndex: =2
+
+        conScanCorpo As groupContainer.horizontalAutoLayoutContainer:
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =nfDimSpazio
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            LayoutMode: =LayoutMode.Auto
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingBottom: =8
+            PaddingLeft: =nfMargine
+            PaddingRight: =nfMargine
+            PaddingTop: =12
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            ZIndex: =2
+
+            "bcrBiglietto As 'Lettore di codice a barre'":
+                BarcodeType: ='BarcodeReader.BarcodeType'.QRCode
+                BeepOnScan: =true
+                BorderFillColor: =nfColorePrimario
+                BorderRadius: =nfRaggio
+                BorderStyle: ="solid"
+                BorderThickness: =2
+                ContentLanguage: =""
+                Disabled: =false
+                DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                DisabledContentColor: =RGBA(166, 166, 166, 1)
+                DisabledFillColor: =RGBA(244, 244, 244, 1)
+                DisplayMode: =DisplayMode.Edit
+                FillColor: =nfColorePrimario
+                Font: ="'Open Sans', sans-serif"
+                FontSize: =18
+                FontWeight: ="600"
+                Height: =96
+                HoverBorderColor: =ColorFade(nfColorePrimario, 15%)
+                HoverContentColor: =RGBA(255, 255, 255, 1)
+                HoverFillColor: =ColorFade(nfColorePrimario, 15%)
+                Italic: =false
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                OnCancel: =false
+                OnChange: =false
+                OnScan: =Set(varCodiceDaRegistrare, First(Self.Barcodes).Value); Select(btnRegistraCodice)
+                PaddingBottom: =5
+                PaddingLeft: =5
+                PaddingRight: =5
+                PaddingTop: =5
+                PreferFrontCamera: =false
+                PressedBorderColor: =ColorFade(nfColorePrimario, -20%)
+                PressedContentColor: =Color.White
+                PressedFillColor: =ColorFade(nfColorePrimario, -20%)
+                ScanningMode: ='BarcodeReader.ScanningMode'.SelectToScan
+                ScanningQuality: ="Automatic"
+                Strikethrough: =false
+                TabIndex: =0
+                Text: ="Scansiona il QR del biglietto"
+                TextAlignment: ="center"
+                TextColor: =Color.White
+                Tooltip: =""
+                Underline: =false
+                VerticalAlign: ="middle"
+                VibrateOnScan: =true
+                Visible: =true
+                Width: =280
+                X: =0
+                Y: =0
+                ZIndex: =1
+
+            conCodiceManuale As groupContainer.horizontalAutoLayoutContainer:
+                FillPortions: =0
+                Height: =52
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutGap: =nfDimSpazio
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                RadiusBottomLeft: =4
+                RadiusBottomRight: =4
+                RadiusTopLeft: =4
+                RadiusTopRight: =4
+                ZIndex: =2
+
+                txtCodiceManuale As text:
+                    BorderColor: =nfColoreBordo
+                    BorderThickness: =2
+                    Color: =nfColoreTesto
+                    Default: =""
+                    DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    DisabledFill: =RGBA(244, 244, 244, 1)
+                    Fill: =nfColoreSuperficie
+                    FillPortions: =1
+                    FocusedBorderThickness: =4
+                    Font: =App.Theme.Font
+                    Height: =nfDimCampo
+                    HintText: ="Codice biglietto, es. T26000001"
+                    HoverBorderColor: =App.Theme.Colors.Darker40
+                    HoverColor: =RGBA(0, 0, 0, 1)
+                    HoverFill: =App.Theme.Colors.Lighter70
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    PaddingLeft: =16
+                    RadiusBottomLeft: =nfRaggio
+                    RadiusBottomRight: =nfRaggio
+                    RadiusTopLeft: =nfRaggio
+                    RadiusTopRight: =nfRaggio
+                    ZIndex: =1
+
+                btnCodiceManuale As button:
+                    BorderColor: =nfColoreAccento
+                    Color: =nfColoreTesto
+                    DisabledBorderColor: =RGBA(244, 244, 244, 1)
+                    DisabledColor: =nfColoreTestoDisabilitato
+                    DisabledFill: =nfColoreDisabilitato
+                    DisplayMode: =If(IsBlank(Trim(txtCodiceManuale.Text)), DisplayMode.Disabled, DisplayMode.Edit)
+                    Fill: =Color.Transparent
+                    Font: =App.Theme.Font
+                    FontWeight: =FontWeight.Semibold
+                    Height: =nfDimCampo
+                    HoverBorderColor: =App.Theme.Colors.Darker10
+                    HoverColor: =App.Theme.Colors.PrimaryForeground
+                    HoverFill: =nfColoreSuperficie
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    OnSelect: |-
+                        =Set(varCodiceDaRegistrare, Upper(Trim(txtCodiceManuale.Text)));
+                        Reset(txtCodiceManuale);
+                        Select(btnRegistraCodice)
+                    PressedBorderColor: =App.Theme.Colors.Darker40
+                    PressedColor: =Self.Color
+                    PressedFill: =nfColoreBordo
+                    RadiusBottomLeft: =nfRaggio
+                    RadiusBottomRight: =nfRaggio
+                    RadiusTopLeft: =nfRaggio
+                    RadiusTopRight: =nfRaggio
+                    Size: =14
+                    Text: ="Registra"
+                    Width: =120
+                    ZIndex: =2
+
+            conEsito As groupContainer.horizontalAutoLayoutContainer:
+                BorderColor: =Switch(varEsito, "ok", nfColoreOk, "doppia", nfColoreAvviso, nfColoreBordo)
+                BorderThickness: =2
+                Fill: =nfColoreSuperficie
+                FillPortions: =0
+                Height: =128
+                LayoutAlignItems: =LayoutAlignItems.Stretch
+                LayoutDirection: =LayoutDirection.Vertical
+                LayoutGap: =4
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                LayoutMode: =LayoutMode.Auto
+                PaddingBottom: =12
+                PaddingLeft: =16
+                PaddingRight: =16
+                PaddingTop: =12
+                RadiusBottomLeft: =nfRaggio
+                RadiusBottomRight: =nfRaggio
+                RadiusTopLeft: =nfRaggio
+                RadiusTopRight: =nfRaggio
+                ZIndex: =3
+
+                lblEsitoTitolo As label:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =Switch(varEsito, "ok", nfColoreOk, "doppia", nfColoreAvviso, nfColoreTesto)
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    FontWeight: =FontWeight.Bold
+                    Height: =32
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    Size: =20
+                    Text: =Switch(varEsito, "ok", "✔ Visita registrata", "doppia", "⟳ Già contata", "Pronto a scansionare")
+                    ZIndex: =1
+
+                lblEsitoDettaglio As label:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfColoreTestoSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =64
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =0
+                    LayoutMinWidth: =0
+                    Text: |-
+                        =If(
+                            IsBlank(varUltimoCodice),
+                            "Inquadra il QR del biglietto del visitatore.",
+                            "Biglietto " & varUltimoCodice &
+                            If(varEsito = "ok" && !IsBlank(varMotivoContatto), Char(10) & varMotivoContatto, "")
+                        )
+                    ZIndex: =2
+
+            btnContatto As button:
+                BorderColor: =nfColoreAccentoCiano
+                Color: =nfColoreTesto
+                DisabledBorderColor: =RGBA(244, 244, 244, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                DisabledFill: =RGBA(244, 244, 244, 1)
+                Fill: =Color.Transparent
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Bold
+                Height: =nfDimPulsante
+                HoverBorderColor: =App.Theme.Colors.Darker10
+                HoverColor: =App.Theme.Colors.PrimaryForeground
+                HoverFill: =nfColoreSuperficie
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                OnSelect: =Navigate(scrContatto, ScreenTransition.Cover)
+                PressedBorderColor: =App.Theme.Colors.Darker40
+                PressedColor: =Self.Color
+                PressedFill: =nfColoreBordo
+                RadiusBottomLeft: =nfRaggio
+                RadiusBottomRight: =nfRaggio
+                RadiusTopLeft: =nfRaggio
+                RadiusTopRight: =nfRaggio
+                Size: =16
+                Text: ="+ Il visitatore lascia il contatto"
+                Visible: =varContattoPossibile
+                ZIndex: =4
+
+            lblCoda As label:
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =64
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =0
+                LayoutMinWidth: =0
+                Text: |-
+                    ="In attesa di invio: " & CountRows(Filter(colScansioni, !inviata)) & " scansioni, " &
+                    CountRows(colContatti) & " contatti" &
+                    If(IsBlank(varUltimoInvio), "", Char(10) & "Ultimo invio riuscito: " & Text(varUltimoInvio, "hh:mm"))
+                Visible: =!varContattoPossibile
+                ZIndex: =5
+

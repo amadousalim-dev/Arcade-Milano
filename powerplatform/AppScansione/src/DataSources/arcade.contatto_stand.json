@@ -1,0 +1,32 @@
+[
+  {
+    "ApiId": "/providers/microsoft.powerapps/apis/shared_postgresql",
+    "CdpRevision": {
+      "BaseUrl": "/",
+      "LastChangedTimeString": "2026-10-21T20:06:42.6080000Z",
+      "RevisionNumber": 1
+    },
+    "ConnectedDataSourceInfoNameMapping": {
+      "codice_stand": "codice_stand",
+      "consenso_marketing": "consenso_marketing",
+      "email": "email",
+      "fascia_eta": "fascia_eta",
+      "id_contatto": "id_contatto",
+      "id_edizione": "id_edizione",
+      "id_espositore": "id_espositore",
+      "id_informativa": "id_informativa",
+      "id_scansione": "id_scansione",
+      "interesse": "interesse",
+      "maggiorenne_dichiarato": "maggiorenne_dichiarato",
+      "momento": "momento",
+      "provincia": "provincia",
+      "scadenza_conservazione": "scadenza_conservazione"
+    },
+    "DatasetName": "default",
+    "EncodeDataset": true,
+    "IsSampleData": false,
+    "IsWritable": true,
+    "Name": "arcade.contatto_stand",
+    "Type": "ConnectedDataSourceInfo"
+  }
+]
