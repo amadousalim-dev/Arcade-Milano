@@ -1,4 +1,4 @@
-﻿import { useMemo } from 'react';
+import { useMemo } from 'react';
 
 const COLORI = {
   P1: '#ffb703',
@@ -19,7 +19,7 @@ function oraEtichetta(timestamp) {
 export default function GraficoAffluenza({
   serie = [],
   momentoSelezionato = null,
-  onMomentoChange,
+
 }) {
   const grafico = useMemo(() => {
     const punti = serie
@@ -146,20 +146,7 @@ export default function GraficoAffluenza({
         </svg>
       </div>
 
-      <div className="selettore-tempo">
-        <label htmlFor="momento-stima">Seleziona il momento da visualizzare</label>
-        <input
-          id="momento-stima"
-          type="range"
-          min="0"
-          max={grafico.tempi.length - 1}
-          step="1"
-          value={indiceSelezionato}
-          onChange={(evento) => onMomentoChange?.(grafico.tempi[Number(evento.target.value)])}
-          aria-valuetext={new Date(tempoSelezionato).toLocaleString('it-IT')}
-        />
-        <output>{new Date(tempoSelezionato).toLocaleString('it-IT')}</output>
-      </div>
+
 
       <p className="nota">Valori stimati dal sistema sulla base degli ingressi e della permanenza configurata. Il cursore seleziona il momento da confrontare nelle schede.</p>
     </section>

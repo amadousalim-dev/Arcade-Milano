@@ -58,6 +58,19 @@ export default function App() {
   const righe = riepilogaPadiglioni(dati?.serie, { momento: momentoSelezionato, soloNonZero: conclusa && modalitaStima === 'non-zero' });
   const haSerie = Array.isArray(dati?.serie) && dati.serie.length > 0;
 
+const momentiDisponibili = [...new Set(
+  (dati?.serie || [])
+    .filter((p) => Number.isFinite(p.presenti_stimati) && p.inizio)
+    .map((p) => Date.parse(p.inizio))
+    .filter(Number.isFinite)
+)].sort((a, b) => a - b);
+
+const indiceMomento = momentoSelezionato === null
+  ? momentiDisponibili.length - 1
+  : Math.max(0, momentiDisponibili.indexOf(momentoSelezionato));
+
+const tempoVisualizzato = momentiDisponibili[indiceMomento] ?? null;
+
   const statoEdizione = inCorso
     ? (token ? 'Monitoraggio collegato' : 'Edizione in corso')
     : conclusa
@@ -183,21 +196,39 @@ export default function App() {
           </section>
 
           <div className="visualizzazione-controlli">
-            <label htmlFor="modalita-stima">Visualizzazione stime</label>
-            <select
-              id="modalita-stima"
-              value={modalitaStima}
-              onChange={(evento) => setModalitaStima(evento.target.value)}
-            >
-              <option value="ultima">Ultima rilevazione, inclusi gli zeri</option>
-              <option value="non-zero">Ultima stima non zero</option>
-            </select>
-            <p className="nota">
-              {momentoSelezionato === null
-                ? 'Visualizzazione dell’ultimo momento disponibile.'
-                : `Valori fino al momento selezionato: ${new Date(momentoSelezionato).toLocaleString('it-IT')}`}
-            </p>
-          </div>
+  <div className="controllo-visualizzazione">
+    <label htmlFor="modalita-stima">Visualizzazione stime</label>
+    <select
+      id="modalita-stima"
+      value={modalitaStima}
+      onChange={(evento) => setModalitaStima(evento.target.value)}
+    >
+      <option value="ultima">Ultima rilevazione, inclusi gli zeri</option>
+      <option value="non-zero">Ultime stime</option>
+    </select>
+  </div>
+  {momentiDisponibili.length > 0 && (
+    <div className="selettore-tempo">
+      <label htmlFor="momento-stima">Momento da visualizzare</label>
+      <input
+        id="momento-stima"
+        type="range"
+        min="0"
+        max={momentiDisponibili.length - 1}
+        step="1"
+        value={indiceMomento}
+        onChange={(evento) => setMomentoSelezionato(momentiDisponibili[Number(evento.target.value)])}
+        aria-valuetext={tempoVisualizzato === null ? '' : new Date(tempoVisualizzato).toLocaleString('it-IT')}
+      />
+      <output>{tempoVisualizzato === null ? '—' : new Date(tempoVisualizzato).toLocaleString('it-IT')}</output>
+    </div>
+  )}
+  <p className="nota">
+    {momentoSelezionato === null
+      ? 'Visualizzazione dell’ultimo momento disponibile.'
+      : `Valori fino al momento selezionato: ${new Date(momentoSelezionato).toLocaleString('it-IT')}`}
+  </p>
+</div>
 
           <div className="righe">
             {righe.map((r) => (

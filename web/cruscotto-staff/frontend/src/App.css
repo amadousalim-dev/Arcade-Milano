@@ -286,7 +286,7 @@ button, input, select { font: inherit; }
 }
 .visualizzazione-controlli {
   display: grid;
-  grid-template-columns: auto minmax(15rem, 26rem);
+  grid-template-columns: minmax(15rem, 1fr) minmax(18rem, 2fr);
   align-items: center;
   gap: .7rem 1rem;
   padding: 1rem 1.2rem;
@@ -343,4 +343,9 @@ button, input, select { font: inherit; }
   .visualizzazione-controlli {
     grid-template-columns: 1fr;
   }
+}
+
+.controllo-visualizzazione {
+  display: grid;
+  gap: .55rem;
 }
