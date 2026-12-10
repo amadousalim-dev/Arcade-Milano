@@ -53,7 +53,6 @@ public class JdbcPortaleEspositoreRepository implements PortaleEspositoreReposit
         FROM arcade.contatto_stand c
         WHERE c.id_espositore = :idEspositore AND c.id_edizione = :idEdizione
           AND c.consenso_marketing IS TRUE
-          AND c.verificato_il IS NOT NULL
           AND c.email IS NOT NULL
           AND c.fascia_eta IN ('18-24', '25-34', '35-44', '45+')
         """;
