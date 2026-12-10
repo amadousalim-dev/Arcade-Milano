@@ -141,6 +141,7 @@
     "scrPreventivi",
     "scrContratti",
     "scrListino",
-    "scrApprovazioni"
+    "scrApprovazioni",
+    "scrStampaPreventivo"
   ]
 }

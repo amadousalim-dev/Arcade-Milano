@@ -28,9 +28,9 @@ scrHome As screen:
         conHomeHeader As groupContainer.horizontalAutoLayoutContainer:
             Fill: =nfColoreSuperficie
             FillPortions: =0
-            Height: =112
+            Height: =nfAltezzaIntestazione + nfSpazioM
             LayoutAlignItems: =LayoutAlignItems.Stretch
-            LayoutGap: =20
+            LayoutGap: =nfSpazioL
             LayoutGridColumnMinWidth: =0
             LayoutGridColumns: =6
             LayoutGridRowMinHeight: =0
@@ -40,9 +40,9 @@ scrHome As screen:
             LayoutMinHeight: =100
             LayoutMinWidth: =250
             LayoutMode: =LayoutMode.Auto
-            PaddingBottom: =16
-            PaddingRight: =24
-            PaddingTop: =16
+            PaddingBottom: =nfSpazioS
+            PaddingRight: =nfSpazioL
+            PaddingTop: =nfSpazioS
             RadiusBottomLeft: =nfRaggio
             RadiusBottomRight: =nfRaggio
             RadiusTopLeft: =nfRaggio
@@ -69,7 +69,6 @@ scrHome As screen:
 
             conHomeTitoli As groupContainer.horizontalAutoLayoutContainer:
                 LayoutDirection: =LayoutDirection.Vertical
-                LayoutGap: =4
                 LayoutGridColumnMinWidth: =0
                 LayoutGridColumns: =6
                 LayoutGridRowMinHeight: =0
@@ -77,7 +76,7 @@ scrHome As screen:
                 LayoutJustifyContent: =LayoutJustifyContent.Center
                 LayoutMaxHeight: =0
                 LayoutMaxWidth: =0
-                LayoutMinHeight: =80
+                LayoutMinHeight: =64
                 LayoutMinWidth: =250
                 LayoutMode: =LayoutMode.Auto
                 RadiusBottomLeft: =4
@@ -93,10 +92,11 @@ scrHome As screen:
                     DisabledColor: =RGBA(166, 166, 166, 1)
                     Font: =App.Theme.Font
                     FontWeight: =FontWeight.Bold
-                    Height: =44
                     LayoutMaxHeight: =0
                     LayoutMaxWidth: =0
+                    PaddingBottom: =0
                     PaddingLeft: =0
+                    PaddingTop: =0
                     Role: =TextRole.Heading1
                     Size: =nfDimTitolo
                     Text: ="ARCADE Milano – Back-office commerciale"
@@ -108,10 +108,12 @@ scrHome As screen:
                     Color: =nfColoreTestoSecondario
                     DisabledColor: =RGBA(166, 166, 166, 1)
                     Font: =App.Theme.Font
-                    Height: =28
+                    Height: =24
                     LayoutMaxHeight: =0
                     LayoutMaxWidth: =0
+                    PaddingBottom: =0
                     PaddingLeft: =0
+                    PaddingTop: =0
                     Size: =nfDimSottotitolo
                     Text: ="Edizione 2026 · 18–20 dicembre · 3 padiglioni"
                     ZIndex: =5
@@ -119,9 +121,12 @@ scrHome As screen:
             btnListino As modernButton:
                 AccessibleLabel: ="Apri il listino prezzi"
                 AlignInContainer: =AlignInContainer.Center
-                BasePaletteColor: =nfAccentoPrimario
+                Appearance: =ButtonAppearance.Outline
+                BasePaletteColor: =nfColoreBordo
+                BorderColor: =nfColoreBordo
                 BorderStyle: =""
-                Color: =nfColoreTestoSuAccento
+                BorderThickness: =nfSpessoreBordo
+                Color: =nfColoreTesto
                 Font: =""
                 FontWeight: =FontWeight.Semibold
                 Height: =44
@@ -130,11 +135,27 @@ scrHome As screen:
                 LayoutMaxWidth: =0
                 LayoutMinHeight: =44
                 LayoutMinWidth: =160
-                OnSelect: =Navigate(scrListino)
+                OnSelect: =Navigate(scrListino, ScreenTransition.Cover)
                 Size: =0
                 Text: ="Listino prezzi"
                 Width: =160
                 ZIndex: =3
+
+            lblRuoloHome As label:
+                Align: =Align.Right
+                AlignInContainer: =AlignInContainer.Center
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfColoreTestoSecondario
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                Height: =32
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinWidth: =200
+                Size: =nfDimTesto
+                Text: =Substitute(gblRuolo, "_", " ")
+                Width: =200
+                ZIndex: =29
 
         conHomeRiquadri As groupContainer.horizontalAutoLayoutContainer:
             LayoutAlignItems: =LayoutAlignItems.Stretch
@@ -173,12 +194,7 @@ scrHome As screen:
                 RadiusTopRight: =4
                 ZIndex: =1
 
-                conHomeStand As groupContainer.horizontalAutoLayoutContainer:
-                    BorderColor: =nfAccentoStand
-                    BorderThickness: =nfSpessoreBordo
-                    Fill: =nfColoreSuperficie
-                    LayoutDirection: =LayoutDirection.Vertical
-                    LayoutGap: =8
+                conCardStand As groupContainer.manualLayoutContainer:
                     LayoutGridColumnMinWidth: =0
                     LayoutGridColumns: =6
                     LayoutGridRowMinHeight: =0
@@ -187,88 +203,134 @@ scrHome As screen:
                     LayoutMaxWidth: =0
                     LayoutMinHeight: =180
                     LayoutMinWidth: =280
-                    LayoutMode: =LayoutMode.Auto
-                    PaddingBottom: =20
-                    PaddingLeft: =24
-                    PaddingRight: =24
-                    PaddingTop: =20
-                    RadiusBottomLeft: =nfRaggio
-                    RadiusBottomRight: =nfRaggio
-                    RadiusTopLeft: =nfRaggio
-                    RadiusTopRight: =nfRaggio
-                    ZIndex: =19
+                    RadiusBottomLeft: =4
+                    RadiusBottomRight: =4
+                    RadiusTopLeft: =4
+                    RadiusTopRight: =4
+                    ZIndex: =45
 
-                    icoHomeStand As icon:
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfAccentoStand
-                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
-                        DisabledColor: =RGBA(244, 244, 244, 1)
-                        Height: =44
-                        Icon: =Icon.Shop
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =44
-                        Width: =44
-                        ZIndex: =20
+                    conHomeStand As groupContainer.horizontalAutoLayoutContainer:
+                        BorderColor: =nfAccentoStand
+                        BorderThickness: =nfSpessoreBordo
+                        Fill: =nfColoreSuperficie
+                        Height: =Parent.Height
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =nfSpazioS
+                        LayoutGridColumnMinWidth: =0
+                        LayoutGridColumns: =6
+                        LayoutGridRowMinHeight: =0
+                        LayoutGridRows: =6
+                        LayoutMode: =LayoutMode.Auto
+                        PaddingBottom: =nfSpazioL
+                        PaddingLeft: =nfSpazioL
+                        PaddingRight: =nfSpazioL
+                        PaddingTop: =nfSpazioL
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Width: =Parent.Width
+                        ZIndex: =46
 
-                    lblHomeStandTit As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTesto
+                        icoHomeStand As icon:
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfAccentoStand
+                            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                            DisabledColor: =RGBA(244, 244, 244, 1)
+                            Height: =44
+                            Icon: =Icon.Shop
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =44
+                            Width: =44
+                            ZIndex: =47
+
+                        lblHomeStandTit As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTesto
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            Font: =App.Theme.Font
+                            FontWeight: =FontWeight.Bold
+                            Height: =36
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            PaddingLeft: =0
+                            Role: =TextRole.Heading2
+                            Size: =nfDimTitoloRiquadro
+                            Text: ="Stand"
+                            ZIndex: =48
+
+                        lblHomeStandDesc As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTestoSecondario
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            FillPortions: =1
+                            Font: =App.Theme.Font
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =28
+                            PaddingLeft: =0
+                            Size: =nfDimTesto
+                            Text: ="Disponibilità e stato degli stand per padiglione"
+                            VerticalAlign: =VerticalAlign.Top
+                            ZIndex: =49
+
+                        btnHomeStand As modernButton:
+                            AccessibleLabel: ="Vai agli stand"
+                            Appearance: =ButtonAppearance.Outline
+                            BasePaletteColor: =nfAccentoStand
+                            BorderColor: =nfAccentoStand
+                            BorderStyle: =""
+                            BorderThickness: =nfSpessoreBordo
+                            Color: =nfAccentoStand
+                            Font: =""
+                            FontWeight: =FontWeight.Semibold
+                            Height: =44
+                            Layout: =ButtonLayout.TextOnly
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =140
+                            OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                            Size: =0
+                            Text: ="Vai agli stand ›"
+                            Width: =140
+                            ZIndex: =50
+
+                    btnCardStand As button:
+                        BorderColor: =Color.Transparent
+                        BorderThickness: =2 * nfSpessoreBordo
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        DisabledBorderColor: =RGBA(244, 244, 244, 1)
                         DisabledColor: =RGBA(166, 166, 166, 1)
+                        DisabledFill: =RGBA(244, 244, 244, 1)
+                        Fill: =Color.Transparent
+                        FocusedBorderThickness: =0
                         Font: =App.Theme.Font
-                        FontWeight: =FontWeight.Bold
-                        Height: =36
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        PaddingLeft: =0
-                        Role: =TextRole.Heading2
-                        Size: =nfDimTitoloRiquadro
-                        Text: ="Stand"
-                        ZIndex: =21
-
-                    lblHomeStandDesc As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTestoSecondario
-                        DisabledColor: =RGBA(166, 166, 166, 1)
-                        FillPortions: =1
-                        Font: =App.Theme.Font
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =28
-                        PaddingLeft: =0
-                        Size: =nfDimTesto
-                        Text: ="Disponibilità e stato degli stand per padiglione"
-                        VerticalAlign: =VerticalAlign.Top
-                        ZIndex: =22
-
-                    btnHomeStand As modernButton:
-                        AccessibleLabel: ="Apri Stand"
-                        BasePaletteColor: =nfAccentoStand
-                        BorderStyle: =""
-                        Color: =nfColoreTestoSuAccento
-                        Font: =""
                         FontWeight: =FontWeight.Semibold
-                        Height: =44
-                        Layout: =ButtonLayout.TextOnly
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =140
-                        OnSelect: =Navigate(scrStand)
-                        Size: =0
-                        Text: ="Apri ›"
-                        Width: =140
-                        ZIndex: =23
+                        Height: =Parent.Height
+                        HoverBorderColor: =nfAccentoStand
+                        HoverColor: =App.Theme.Colors.PrimaryForeground
+                        HoverFill: =Color.Transparent
+                        OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                        PressedBorderColor: =nfAccentoStand
+                        PressedColor: =Self.Color
+                        PressedFill: =Color.Transparent
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =15
+                        TabIndex: =-1
+                        Text: =""
+                        Tooltip: ="Vai agli stand"
+                        Width: =Parent.Width
+                        ZIndex: =51
 
-                conHomePreventivi As groupContainer.horizontalAutoLayoutContainer:
-                    BorderColor: =nfAccentoPreventivi
-                    BorderThickness: =nfSpessoreBordo
-                    Fill: =nfColoreSuperficie
-                    LayoutDirection: =LayoutDirection.Vertical
-                    LayoutGap: =8
+                conCardPreventivi As groupContainer.manualLayoutContainer:
                     LayoutGridColumnMinWidth: =0
                     LayoutGridColumns: =6
                     LayoutGridRowMinHeight: =0
@@ -277,81 +339,132 @@ scrHome As screen:
                     LayoutMaxWidth: =0
                     LayoutMinHeight: =180
                     LayoutMinWidth: =280
-                    LayoutMode: =LayoutMode.Auto
-                    PaddingBottom: =20
-                    PaddingLeft: =24
-                    PaddingRight: =24
-                    PaddingTop: =20
-                    RadiusBottomLeft: =nfRaggio
-                    RadiusBottomRight: =nfRaggio
-                    RadiusTopLeft: =nfRaggio
-                    RadiusTopRight: =nfRaggio
-                    ZIndex: =24
+                    RadiusBottomLeft: =4
+                    RadiusBottomRight: =4
+                    RadiusTopLeft: =4
+                    RadiusTopRight: =4
+                    ZIndex: =52
 
-                    icoHomePreventivi As icon:
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfAccentoPreventivi
-                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
-                        DisabledColor: =RGBA(244, 244, 244, 1)
-                        Height: =44
-                        Icon: =Icon.DetailList
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =44
-                        Width: =44
-                        ZIndex: =25
+                    conHomePreventivi As groupContainer.horizontalAutoLayoutContainer:
+                        BorderColor: =nfAccentoPreventivi
+                        BorderThickness: =nfSpessoreBordo
+                        Fill: =nfColoreSuperficie
+                        Height: =Parent.Height
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =nfSpazioS
+                        LayoutGridColumnMinWidth: =0
+                        LayoutGridColumns: =6
+                        LayoutGridRowMinHeight: =0
+                        LayoutGridRows: =6
+                        LayoutMode: =LayoutMode.Auto
+                        PaddingBottom: =nfSpazioL
+                        PaddingLeft: =nfSpazioL
+                        PaddingRight: =nfSpazioL
+                        PaddingTop: =nfSpazioL
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Width: =Parent.Width
+                        ZIndex: =53
 
-                    lblHomePreventiviTit As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTesto
+                        icoHomePreventivi As icon:
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfAccentoPreventivi
+                            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                            DisabledColor: =RGBA(244, 244, 244, 1)
+                            Height: =44
+                            Icon: =Icon.DetailList
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =44
+                            Width: =44
+                            ZIndex: =54
+
+                        lblHomePreventiviTit As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTesto
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            Font: =App.Theme.Font
+                            FontWeight: =FontWeight.Bold
+                            Height: =36
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            PaddingLeft: =0
+                            Role: =TextRole.Heading2
+                            Size: =nfDimTitoloRiquadro
+                            Text: ="Preventivi"
+                            ZIndex: =55
+
+                        lblHomePreventiviDesc As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTestoSecondario
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            FillPortions: =1
+                            Font: =App.Theme.Font
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =28
+                            PaddingLeft: =0
+                            Size: =nfDimTesto
+                            Text: ="Elenco dei preventivi con stato e scadenze"
+                            VerticalAlign: =VerticalAlign.Top
+                            ZIndex: =56
+
+                        btnHomePreventivi As modernButton:
+                            AccessibleLabel: ="Vai ai preventivi"
+                            Appearance: =ButtonAppearance.Outline
+                            BasePaletteColor: =nfAccentoPreventivi
+                            BorderColor: =nfAccentoPreventivi
+                            BorderStyle: =""
+                            BorderThickness: =nfSpessoreBordo
+                            Color: =nfAccentoPreventivi
+                            Font: =""
+                            FontWeight: =FontWeight.Semibold
+                            Height: =44
+                            Layout: =ButtonLayout.TextOnly
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =140
+                            OnSelect: =Navigate(scrPreventivi, ScreenTransition.Cover)
+                            Size: =0
+                            Text: ="Vai ai preventivi ›"
+                            Width: =140
+                            ZIndex: =57
+
+                    btnCardPreventivi As button:
+                        BorderColor: =Color.Transparent
+                        BorderThickness: =2 * nfSpessoreBordo
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        DisabledBorderColor: =RGBA(244, 244, 244, 1)
                         DisabledColor: =RGBA(166, 166, 166, 1)
+                        DisabledFill: =RGBA(244, 244, 244, 1)
+                        Fill: =Color.Transparent
+                        FocusedBorderThickness: =0
                         Font: =App.Theme.Font
-                        FontWeight: =FontWeight.Bold
-                        Height: =36
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        PaddingLeft: =0
-                        Role: =TextRole.Heading2
-                        Size: =nfDimTitoloRiquadro
-                        Text: ="Preventivi"
-                        ZIndex: =26
-
-                    lblHomePreventiviDesc As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTestoSecondario
-                        DisabledColor: =RGBA(166, 166, 166, 1)
-                        FillPortions: =1
-                        Font: =App.Theme.Font
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =28
-                        PaddingLeft: =0
-                        Size: =nfDimTesto
-                        Text: ="Elenco dei preventivi con stato e scadenze"
-                        VerticalAlign: =VerticalAlign.Top
-                        ZIndex: =27
-
-                    btnHomePreventivi As modernButton:
-                        AccessibleLabel: ="Apri Preventivi"
-                        BasePaletteColor: =nfAccentoPreventivi
-                        BorderStyle: =""
-                        Color: =nfColoreTestoSuAccento
-                        Font: =""
                         FontWeight: =FontWeight.Semibold
-                        Height: =44
-                        Layout: =ButtonLayout.TextOnly
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =140
-                        OnSelect: =Navigate(scrPreventivi)
-                        Size: =0
-                        Text: ="Apri ›"
-                        Width: =140
-                        ZIndex: =28
+                        Height: =Parent.Height
+                        HoverBorderColor: =nfAccentoPreventivi
+                        HoverColor: =App.Theme.Colors.PrimaryForeground
+                        HoverFill: =Color.Transparent
+                        OnSelect: =Navigate(scrPreventivi, ScreenTransition.Cover)
+                        PressedBorderColor: =nfAccentoPreventivi
+                        PressedColor: =Self.Color
+                        PressedFill: =Color.Transparent
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =15
+                        TabIndex: =-1
+                        Text: =""
+                        Tooltip: ="Vai ai preventivi"
+                        Width: =Parent.Width
+                        ZIndex: =58
 
             conHomeRiga2 As groupContainer.horizontalAutoLayoutContainer:
                 LayoutAlignItems: =LayoutAlignItems.Stretch
@@ -371,12 +484,7 @@ scrHome As screen:
                 RadiusTopRight: =4
                 ZIndex: =2
 
-                conHomeNuovoPrev As groupContainer.horizontalAutoLayoutContainer:
-                    BorderColor: =nfAccentoNuovoPrev
-                    BorderThickness: =nfSpessoreBordo
-                    Fill: =nfColoreSuperficie
-                    LayoutDirection: =LayoutDirection.Vertical
-                    LayoutGap: =8
+                conCardNuovoPrev As groupContainer.manualLayoutContainer:
                     LayoutGridColumnMinWidth: =0
                     LayoutGridColumns: =6
                     LayoutGridRowMinHeight: =0
@@ -385,88 +493,152 @@ scrHome As screen:
                     LayoutMaxWidth: =0
                     LayoutMinHeight: =180
                     LayoutMinWidth: =280
-                    LayoutMode: =LayoutMode.Auto
-                    PaddingBottom: =20
-                    PaddingLeft: =24
-                    PaddingRight: =24
-                    PaddingTop: =20
-                    RadiusBottomLeft: =nfRaggio
-                    RadiusBottomRight: =nfRaggio
-                    RadiusTopLeft: =nfRaggio
-                    RadiusTopRight: =nfRaggio
-                    ZIndex: =8
+                    RadiusBottomLeft: =4
+                    RadiusBottomRight: =4
+                    RadiusTopLeft: =4
+                    RadiusTopRight: =4
+                    ZIndex: =1
 
-                    icoHomeNuovoPrev As icon:
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfAccentoNuovoPrev
-                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
-                        DisabledColor: =RGBA(244, 244, 244, 1)
-                        Height: =44
-                        Icon: =Icon.AddDocument
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =44
-                        Width: =44
-                        ZIndex: =9
+                    conHomeNuovoPrev As groupContainer.horizontalAutoLayoutContainer:
+                        BorderColor: =If(gblPuo.preventivi, nfAccentoNuovoPrev, nfColoreDisabilitato)
+                        BorderThickness: =nfSpessoreBordo
+                        Fill: =nfColoreSuperficie
+                        Height: =Parent.Height
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =nfSpazioS
+                        LayoutGridColumnMinWidth: =0
+                        LayoutGridColumns: =6
+                        LayoutGridRowMinHeight: =0
+                        LayoutGridRows: =6
+                        LayoutMode: =LayoutMode.Auto
+                        PaddingBottom: =nfSpazioL
+                        PaddingLeft: =nfSpazioL
+                        PaddingRight: =nfSpazioL
+                        PaddingTop: =nfSpazioL
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Width: =Parent.Width
+                        ZIndex: =38
 
-                    lblHomeNuovoPrevTit As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTesto
+                        icoHomeNuovoPrev As icon:
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =If(gblPuo.preventivi, nfAccentoNuovoPrev, nfColoreDisabilitato)
+                            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                            DisabledColor: =RGBA(244, 244, 244, 1)
+                            Height: =44
+                            Icon: =Icon.AddDocument
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =44
+                            Width: =44
+                            ZIndex: =39
+
+                        lblHomeNuovoPrevTit As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTesto
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            Font: =App.Theme.Font
+                            FontWeight: =FontWeight.Bold
+                            Height: =36
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            PaddingLeft: =0
+                            Role: =TextRole.Heading2
+                            Size: =nfDimTitoloRiquadro
+                            Text: ="Nuovo preventivo"
+                            ZIndex: =40
+
+                        lblHomeNuovoPrevDesc As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTestoSecondario
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            FillPortions: =1
+                            Font: =App.Theme.Font
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =28
+                            PaddingLeft: =0
+                            Size: =nfDimTesto
+                            Text: ="Scegli uno stand libero per creare un preventivo"
+                            VerticalAlign: =VerticalAlign.Top
+                            ZIndex: =41
+
+                        btnHomeNuovoPrev As modernButton:
+                            AccessibleLabel: ="Scegli lo stand per il nuovo preventivo"
+                            Appearance: =ButtonAppearance.Outline
+                            BasePaletteColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoNuovoPrev)
+                            BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoNuovoPrev)
+                            BorderStyle: =""
+                            BorderThickness: =nfSpessoreBordo
+                            Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfAccentoNuovoPrev)
+                            DisplayMode: =If(gblPuo.preventivi, DisplayMode.Edit, DisplayMode.Disabled)
+                            Font: =""
+                            FontWeight: =FontWeight.Semibold
+                            Height: =44
+                            Layout: =ButtonLayout.TextOnly
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =140
+                            OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                            Size: =0
+                            Text: ="Scegli lo stand ›"
+                            Width: =140
+                            ZIndex: =42
+
+                        lblMotivoNuovoPrevHome As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTestoSecondario
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            Font: =App.Theme.Font
+                            Height: =24
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =24
+                            PaddingLeft: =0
+                            Size: =nfDimDidascalia
+                            Text: ="Solo commerciali e direttore commerciale"
+                            Visible: =!gblPuo.preventivi
+                            ZIndex: =43
+
+                    btnCardNuovoPrev As button:
+                        BorderColor: =Color.Transparent
+                        BorderThickness: =2 * nfSpessoreBordo
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        DisabledBorderColor: =Color.Transparent
                         DisabledColor: =RGBA(166, 166, 166, 1)
+                        DisabledFill: =Color.Transparent
+                        DisplayMode: =If(gblPuo.preventivi, DisplayMode.Edit, DisplayMode.Disabled)
+                        Fill: =Color.Transparent
+                        FocusedBorderThickness: =0
                         Font: =App.Theme.Font
-                        FontWeight: =FontWeight.Bold
-                        Height: =36
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        PaddingLeft: =0
-                        Role: =TextRole.Heading2
-                        Size: =nfDimTitoloRiquadro
-                        Text: ="Nuovo preventivo"
-                        ZIndex: =10
-
-                    lblHomeNuovoPrevDesc As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTestoSecondario
-                        DisabledColor: =RGBA(166, 166, 166, 1)
-                        FillPortions: =1
-                        Font: =App.Theme.Font
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =28
-                        PaddingLeft: =0
-                        Size: =nfDimTesto
-                        Text: ="Scegli uno stand libero per creare un preventivo"
-                        VerticalAlign: =VerticalAlign.Top
-                        ZIndex: =11
-
-                    btnHomeNuovoPrev As modernButton:
-                        AccessibleLabel: ="Apri Nuovo preventivo"
-                        BasePaletteColor: =nfAccentoNuovoPrev
-                        BorderStyle: =""
-                        Color: =nfColoreTestoSuAccento
-                        Font: =""
                         FontWeight: =FontWeight.Semibold
-                        Height: =44
-                        Layout: =ButtonLayout.TextOnly
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =140
-                        OnSelect: =Navigate(scrStand)
-                        Size: =0
-                        Text: ="Apri ›"
-                        Width: =140
-                        ZIndex: =12
+                        Height: =Parent.Height
+                        HoverBorderColor: =nfAccentoNuovoPrev
+                        HoverColor: =App.Theme.Colors.PrimaryForeground
+                        HoverFill: =Color.Transparent
+                        OnSelect: =Navigate(scrStand, ScreenTransition.Cover)
+                        PressedBorderColor: =nfAccentoNuovoPrev
+                        PressedColor: =Self.Color
+                        PressedFill: =Color.Transparent
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =15
+                        TabIndex: =-1
+                        Text: =""
+                        Tooltip: ="Scegli lo stand per il nuovo preventivo"
+                        Width: =Parent.Width
+                        ZIndex: =44
 
-                conHomeContratti As groupContainer.horizontalAutoLayoutContainer:
-                    BorderColor: =nfAccentoContratti
-                    BorderThickness: =nfSpessoreBordo
-                    Fill: =nfColoreSuperficie
-                    LayoutDirection: =LayoutDirection.Vertical
-                    LayoutGap: =8
+                conCardContratti As groupContainer.manualLayoutContainer:
                     LayoutGridColumnMinWidth: =0
                     LayoutGridColumns: =6
                     LayoutGridRowMinHeight: =0
@@ -475,81 +647,132 @@ scrHome As screen:
                     LayoutMaxWidth: =0
                     LayoutMinHeight: =180
                     LayoutMinWidth: =280
-                    LayoutMode: =LayoutMode.Auto
-                    PaddingBottom: =20
-                    PaddingLeft: =24
-                    PaddingRight: =24
-                    PaddingTop: =20
-                    RadiusBottomLeft: =nfRaggio
-                    RadiusBottomRight: =nfRaggio
-                    RadiusTopLeft: =nfRaggio
-                    RadiusTopRight: =nfRaggio
-                    ZIndex: =13
+                    RadiusBottomLeft: =4
+                    RadiusBottomRight: =4
+                    RadiusTopLeft: =4
+                    RadiusTopRight: =4
+                    ZIndex: =2
 
-                    icoHomeContratti As icon:
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfAccentoContratti
-                        DisabledBorderColor: =RGBA(166, 166, 166, 1)
-                        DisabledColor: =RGBA(244, 244, 244, 1)
-                        Height: =44
-                        Icon: =Icon.DocumentWithContent
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =44
-                        Width: =44
-                        ZIndex: =14
+                    conHomeContratti As groupContainer.horizontalAutoLayoutContainer:
+                        BorderColor: =nfAccentoContratti
+                        BorderThickness: =nfSpessoreBordo
+                        Fill: =nfColoreSuperficie
+                        Height: =Parent.Height
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =nfSpazioS
+                        LayoutGridColumnMinWidth: =0
+                        LayoutGridColumns: =6
+                        LayoutGridRowMinHeight: =0
+                        LayoutGridRows: =6
+                        LayoutMode: =LayoutMode.Auto
+                        PaddingBottom: =nfSpazioL
+                        PaddingLeft: =nfSpazioL
+                        PaddingRight: =nfSpazioL
+                        PaddingTop: =nfSpazioL
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Width: =Parent.Width
+                        ZIndex: =31
 
-                    lblHomeContrattiTit As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTesto
+                        icoHomeContratti As icon:
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfAccentoContratti
+                            DisabledBorderColor: =RGBA(166, 166, 166, 1)
+                            DisabledColor: =RGBA(244, 244, 244, 1)
+                            Height: =44
+                            Icon: =Icon.DocumentWithContent
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =44
+                            Width: =44
+                            ZIndex: =32
+
+                        lblHomeContrattiTit As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTesto
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            Font: =App.Theme.Font
+                            FontWeight: =FontWeight.Bold
+                            Height: =36
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            PaddingLeft: =0
+                            Role: =TextRole.Heading2
+                            Size: =nfDimTitoloRiquadro
+                            Text: ="Contratti"
+                            ZIndex: =33
+
+                        lblHomeContrattiDesc As label:
+                            AlignInContainer: =AlignInContainer.Stretch
+                            BorderColor: =App.Theme.Colors.Darker40
+                            Color: =nfColoreTestoSecondario
+                            DisabledColor: =RGBA(166, 166, 166, 1)
+                            FillPortions: =1
+                            Font: =App.Theme.Font
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =28
+                            PaddingLeft: =0
+                            Size: =nfDimTesto
+                            Text: ="Elenco dei contratti con pagamenti e crediti aperti"
+                            VerticalAlign: =VerticalAlign.Top
+                            ZIndex: =34
+
+                        btnHomeContratti As modernButton:
+                            AccessibleLabel: ="Vai ai contratti"
+                            Appearance: =ButtonAppearance.Outline
+                            BasePaletteColor: =nfAccentoContratti
+                            BorderColor: =nfAccentoContratti
+                            BorderStyle: =""
+                            BorderThickness: =nfSpessoreBordo
+                            Color: =nfAccentoContratti
+                            Font: =""
+                            FontWeight: =FontWeight.Semibold
+                            Height: =44
+                            Layout: =ButtonLayout.TextOnly
+                            LayoutMaxHeight: =0
+                            LayoutMaxWidth: =0
+                            LayoutMinHeight: =44
+                            LayoutMinWidth: =140
+                            OnSelect: =Navigate(scrContratti, ScreenTransition.Cover)
+                            Size: =0
+                            Text: ="Vai ai contratti ›"
+                            Width: =140
+                            ZIndex: =35
+
+                    btnCardContratti As button:
+                        BorderColor: =Color.Transparent
+                        BorderThickness: =2 * nfSpessoreBordo
+                        Color: =App.Theme.Colors.PrimaryForeground
+                        DisabledBorderColor: =RGBA(244, 244, 244, 1)
                         DisabledColor: =RGBA(166, 166, 166, 1)
+                        DisabledFill: =RGBA(244, 244, 244, 1)
+                        Fill: =Color.Transparent
+                        FocusedBorderThickness: =0
                         Font: =App.Theme.Font
-                        FontWeight: =FontWeight.Bold
-                        Height: =36
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        PaddingLeft: =0
-                        Role: =TextRole.Heading2
-                        Size: =nfDimTitoloRiquadro
-                        Text: ="Contratti"
-                        ZIndex: =15
-
-                    lblHomeContrattiDesc As label:
-                        AlignInContainer: =AlignInContainer.Stretch
-                        BorderColor: =App.Theme.Colors.Darker40
-                        Color: =nfColoreTestoSecondario
-                        DisabledColor: =RGBA(166, 166, 166, 1)
-                        FillPortions: =1
-                        Font: =App.Theme.Font
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =28
-                        PaddingLeft: =0
-                        Size: =nfDimTesto
-                        Text: ="Elenco dei contratti con pagamenti e crediti aperti"
-                        VerticalAlign: =VerticalAlign.Top
-                        ZIndex: =16
-
-                    btnHomeContratti As modernButton:
-                        AccessibleLabel: ="Apri Contratti"
-                        BasePaletteColor: =nfAccentoContratti
-                        BorderStyle: =""
-                        Color: =nfColoreTestoSuAccento
-                        Font: =""
                         FontWeight: =FontWeight.Semibold
-                        Height: =44
-                        Layout: =ButtonLayout.TextOnly
-                        LayoutMaxHeight: =0
-                        LayoutMaxWidth: =0
-                        LayoutMinHeight: =44
-                        LayoutMinWidth: =140
-                        OnSelect: =Navigate(scrContratti)
-                        Size: =0
-                        Text: ="Apri ›"
-                        Width: =140
-                        ZIndex: =17
+                        Height: =Parent.Height
+                        HoverBorderColor: =nfAccentoContratti
+                        HoverColor: =App.Theme.Colors.PrimaryForeground
+                        HoverFill: =Color.Transparent
+                        OnSelect: =Navigate(scrContratti, ScreenTransition.Cover)
+                        PressedBorderColor: =nfAccentoContratti
+                        PressedColor: =Self.Color
+                        PressedFill: =Color.Transparent
+                        RadiusBottomLeft: =nfRaggio
+                        RadiusBottomRight: =nfRaggio
+                        RadiusTopLeft: =nfRaggio
+                        RadiusTopRight: =nfRaggio
+                        Size: =15
+                        TabIndex: =-1
+                        Text: =""
+                        Tooltip: ="Vai ai contratti"
+                        Width: =Parent.Width
+                        ZIndex: =36
 
     conNonAutorizzato As groupContainer.horizontalAutoLayoutContainer:
         DropShadow: =DropShadow.Light

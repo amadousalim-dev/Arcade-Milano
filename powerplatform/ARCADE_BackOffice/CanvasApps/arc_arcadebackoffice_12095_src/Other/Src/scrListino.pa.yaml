@@ -38,7 +38,7 @@ Screens:
           Control: Gallery@2.15.0
           Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
           Properties:
-            BorderColor: =nfAccentoPrimario
+            BorderColor: =nfColoreBordo
             BorderThickness: =nfSpessoreBordo
             Fill: =nfColoreSuperficie
             Height: =639
@@ -127,10 +127,11 @@ Screens:
             - lblLisPrezzo:
                 Control: Label@2.5.1
                 Properties:
+                  Align: =Align.Right
                   AutoHeight: =true
                   BorderColor: =RGBA(0, 0, 0, 1)
                   Color: =nfColoreTesto
-                  FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
+                  FontWeight: =FontWeight.Bold
                   Height: =Self.Size * 1.8
                   OnSelect: =Select(Parent)
                   PaddingBottom: =0
@@ -187,8 +188,22 @@ Screens:
             Color: =nfColoreTesto
             Height: =40
             Icon: =Icon.BackArrow
-            OnSelect: =Navigate(scrHome)
+            OnSelect: =Navigate(scrHome, ScreenTransition.UnCover)
             TabIndex: =1
             Width: =40
             X: =13
             Y: =12
+      - lblVuotoListino:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =nfColoreTestoSecondario
+            Height: =32
+            PaddingBottom: =0
+            PaddingTop: =0
+            Size: =nfDimTesto
+            Text: ="Nessuna voce di listino per questa edizione"
+            Visible: =CountRows(galListino.AllItems) = 0
+            Width: =galListino.Width
+            X: =galListino.X
+            Y: =galListino.Y + 16

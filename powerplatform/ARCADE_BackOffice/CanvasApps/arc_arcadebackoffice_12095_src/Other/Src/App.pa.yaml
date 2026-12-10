@@ -57,6 +57,22 @@ App:
       // Colori di stato generici (stesso significato in tutte le schermate)
       nfColoreOk = RGBA(61, 220, 132, 1);        // verde: ok, pagato, disponibile
       nfColoreNeutro = RGBA(158, 158, 158, 1);   // grigio: neutro, disdetto, da pagare
+      nfStampaTesto = RGBA(30, 30, 40, 1);
+      nfStampaSecondario = RGBA(95, 95, 110, 1);
+      nfStampaBordo = RGBA(200, 200, 210, 1);
+      // Costanti per ruolo (audit del 5/12)
+      nfColoreBordo = RGBA(100, 105, 158, 1);       // contorni di schede e campi (≥ 3:1 su sfondo e superficie)
+      nfColoreInfo = nfStatoPrelazione;             // blu: in prelazione, inviato
+      nfColoreAvviso = nfStatoOpzionato;            // giallo: opzionato, in approvazione, in scadenza
+      nfColorePrimario = nfAccentoPreventivi;       // magenta: unica azione principale della schermata
+      nfColoreDisabilitato = RGBA(44, 46, 66, 1);   // fondo dei comandi disattivati
+      nfColoreTestoDisabilitato = RGBA(138, 141, 163, 1); // testo disattivato (4,07:1 sul fondo disattivato)
+      nfDimDidascalia = 12;                         // didascalie ed etichette dei campi
+      nfAltezzaIntestazione = 64;                   // intestazione fissa delle schermate
+      nfSpazioS = 8;                                // spaziature (griglia di 8)
+      nfSpazioM = 16;
+      nfSpazioL = 24;
+      nfRaggioPillola = 12                          // pillole di stato
     OnStart: |-
       =IfError(Set(gblSveglia, If(IsBlank(LookUp('arcade.stand', true)), 0, 1)),
               Set(gblSveglia, If(IsBlank(LookUp('arcade.stand', true)), 0, 1)));

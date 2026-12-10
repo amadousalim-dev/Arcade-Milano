@@ -38,7 +38,7 @@ scrContratto As screen:
         DisabledColor: =RGBA(244, 244, 244, 1)
         Height: =61
         Icon: =Icon.BackArrow
-        OnSelect: =Navigate(scrContratti)
+        OnSelect: =Navigate(scrContratti, ScreenTransition.UnCover)
         TabIndex: =1
         Width: =53
         X: =34
@@ -341,6 +341,29 @@ scrContratto As screen:
             Y: =38
             ZIndex: =1
 
+        lblSfondoPillolaPag As modernText:
+            BorderStyle: =""
+            Fill: |-
+                =Switch(true,
+                  ThisItem.annullato, nfPagNeutro,
+                  IsBlank(ThisItem.pagato_il) && ThisItem.scadenza < Today(), nfPagScaduto,
+                  IsBlank(ThisItem.pagato_il), nfPagNeutro,
+                  ThisItem.pagato_il > ThisItem.scadenza, nfPagRitardo,
+                  nfPagRegolare)
+            Font: =""
+            Height: =lblPagStato.Height
+            PaddingBottom: =0
+            PaddingTop: =0
+            RadiusBottomLeft: =nfRaggioPillola
+            RadiusBottomRight: =nfRaggioPillola
+            RadiusTopLeft: =nfRaggioPillola
+            RadiusTopRight: =nfRaggioPillola
+            Text: =""
+            Width: =lblPagStato.Width
+            X: =lblPagStato.X
+            Y: =lblPagStato.Y
+            ZIndex: =2
+
         Separator4 As rectangle:
             BorderColor: =App.Theme.Colors.Darker40
             Fill: =nfColoreSfondo
@@ -348,7 +371,7 @@ scrContratto As screen:
             OnSelect: =Select(Parent)
             Width: =Parent.TemplateWidth
             Y: =Parent.TemplateHeight - Self.Height
-            ZIndex: =2
+            ZIndex: =3
 
         lblPagImporto As label:
             Color: =nfColoreTesto
@@ -368,7 +391,7 @@ scrContratto As screen:
             Width: =193
             X: =92
             Y: =63
-            ZIndex: =3
+            ZIndex: =4
 
         lblPagScadenza As label:
             Color: =nfColoreTestoSecondario
@@ -388,7 +411,7 @@ scrContratto As screen:
             Width: =193
             X: =92
             Y: =88
-            ZIndex: =4
+            ZIndex: =5
 
         lblPagIncasso As label:
             Color: =nfColoreTestoSecondario
@@ -410,18 +433,13 @@ scrContratto As screen:
             Width: =353
             X: =92
             Y: =113
-            ZIndex: =5
+            ZIndex: =6
 
         lblPagStato As label:
+            Align: =Align.Center
             Color: =nfColoreTestoSuAccento
             DisabledColor: =RGBA(166, 166, 166, 1)
-            Fill: |-
-                =Switch(true,
-                  ThisItem.annullato, nfPagNeutro,
-                  IsBlank(ThisItem.pagato_il) && ThisItem.scadenza < Today(), nfPagScaduto,
-                  IsBlank(ThisItem.pagato_il), nfPagNeutro,
-                  ThisItem.pagato_il > ThisItem.scadenza, nfPagRitardo,
-                  nfPagRegolare)
+            Fill: =Color.Transparent
             Font: =App.Theme.Font
             FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
             Height: =Self.Size * 1.8
@@ -438,11 +456,10 @@ scrContratto As screen:
                      IsBlank(ThisItem.pagato_il), "da_pagare",
                      ThisItem.pagato_il > ThisItem.scadenza, "pagato_in_ritardo",
                      "pagato_nei_termini"), "_", " "))
-            VerticalAlign: =VerticalAlign.Top
-            Width: =200
+            Width: =Min(300, Len(Self.Text) * 9 + 2 * nfSpazioM)
             X: =92
             Y: =138
-            ZIndex: =6
+            ZIndex: =7
 
         dpIncasso As modernDatePicker:
             Appearance: =Appearance.FilledDarker
@@ -453,12 +470,14 @@ scrContratto As screen:
             Visible: =gblPuo.incassi && !ThisItem.annullato
             X: =355
             Y: =31
-            ZIndex: =7
+            ZIndex: =8
 
         btnRegistraIncasso As modernButton:
+            Appearance: =ButtonAppearance.Outline
             BasePaletteColor: =nfAccentoContratti
+            BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoContratti)
             BorderStyle: =""
-            Color: =nfColoreTestoSuAccento
+            Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfAccentoContratti)
             DisplayMode: |-
                 =If(IsBlank(ThisItem.pagato_il) &&
                                  dpIncasso.SelectedDate <= Today() &&
@@ -483,12 +502,14 @@ scrContratto As screen:
             Width: =140
             X: =517
             Y: =99
-            ZIndex: =8
+            ZIndex: =9
 
         btnCorreggiIncasso As modernButton:
+            Appearance: =ButtonAppearance.Outline
             BasePaletteColor: =nfColoreNeutro
+            BorderColor: =nfColoreErrore
             BorderStyle: =""
-            Color: =nfColoreTestoSuAccento
+            Color: =nfColoreErrore
             Font: =""
             OnSelect: |-
                 =IfError(
@@ -507,7 +528,39 @@ scrContratto As screen:
             Width: =140
             X: =517
             Y: =145
-            ZIndex: =9
+            ZIndex: =10
+
+        lblDidIncasso As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =nfColoreTestoSecondario
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =20
+            PaddingBottom: =0
+            PaddingTop: =0
+            Size: =nfDimDidascalia
+            Text: ="Data incasso"
+            Visible: =dpIncasso.Visible
+            Wrap: =false
+            X: =355
+            Y: =8
+            ZIndex: =11
+
+        lblMotivoIncasso As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =nfColoreTestoSecondario
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            Height: =34
+            PaddingBottom: =0
+            PaddingTop: =0
+            Size: =nfDimDidascalia
+            Text: ="Scegli una data tra la firma e oggi"
+            Visible: =btnRegistraIncasso.Visible && IsBlank(ThisItem.pagato_il) && btnRegistraIncasso.DisplayMode = DisplayMode.Disabled
+            Width: =180
+            X: =517
+            Y: =141
+            ZIndex: =12
 
     lblConsegna As label:
         BorderColor: =App.Theme.Colors.Darker40
@@ -534,9 +587,11 @@ scrContratto As screen:
         ZIndex: =12
 
     btnDeroga As modernButton:
+        Appearance: =ButtonAppearance.Outline
         BasePaletteColor: =nfAccentoContratti
+        BorderColor: =nfAccentoContratti
         BorderStyle: =""
-        Color: =nfColoreTestoSuAccento
+        Color: =nfAccentoContratti
         Font: =""
         Height: =45
         OnSelect: |-
@@ -561,9 +616,11 @@ scrContratto As screen:
         ZIndex: =13
 
     btnDisdetta As modernButton:
+        Appearance: =ButtonAppearance.Outline
         BasePaletteColor: =nfColoreErrore
+        BorderColor: =nfColoreErrore
         BorderStyle: =""
-        Color: =nfColoreTestoSuAccento
+        Color: =nfColoreErrore
         Font: =""
         Height: =45
         OnSelect: |-
@@ -577,14 +634,16 @@ scrContratto As screen:
         ZIndex: =14
 
     btnCambioStand As modernButton:
+        Appearance: =ButtonAppearance.Outline
         BasePaletteColor: =nfAccentoContratti
+        BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoContratti)
         BorderStyle: =""
-        Color: =nfColoreTestoSuAccento
+        Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfAccentoContratti)
         DisplayMode: =If(Today() <= DateAdd(gblApertura, -60, TimeUnit.Days), DisplayMode.Edit, DisplayMode.Disabled)
         Font: =""
         Height: =45
         OnSelect: |-
-            =UpdateContext({ locConfermaDisdetta: true })
+            =Notify("Il cambio stand non è ancora disponibile nel back-office: va gestito dall'amministrazione.", NotificationType.Information)
         Size: =0
         Text: ="Cambio Stand"
         Visible: =gblPuo.variazioni && gblContratto.stato = "attivo"
@@ -608,6 +667,41 @@ scrContratto As screen:
         Y: =720
         ZIndex: =16
 
+    lblVuotoRigheContr As label:
+        Align: =Align.Center
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =nfColoreTestoSecondario
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        Height: =32
+        PaddingBottom: =0
+        PaddingTop: =0
+        Size: =nfDimTesto
+        Text: ="Nessuna riga registrata"
+        Visible: =CountRows(galRigheContr.AllItems) = 0
+        Width: =galRigheContr.Width
+        X: =galRigheContr.X
+        Y: =galRigheContr.Y + 16
+        ZIndex: =17
+
+    lblVuotoPagamenti As label:
+        Align: =Align.Center
+        BorderColor: =App.Theme.Colors.Darker40
+        Color: =nfColoreTestoSecondario
+        DisabledColor: =RGBA(166, 166, 166, 1)
+        Font: =App.Theme.Font
+        Height: =32
+        PaddingBottom: =0
+        PaddingTop: =0
+        Size: =nfDimTesto
+        Text: |-
+            ="Nessun pagamento: il flusso non li ha ancora creati"
+        Visible: =CountRows(galPagamenti.AllItems) = 0
+        Width: =galPagamenti.Width
+        X: =galPagamenti.X
+        Y: =galPagamenti.Y + 16
+        ZIndex: =18
+
     rtgConfermaDisdetta As rectangle:
         BorderColor: =nfColoreAttenzione
         BorderThickness: =nfSpessoreBordo
@@ -616,7 +710,7 @@ scrContratto As screen:
         Visible: =locConfermaDisdetta
         Width: =630
         Y: =612
-        ZIndex: =17
+        ZIndex: =19
 
     btnAnnullaDisdetta As modernButton:
         BasePaletteColor: =nfColoreNeutro
@@ -634,7 +728,7 @@ scrContratto As screen:
         Width: =148
         X: =63
         Y: =714
-        ZIndex: =18
+        ZIndex: =20
 
     btnConfermaDisdetta As modernButton:
         BasePaletteColor: =nfColoreErrore
@@ -677,7 +771,7 @@ scrContratto As screen:
         Width: =148
         X: =384
         Y: =714
-        ZIndex: =19
+        ZIndex: =21
 
     lblConfDisdetta As label:
         AutoHeight: =true
@@ -697,5 +791,5 @@ scrContratto As screen:
         Width: =356
         X: =137
         Y: =626
-        ZIndex: =20
+        ZIndex: =22
 

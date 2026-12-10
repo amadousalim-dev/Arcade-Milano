@@ -584,7 +584,7 @@
                 },
                 "region": {
                   "charLength": 12,
-                  "charOffset": 1225,
+                  "charOffset": 1133,
                   "snippet": {
                     "text": ".id_edizione"
                   }
@@ -624,7 +624,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1221,
+                  "charOffset": 1129,
                   "snippet": {
                     "text": "="
                   }
@@ -664,7 +664,7 @@
                 },
                 "region": {
                   "charLength": 2,
-                  "charOffset": 1238,
+                  "charOffset": 1146,
                   "snippet": {
                     "text": "&&"
                   }
@@ -704,7 +704,7 @@
                 },
                 "region": {
                   "charLength": 12,
-                  "charOffset": 1418,
+                  "charOffset": 1326,
                   "snippet": {
                     "text": ".id_edizione"
                   }
@@ -744,7 +744,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1414,
+                  "charOffset": 1322,
                   "snippet": {
                     "text": "="
                   }
@@ -784,7 +784,7 @@
                 },
                 "region": {
                   "charLength": 2,
-                  "charOffset": 1431,
+                  "charOffset": 1339,
                   "snippet": {
                     "text": "&&"
                   }
@@ -824,7 +824,7 @@
                 },
                 "region": {
                   "charLength": 12,
-                  "charOffset": 1676,
+                  "charOffset": 1767,
                   "snippet": {
                     "text": ".id_edizione"
                   }
@@ -864,7 +864,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1689,
+                  "charOffset": 1780,
                   "snippet": {
                     "text": "-"
                   }
@@ -904,7 +904,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1672,
+                  "charOffset": 1763,
                   "snippet": {
                     "text": "="
                   }
@@ -944,7 +944,7 @@
                 },
                 "region": {
                   "charLength": 2,
-                  "charOffset": 1693,
+                  "charOffset": 1784,
                   "snippet": {
                     "text": "&&"
                   }
@@ -984,7 +984,7 @@
                 },
                 "region": {
                   "charLength": 12,
-                  "charOffset": 1794,
+                  "charOffset": 1885,
                   "snippet": {
                     "text": ".id_edizione"
                   }
@@ -1024,7 +1024,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1807,
+                  "charOffset": 1898,
                   "snippet": {
                     "text": "-"
                   }
@@ -1064,7 +1064,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1790,
+                  "charOffset": 1881,
                   "snippet": {
                     "text": "="
                   }
@@ -1104,7 +1104,7 @@
                 },
                 "region": {
                   "charLength": 2,
-                  "charOffset": 1811,
+                  "charOffset": 1902,
                   "snippet": {
                     "text": "&&"
                   }
@@ -1144,7 +1144,7 @@
                 },
                 "region": {
                   "charLength": 12,
-                  "charOffset": 1916,
+                  "charOffset": 2007,
                   "snippet": {
                     "text": ".id_edizione"
                   }
@@ -1184,7 +1184,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1912,
+                  "charOffset": 2003,
                   "snippet": {
                     "text": "="
                   }
@@ -1224,7 +1224,7 @@
                 },
                 "region": {
                   "charLength": 12,
-                  "charOffset": 2000,
+                  "charOffset": 2091,
                   "snippet": {
                     "text": ".id_edizione"
                   }
@@ -1264,7 +1264,7 @@
                 },
                 "region": {
                   "charLength": 1,
-                  "charOffset": 1996,
+                  "charOffset": 2087,
                   "snippet": {
                     "text": "="
                   }
@@ -1454,12 +1454,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1473,7 +1473,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1494,12 +1494,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1513,7 +1513,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1534,12 +1534,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1553,7 +1553,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1574,12 +1574,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1593,7 +1593,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1614,12 +1614,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1633,7 +1633,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1654,12 +1654,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1673,7 +1673,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1694,12 +1694,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1713,7 +1713,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1734,12 +1734,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1753,7 +1753,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1774,12 +1774,12 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
                   "relativeAddress": 0
                 },
                 "region": {
@@ -1793,7 +1793,7 @@
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
               }
             }
           ],
@@ -1894,6 +1894,246 @@
             {
               "logicalLocations": [
                 {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardStand.btnCardStand.FocusedBorderThickness"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardStand.btnCardStand.FocusedBorderThickness",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "FocusedBorderThickness",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardStand.btnCardStand"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-FocusBorderShouldBeVisible",
+          "ruleIndex": 3
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardStand.btnCardStand.TabIndex"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardStand.btnCardStand.TabIndex",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "TabIndex",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardStand.btnCardStand"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
+          "ruleIndex": 4
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardPreventivi.btnCardPreventivi.FocusedBorderThickness"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardPreventivi.btnCardPreventivi.FocusedBorderThickness",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "FocusedBorderThickness",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardPreventivi.btnCardPreventivi"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-FocusBorderShouldBeVisible",
+          "ruleIndex": 3
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardPreventivi.btnCardPreventivi.TabIndex"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardPreventivi.btnCardPreventivi.TabIndex",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "TabIndex",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga1.conCardPreventivi.btnCardPreventivi"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
+          "ruleIndex": 4
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardNuovoPrev.btnCardNuovoPrev.FocusedBorderThickness"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardNuovoPrev.btnCardNuovoPrev.FocusedBorderThickness",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "FocusedBorderThickness",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardNuovoPrev.btnCardNuovoPrev"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-FocusBorderShouldBeVisible",
+          "ruleIndex": 3
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardNuovoPrev.btnCardNuovoPrev.TabIndex"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardNuovoPrev.btnCardNuovoPrev.TabIndex",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "TabIndex",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardNuovoPrev.btnCardNuovoPrev"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
+          "ruleIndex": 4
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardContratti.btnCardContratti.FocusedBorderThickness"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardContratti.btnCardContratti.FocusedBorderThickness",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "FocusedBorderThickness",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardContratti.btnCardContratti"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-FocusBorderShouldBeVisible",
+          "ruleIndex": 3
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardContratti.btnCardContratti.TabIndex"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardContratti.btnCardContratti.TabIndex",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "TabIndex",
+                "module": "scrHome",
+                "type": "scrHome.conHomeRoot.conHomeRiquadri.conHomeRiga2.conCardContratti.btnCardContratti"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
+          "ruleIndex": 4
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
                   "fullyQualifiedName": "scrStand.btnIndietroContr_2.TabIndex"
                 }
               ],
@@ -1917,7 +2157,127 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStand.lblDidEdizione.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStand.lblDidEdizione.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStand",
+                "type": "scrStand.lblDidEdizione"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStand.lblDidPadiglione.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStand.lblDidPadiglione.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStand",
+                "type": "scrStand.lblDidPadiglione"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStand.lblDidStato.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStand.lblDidStato.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStand",
+                "type": "scrStand.lblDidStato"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStand.lblDidPosizione.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStand.lblDidPosizione.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStand",
+                "type": "scrStand.lblDidPosizione"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -1947,7 +2307,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -1977,7 +2337,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2007,7 +2367,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2037,7 +2397,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2067,7 +2427,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2097,7 +2457,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2127,7 +2487,37 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStand.galStand.lblSfondoPillolaStand.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStand.galStand.lblSfondoPillolaStand.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStand",
+                "type": "scrStand.galStand.lblSfondoPillolaStand"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2157,7 +2547,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-FocusBorderShouldBeVisible",
-          "ruleIndex": 5
+          "ruleIndex": 3
         },
         {
           "locations": [
@@ -2187,7 +2577,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
-          "ruleIndex": 6
+          "ruleIndex": 4
         },
         {
           "locations": [
@@ -2217,7 +2607,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2247,7 +2637,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2277,7 +2667,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2307,7 +2697,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2337,7 +2727,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2367,7 +2757,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2397,7 +2787,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2427,7 +2817,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2457,7 +2847,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2487,7 +2877,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2517,7 +2907,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2547,7 +2937,37 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrContratto.galPagamenti.lblSfondoPillolaPag.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrContratto.galPagamenti.lblSfondoPillolaPag.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrContratto",
+                "type": "scrContratto.galPagamenti.lblSfondoPillolaPag"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2577,7 +2997,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2607,7 +3027,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2637,7 +3057,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2667,7 +3087,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2697,7 +3117,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2727,7 +3147,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2757,7 +3177,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2787,7 +3207,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2817,7 +3237,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2847,7 +3267,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -2877,7 +3297,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2907,7 +3327,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -2937,7 +3357,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-FocusBorderShouldBeVisible",
-          "ruleIndex": 5
+          "ruleIndex": 3
         },
         {
           "locations": [
@@ -2967,7 +3387,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
-          "ruleIndex": 6
+          "ruleIndex": 4
         },
         {
           "locations": [
@@ -2997,6 +3417,36 @@
             "level": "Medium"
           },
           "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
+          "ruleIndex": 4
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrPreventivi.ScreenContainer1.MainContainer1.galPreventivi.lblSfondoPillolaPrev.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrPreventivi.ScreenContainer1.MainContainer1.galPreventivi.lblSfondoPillolaPrev.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrPreventivi",
+                "type": "scrPreventivi.ScreenContainer1.MainContainer1.galPreventivi.lblSfondoPillolaPrev"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
           "ruleIndex": 6
         },
         {
@@ -3027,7 +3477,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-FocusBorderShouldBeVisible",
-          "ruleIndex": 5
+          "ruleIndex": 3
         },
         {
           "locations": [
@@ -3057,7 +3507,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
-          "ruleIndex": 6
+          "ruleIndex": 4
         },
         {
           "locations": [
@@ -3087,7 +3537,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -3117,7 +3567,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3147,7 +3597,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3177,7 +3627,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
-          "ruleIndex": 6
+          "ruleIndex": 4
         },
         {
           "locations": [
@@ -3207,7 +3657,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -3237,7 +3687,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3267,7 +3717,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
-          "ruleIndex": 6
+          "ruleIndex": 4
         },
         {
           "locations": [
@@ -3297,7 +3747,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3327,7 +3777,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
-          "ruleIndex": 6
+          "ruleIndex": 4
         },
         {
           "locations": [
@@ -3357,7 +3807,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3387,7 +3837,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3417,7 +3867,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3447,7 +3897,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -3477,7 +3927,7 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
-          "ruleIndex": 4
+          "ruleIndex": 6
         },
         {
           "locations": [
@@ -3507,7 +3957,7 @@
             "level": "Low"
           },
           "ruleId": "acc-TabOrderShouldBeChecked",
-          "ruleIndex": 3
+          "ruleIndex": 5
         },
         {
           "locations": [
@@ -3537,6 +3987,126 @@
             "level": "Medium"
           },
           "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpComandi.btnStpIndietro.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpComandi.btnStpIndietro.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStampaPreventivo",
+                "type": "scrStampaPreventivo.conStpComandi.btnStpIndietro"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpComandi.PrintButton1.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpComandi.PrintButton1.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStampaPreventivo",
+                "type": "scrStampaPreventivo.conStpComandi.PrintButton1"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpPagina.conStpTabella.galStpRighe.AccessibleLabel"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpPagina.conStpTabella.galStpRighe.AccessibleLabel",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "AccessibleLabel",
+                "module": "scrStampaPreventivo",
+                "type": "scrStampaPreventivo.conStpPagina.conStpTabella.galStpRighe"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-AccessibleLabelNeeded",
+          "ruleIndex": 6
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpPagina.conStpTabella.galStpRighe.TabIndex"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrStampaPreventivo.conStpPagina.conStpTabella.galStpRighe.TabIndex",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "TabIndex",
+                "module": "scrStampaPreventivo",
+                "type": "scrStampaPreventivo.conStpPagina.conStpTabella.galStpRighe"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "acc-TabIndexShouldBeDefinedForInteractiveControl",
           "ruleIndex": 4
         },
         {
@@ -3814,19 +4384,19 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnSalvaBozza.OnSelect"
+                  "fullyQualifiedName": "scrStand.lblVuotoStand.Visible"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnSalvaBozza.OnSelect",
+                  "fullyQualifiedName": "scrStand.lblVuotoStand.Visible",
                   "relativeAddress": 0
                 }
               },
               "properties": {
-                "member": "OnSelect",
-                "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnSalvaBozza"
+                "member": "Visible",
+                "module": "scrStand",
+                "type": "scrStand.lblVuotoStand"
               }
             }
           ],
@@ -3836,7 +4406,7 @@
           "properties": {
             "level": "Medium"
           },
-          "ruleId": "app-ForAllWithMutation",
+          "ruleId": "app-CountRowsGalleryAllItems",
           "ruleIndex": 11
         },
         {
@@ -3844,19 +4414,19 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnInvia.OnSelect"
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzSalva.btnSalvaBozza.OnSelect"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnInvia.OnSelect",
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzSalva.btnSalvaBozza.OnSelect",
                   "relativeAddress": 0
                 }
               },
               "properties": {
                 "member": "OnSelect",
                 "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnInvia"
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzSalva.btnSalvaBozza"
               }
             }
           ],
@@ -3867,6 +4437,96 @@
             "level": "Medium"
           },
           "ruleId": "app-ForAllWithMutation",
+          "ruleIndex": 12
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzInvia.btnInvia.OnSelect"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzInvia.btnInvia.OnSelect",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "OnSelect",
+                "module": "scrPreventivo",
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzInvia.btnInvia"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "app-ForAllWithMutation",
+          "ruleIndex": 12
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma.OnSelect",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "OnSelect",
+                "module": "scrPreventivo",
+                "type": "scrPreventivo.conAzioni.conAzFlusso.conAzFirma.btnFirma"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "app-ForAllWithMutation",
+          "ruleIndex": 12
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrContratto.lblVuotoRigheContr.Visible"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrContratto.lblVuotoRigheContr.Visible",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "Visible",
+                "module": "scrContratto",
+                "type": "scrContratto.lblVuotoRigheContr"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "app-CountRowsGalleryAllItems",
           "ruleIndex": 11
         },
         {
@@ -3874,19 +4534,19 @@
             {
               "logicalLocations": [
                 {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect"
+                  "fullyQualifiedName": "scrContratto.lblVuotoPagamenti.Visible"
                 }
               ],
               "physicalLocation": {
                 "address": {
-                  "fullyQualifiedName": "scrPreventivo.conAzioni.btnFirma.OnSelect",
+                  "fullyQualifiedName": "scrContratto.lblVuotoPagamenti.Visible",
                   "relativeAddress": 0
                 }
               },
               "properties": {
-                "member": "OnSelect",
-                "module": "scrPreventivo",
-                "type": "scrPreventivo.conAzioni.btnFirma"
+                "member": "Visible",
+                "module": "scrContratto",
+                "type": "scrContratto.lblVuotoPagamenti"
               }
             }
           ],
@@ -3896,7 +4556,67 @@
           "properties": {
             "level": "Medium"
           },
-          "ruleId": "app-ForAllWithMutation",
+          "ruleId": "app-CountRowsGalleryAllItems",
+          "ruleIndex": 11
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrPreventivi.ScreenContainer1.MainContainer1.lblVuotoPreventivi.Visible"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrPreventivi.ScreenContainer1.MainContainer1.lblVuotoPreventivi.Visible",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "Visible",
+                "module": "scrPreventivi",
+                "type": "scrPreventivi.ScreenContainer1.MainContainer1.lblVuotoPreventivi"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "app-CountRowsGalleryAllItems",
+          "ruleIndex": 11
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrListino.lblVuotoListino.Visible"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrListino.lblVuotoListino.Visible",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "Visible",
+                "module": "scrListino",
+                "type": "scrListino.lblVuotoListino"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "app-CountRowsGalleryAllItems",
           "ruleIndex": 11
         },
         {
@@ -3927,6 +4647,36 @@
             "level": "Medium"
           },
           "ruleId": "app-ForAllWithMutation",
+          "ruleIndex": 12
+        },
+        {
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "scrContratti.ScreenContainer1_1.MainContainer1_1.lblVuotoContratti.Visible"
+                }
+              ],
+              "physicalLocation": {
+                "address": {
+                  "fullyQualifiedName": "scrContratti.ScreenContainer1_1.MainContainer1_1.lblVuotoContratti.Visible",
+                  "relativeAddress": 0
+                }
+              },
+              "properties": {
+                "member": "Visible",
+                "module": "scrContratti",
+                "type": "scrContratti.ScreenContainer1_1.MainContainer1_1.lblVuotoContratti"
+              }
+            }
+          ],
+          "message": {
+            "id": "issue"
+          },
+          "properties": {
+            "level": "Medium"
+          },
+          "ruleId": "app-CountRowsGalleryAllItems",
           "ruleIndex": 11
         }
       ],
@@ -3994,40 +4744,6 @@
               }
             },
             {
-              "id": "acc-TabOrderShouldBeChecked",
-              "messageStrings": {
-                "issue": {
-                  "text": "Check the order of the screen items"
-                }
-              },
-              "properties": {
-                "componentType": "app",
-                "howToFix": [
-                  "Make sure that your screen elements match the order in which you'd want to tab through them."
-                ],
-                "level": "Low",
-                "primaryCategory": "accessibility",
-                "whyFix": "When a screen reader reads the elements of a slide, it's important that they appear in the order that a user would see them, instead of the order they were added to the slide."
-              }
-            },
-            {
-              "id": "acc-AccessibleLabelNeeded",
-              "messageStrings": {
-                "issue": {
-                  "text": "Missing accessible label"
-                }
-              },
-              "properties": {
-                "componentType": "app",
-                "howToFix": [
-                  "Edit the accessible label property to describe the item."
-                ],
-                "level": "Medium",
-                "primaryCategory": "accessibility",
-                "whyFix": "If there's no accessible text, people who can’t see the screen won't understand what’s in images and controls."
-              }
-            },
-            {
               "id": "acc-FocusBorderShouldBeVisible",
               "messageStrings": {
                 "issue": {
@@ -4059,6 +4775,40 @@
                 "level": "Medium",
                 "primaryCategory": "accessibility",
                 "whyFix": "People who use the keyboard with your app will not be able to access this element without a tab stop."
+              }
+            },
+            {
+              "id": "acc-TabOrderShouldBeChecked",
+              "messageStrings": {
+                "issue": {
+                  "text": "Check the order of the screen items"
+                }
+              },
+              "properties": {
+                "componentType": "app",
+                "howToFix": [
+                  "Make sure that your screen elements match the order in which you'd want to tab through them."
+                ],
+                "level": "Low",
+                "primaryCategory": "accessibility",
+                "whyFix": "When a screen reader reads the elements of a slide, it's important that they appear in the order that a user would see them, instead of the order they were added to the slide."
+              }
+            },
+            {
+              "id": "acc-AccessibleLabelNeeded",
+              "messageStrings": {
+                "issue": {
+                  "text": "Missing accessible label"
+                }
+              },
+              "properties": {
+                "componentType": "app",
+                "howToFix": [
+                  "Edit the accessible label property to describe the item."
+                ],
+                "level": "Medium",
+                "primaryCategory": "accessibility",
+                "whyFix": "If there's no accessible text, people who can’t see the screen won't understand what’s in images and controls."
               }
             },
             {
@@ -4127,6 +4877,23 @@
                 "level": "Medium",
                 "primaryCategory": "performance",
                 "whyFix": "Le raccolte sono pensate per essere aggiornate. Power Apps esegue operazioni aggiuntive per tenere traccia di ogni raccolta, in modo che tutti gli elementi che dipendono da essa rimangano sincronizzati quando i dati cambiano. Se i dati non cambiati mai dopo essere stati impostati, questo lavoro di monitoraggio risulta superfluo. Una formula denominata fornisce gli stessi dati senza questo costo aggiuntivo."
+              }
+            },
+            {
+              "id": "app-CountRowsGalleryAllItems",
+              "messageStrings": {
+                "issue": {
+                  "text": "Usa AllItemsCount invece di CountRows con AllItems"
+                }
+              },
+              "properties": {
+                "componentType": "app",
+                "howToFix": [
+                  "Sostituisci CountRows(Gallery.AllItems) con Gallery.AllItemsCount per ottenere prestazioni migliori."
+                ],
+                "level": "Medium",
+                "primaryCategory": "performance",
+                "whyFix": "L'uso di CountRows con la proprietà AllItems di una raccolta comporta la creazione di una tabella di output contenente una copia dell'origine dati di input e lo stato corrente di tutti i controlli figlio. Questo potrebbe comportare l'inizializzazione di righe non inizializzate, con un conseguente consumo aggiuntivo di cicli di CPU e memoria, oltre a poter attivare richieste di rete a livello di riga."
               }
             },
             {

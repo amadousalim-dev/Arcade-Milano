@@ -10,6 +10,8 @@ Screens:
   scrPreventivo:
     Properties:
       Fill: =nfColoreSfondo
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =nfAccentoPreventivi
       OnVisible: |-
         =// listino dell'edizione delle vendite, colonne esplicite (con un secondo tentativo)
         IfError(
@@ -119,18 +121,62 @@ Screens:
             Text: |-
               =If(IsBlank(gblIdPreventivo), "Nuovo preventivo", "Preventivo n. " & gblIdPreventivo) &
               " – stand " & gblStand.codice_stand
-            Width: =650
+            Width: =600
             X: =381
             Y: =3
+      - lblEdizionePrev:
+          Control: Label@2.5.1
+          Properties:
+            Color: =nfColoreTestoSecondario
+            Height: =32
+            Size: =nfDimTesto
+            Text: =Coalesce(LookUp(colEdizioni, id_edizione = gblPreventivo.id_edizione).nome, gblEdVista.nome)
+            Width: =270
+            X: =95
+            Y: =17
+      - lblRuoloPrev:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Right
+            Color: =nfColoreTestoSecondario
+            Size: =11
+            Text: =Substitute(gblRuolo, "_", " ")
+            Width: =164
+            Wrap: =false
+            X: =1194
+            Y: =9
+      - conPillolaStatoPrev:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: |-
+              =Switch(gblStato,
+                "bozza", nfColoreNeutro,
+                "in_approvazione", nfColoreAvviso,
+                "inviato", nfColoreInfo,
+                "accettato", nfColoreOk,
+                "perso", nfColoreNeutro,
+                "scaduto", nfColoreErrore,
+                nfColoreNeutro)
+            Height: =lblStatoPrev.Height
+            RadiusBottomLeft: =nfRaggioPillola
+            RadiusBottomRight: =nfRaggioPillola
+            RadiusTopLeft: =nfRaggioPillola
+            RadiusTopRight: =nfRaggioPillola
+            Width: =lblStatoPrev.Width
+            X: =lblStatoPrev.X
+            Y: =lblStatoPrev.Y
       - lblStatoPrev:
           Control: Label@2.5.1
           Properties:
-            Color: =nfAccentoPreventivi
+            Align: =Align.Center
+            Color: =nfColoreTestoSuAccento
             FontWeight: =FontWeight.Bold
             Size: =nfDimSottotitolo
             Text: =Upper(Substitute(gblStato, "_", " "))
             Width: =196
-            X: =1055
+            X: =990
             Y: =5
       - conTestata:
           Control: GroupContainer@1.5.0
@@ -139,7 +185,7 @@ Screens:
             BorderColor: =nfAccentoPreventivi
             BorderThickness: =nfSpessoreBordo
             Fill: =nfColoreSuperficie
-            Height: =632
+            Height: =597
             LayoutAlignItems: =LayoutAlignItems.Center
             LayoutDirection: =LayoutDirection.Vertical
             LayoutGap: =10
@@ -154,6 +200,33 @@ Screens:
             Width: =476
             Y: =75
           Children:
+            - lblTitEspositore:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfColoreTesto
+                  FontWeight: =FontWeight.Bold
+                  Height: =32
+                  LayoutMinHeight: =32
+                  LayoutMinWidth: =16
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingTop: =0
+                  Role: =TextRole.Heading2
+                  Size: =nfDimTitoloRiquadro
+                  Text: ="1. Espositore e stand"
+                  Width: =cmbEspositore.Width
+            - lblDidEspositore:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfColoreTestoSecondario
+                  FontWeight: =FontWeight.Semibold
+                  Height: =24
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingLeft: =0
+                  Size: =nfDimTesto
+                  Text: ="Espositore"
+                  Width: =cmbEspositore.Width
             - cmbEspositore:
                 Control: ModernCombobox@1.1.3
                 Properties:
@@ -207,6 +280,19 @@ Screens:
                   LayoutMinWidth: =16
                   OnChange: =Select(btnRicalcola)
                   Placeholder: ="Sconto in %"
+            - lblNotaSolaLettura:
+                Control: Label@2.5.1
+                Properties:
+                  AutoHeight: =true
+                  Color: =nfColoreAvviso
+                  FontWeight: =FontWeight.Semibold
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Size: =nfDimTesto
+                  Text: |-
+                    ="Preventivo " & Switch(gblStato, "bozza", "in bozza", Substitute(gblStato, "_", " ")) & ": i dati non si modificano più"
+                  Visible: =gblStato <> "bozza" && !IsBlank(gblIdPreventivo)
+                  Width: =300
             - lblAvvisoSconto:
                 Control: Label@2.5.1
                 Properties:
@@ -235,7 +321,7 @@ Screens:
           Variant: AutoLayout
           Properties:
             Fill: =nfColoreSuperficie
-            Height: =649
+            Height: =614
             LayoutAlignItems: =LayoutAlignItems.Center
             LayoutDirection: =LayoutDirection.Vertical
             PaddingBottom: =8
@@ -250,6 +336,21 @@ Screens:
             X: =476
             Y: =58
           Children:
+            - lblTitRighe:
+                Control: Label@2.5.1
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =nfColoreTesto
+                  FontWeight: =FontWeight.Bold
+                  Height: =32
+                  LayoutMinHeight: =32
+                  LayoutMinWidth: =16
+                  PaddingBottom: =0
+                  PaddingLeft: =nfSpazioM
+                  PaddingTop: =0
+                  Role: =TextRole.Heading2
+                  Size: =nfDimTitoloRiquadro
+                  Text: ="2. Righe"
             - conIntestRighe:
                 Control: GroupContainer@1.5.0
                 Variant: ManualLayout
@@ -416,12 +517,61 @@ Screens:
                         Width: =20
                         X: =Parent.TemplateWidth - 44
                         Y: =(Parent.TemplateHeight - Separator2.Height - Self.Height) / 2
+            - lblVuotoRighe:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Color: =nfColoreTestoSecondario
+                  LayoutMinWidth: =16
+                  Size: =nfDimTesto
+                  Text: |-
+                    ="Nessuna riga: aggiungi un extra o una sponsorizzazione"
+                  Visible: =IsEmpty(colRighe)
+            - conDidRiga:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =24
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =20
+                  LayoutMinHeight: =24
+                  LayoutMinWidth: =16
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                Children:
+                  - lblDidVoce:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreTestoSecondario
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingLeft: =0
+                        Size: =nfDimTesto
+                        Text: ="Voce"
+                        Width: =cmbVoce.Width
+                  - lblDidQuantita:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =nfColoreTestoSecondario
+                        FontWeight: =FontWeight.Semibold
+                        Height: =24
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        PaddingLeft: =0
+                        Size: =nfDimTesto
+                        Text: ="Quantità"
+                        Width: =txtQuantita.Width
             - Container5:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
                 Properties:
                   FillPortions: =0
-                  Height: =64
+                  Height: =48
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =20
@@ -454,8 +604,11 @@ Screens:
                       Control: ModernButton@1.0.0
                       Properties:
                         AccessibleLabel: ="1"
-                        BasePaletteColor: =nfAccentoPreventivi
-                        Color: =nfColoreTestoSuAccento
+                        Appearance: =ButtonAppearance.Outline
+                        BasePaletteColor: =nfColoreBordo
+                        BorderColor: =nfColoreBordo
+                        BorderThickness: =nfSpessoreBordo
+                        Color: =nfColoreTesto
                         DisplayMode: =If(gblPuo.preventivi, DisplayMode.Edit, DisplayMode.Disabled)
                         LayoutMinHeight: =16
                         LayoutMinWidth: =16
@@ -484,6 +637,23 @@ Screens:
                           )
                         Text: ="Aggiungi Riga"
                         Width: =150
+            - lblTitTotali:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Right
+                  AlignInContainer: =AlignInContainer.End
+                  Color: =nfColoreTesto
+                  FontWeight: =FontWeight.Bold
+                  Height: =32
+                  LayoutMinHeight: =32
+                  LayoutMinWidth: =16
+                  PaddingBottom: =0
+                  PaddingRight: =13
+                  PaddingTop: =0
+                  Role: =TextRole.Heading2
+                  Size: =nfDimTitoloRiquadro
+                  Text: ="3. Sconto e totali"
+                  Width: =320
             - Container6:
                 Control: GroupContainer@1.5.0
                 Variant: AutoLayout
@@ -562,219 +732,428 @@ Screens:
           Variant: AutoLayout
           Properties:
             Fill: =nfColoreSuperficie
-            Height: =58
+            Height: =96
             LayoutAlignItems: =LayoutAlignItems.Center
             LayoutDirection: =LayoutDirection.Horizontal
-            LayoutGap: =60
-            LayoutJustifyContent: =LayoutJustifyContent.Center
+            LayoutGap: =nfSpazioM
+            LayoutJustifyContent: =LayoutJustifyContent.SpaceBetween
             PaddingBottom: =8
-            PaddingLeft: =8
-            PaddingRight: =8
+            PaddingLeft: =nfSpazioL
+            PaddingRight: =nfSpazioL
             PaddingTop: =8
             Width: =1366
-            Y: =707
+            Y: =672
           Children:
-            - btnSalvaBozza:
-                Control: ModernButton@1.0.0
+            - conAzPdf:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
                 Properties:
-                  AccessibleLabel: ="1"
-                  BasePaletteColor: =nfAccentoNuovoPrev
-                  Color: =nfColoreTestoSuAccento
-                  DisplayMode: |-
-                    =If(gblPuo.preventivi && gblStato = "bozza" && gblTot.valido && !IsBlank(cmbEspositore.Selected),
-                         DisplayMode.Edit, DisplayMode.Disabled)
-                  LayoutMinHeight: =16
-                  LayoutMinWidth: =16
-                  OnSelect: |-
-                    =With({
-                      nuovo: IsBlank(gblIdPreventivo),
-                         idP: Coalesce(gblIdPreventivo, Coalesce(Max('arcade.preventivo', id_preventivo), 0) + 1)
-                    },
-                      IfError(
-                        // 1. testata
-                        Patch('arcade.preventivo',
-                          If(nuovo, Defaults('arcade.preventivo'), LookUp('arcade.preventivo', id_preventivo = idP)),
-                          { id_preventivo: idP,
-                            id_edizione: EdizioneSel.id_edizione,
-                            id_espositore: cmbEspositore.Selected.id_espositore,
-                            codice_stand: gblStand.codice_stand,
-                            data_creazione: Today(),
-                            imponibile_listino_eur: gblTot.listino,
-                            sconto_pct: gblTot.sconto,
-                            imponibile_eur: gblTot.imponibile,
-                            stato: "bozza",
-                            in_prelazione: gblFedelta,
-                            aliquota_iva: AliquotaIvaStd });
-                        // 2. righe: si cancellano e si riscrivono, numerate da 1
-                        RemoveIf('arcade.riga_preventivo', id_preventivo = idP);
-                        ForAll(Sequence(CountRows(colRighe)) As i,
-                          With({ r: Index(colRighe, i.Value) },
-                            Patch('arcade.riga_preventivo', Defaults('arcade.riga_preventivo'), {
-                              id_preventivo: idP, riga: i.Value, codice_voce: r.codice_voce,
-                              descrizione: r.descrizione, quantita: r.quantita,
-                              prezzo_unitario: r.prezzo_unitario, importo_eur: r.importo_eur })));
-                        Set(gblIdPreventivo, idP);
-                        Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
-                        Set(gblStato, gblPreventivo.stato);
-                        Notify("Bozza salvata", NotificationType.Success),
-
-                        // in caso di errore: prima si rimette a posto, poi si avvisa
-                        If(nuovo,
-                          RemoveIf('arcade.riga_preventivo', id_preventivo = idP);
-                          RemoveIf('arcade.preventivo', id_preventivo = idP));
-                        Notify("Salvataggio non riuscito: " & FirstError.Message, NotificationType.Error)
-                      )
-                    ); Select(btnCaricaImpegni)
-                  Text: ="Salva Bozza"
-            - btnInvia:
-                Control: ModernButton@1.0.0
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =80
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =4
+                  LayoutMinHeight: =80
+                  LayoutMinWidth: =176
+                  Width: =176
+                Children:
+                  - btnPdfPreventivo:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        AccessibleLabel: ="Apri il PDF del preventivo"
+                        Appearance: =ButtonAppearance.Outline
+                        BasePaletteColor: =nfColoreBordo
+                        BorderColor: =nfColoreBordo
+                        BorderThickness: =nfSpessoreBordo
+                        Color: =nfColoreTesto
+                        DisplayMode: =If(IsBlank(gblIdPreventivo), DisplayMode.Disabled, DisplayMode.Edit)
+                        Icon: ="DocumentPdf"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: =Navigate(scrStampaPreventivo, ScreenTransition.Cover)
+                        Text: ="PDF"
+                        Tooltip: |-
+                          ="Salva prima le modifiche: il PDF mostra il preventivo salvato"
+                        Width: =160
+                  - lblMotivoPdf:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =nfColoreTestoSecondario
+                        Height: =44
+                        LayoutMinHeight: =44
+                        LayoutMinWidth: =176
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        Size: =nfDimDidascalia
+                        Text: ="Salva prima la bozza"
+                        VerticalAlign: =VerticalAlign.Top
+                        Visible: =btnPdfPreventivo.DisplayMode = DisplayMode.Disabled
+                        Width: =176
+            - conAzFlusso:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
                 Properties:
-                  AccessibleLabel: ="1"
-                  BasePaletteColor: =nfAccentoPreventivi
-                  Color: =nfColoreTestoSuAccento
-                  DisplayMode: |
-                    =If(gblPuo.preventivi && gblStato = "bozza" && !IsBlank(gblIdPreventivo),
-                         DisplayMode.Edit, DisplayMode.Disabled)
-                  LayoutMinHeight: =16
-                  LayoutMinWidth: =16
-                  OnSelect: |-
-                    =
-                    IfError(
-                      ClearCollect(colInvAttivi,
-                        Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione && stato = "attivo")),
-                      ClearCollect(colInvAttivi,
-                        Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione && stato = "attivo"))
-                    );
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =80
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =nfSpazioM
+                  LayoutJustifyContent: =LayoutJustifyContent.End
+                  LayoutMinHeight: =80
+                  LayoutMinWidth: =752
+                  Width: =752
+                Children:
+                  - conAzPerso:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =80
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =80
+                        LayoutMinWidth: =176
+                        Width: =176
+                      Children:
+                        - btnPerso:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: ="1"
+                              Appearance: =ButtonAppearance.Outline
+                              BasePaletteColor: =nfColoreBordo
+                              BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColoreBordo)
+                              BorderThickness: =nfSpessoreBordo
+                              Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreErrore)
+                              DisplayMode: =If(gblPuo.preventivi && gblStato = "inviato", DisplayMode.Edit, DisplayMode.Disabled)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =IfError(
+                                    Patch('arcade.preventivo',
+                                          LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo),
+                                          { stato: "perso" });
+                                    Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
+                                    Set(gblStato, gblPreventivo.stato);
+                                    Notify("Preventivo segnato come perso: lo stand " & gblStand.codice_stand &
+                                           " torna libero", NotificationType.Information),
 
-                    IfError(
-                      ClearCollect(colInvAperti, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione)),
-                      ClearCollect(colInvAperti, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione))
-                    );
+                                    Notify("Operazione non riuscita: " & FirstError.Message, NotificationType.Error)
+                                )
+                              Text: ="Perso"
+                              Width: =160
+                        - lblMotivoPerso:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =nfColoreTestoSecondario
+                              Height: =44
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =176
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              Size: =nfDimDidascalia
+                              Text: |-
+                                =If(!gblPuo.preventivi, "Solo commerciali e direttore commerciale",
+                                   gblStato <> "inviato", "Il preventivo è " & Switch(gblStato, "bozza", "in bozza", Substitute(gblStato, "_", " ")),
+                                   "")
+                              VerticalAlign: =VerticalAlign.Top
+                              Visible: =btnPerso.DisplayMode = DisplayMode.Disabled
+                              Width: =176
+                  - conAzSalva:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =80
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =80
+                        LayoutMinWidth: =176
+                        Width: =176
+                      Children:
+                        - btnSalvaBozza:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: ="1"
+                              Appearance: =If(gblStato = "bozza" && IsBlank(gblIdPreventivo), ButtonAppearance.Primary, ButtonAppearance.Outline)
+                              BasePaletteColor: =If(gblStato = "bozza" && IsBlank(gblIdPreventivo), nfColorePrimario, nfColoreBordo)
+                              BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColoreBordo)
+                              BorderThickness: =nfSpessoreBordo
+                              Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreTesto)
+                              DisplayMode: |-
+                                =If(gblPuo.preventivi && gblStato = "bozza" && gblTot.valido && !IsBlank(cmbEspositore.Selected),
+                                     DisplayMode.Edit, DisplayMode.Disabled)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =With({
+                                  nuovo: IsBlank(gblIdPreventivo),
+                                     idP: Coalesce(gblIdPreventivo, Coalesce(Max('arcade.preventivo', id_preventivo), 0) + 1)
+                                },
+                                  IfError(
+                                    // 1. testata
+                                    Patch('arcade.preventivo',
+                                      If(nuovo, Defaults('arcade.preventivo'), LookUp('arcade.preventivo', id_preventivo = idP)),
+                                      { id_preventivo: idP,
+                                        id_edizione: EdizioneSel.id_edizione,
+                                        id_espositore: cmbEspositore.Selected.id_espositore,
+                                        codice_stand: gblStand.codice_stand,
+                                        data_creazione: Today(),
+                                        imponibile_listino_eur: gblTot.listino,
+                                        sconto_pct: gblTot.sconto,
+                                        imponibile_eur: gblTot.imponibile,
+                                        stato: "bozza",
+                                        in_prelazione: gblFedelta,
+                                        aliquota_iva: AliquotaIvaStd });
+                                    // 2. righe: si cancellano e si riscrivono, numerate da 1
+                                    RemoveIf('arcade.riga_preventivo', id_preventivo = idP);
+                                    ForAll(Sequence(CountRows(colRighe)) As i,
+                                      With({ r: Index(colRighe, i.Value) },
+                                        Patch('arcade.riga_preventivo', Defaults('arcade.riga_preventivo'), {
+                                          id_preventivo: idP, riga: i.Value, codice_voce: r.codice_voce,
+                                          descrizione: r.descrizione, quantita: r.quantita,
+                                          prezzo_unitario: r.prezzo_unitario, importo_eur: r.importo_eur })));
+                                    Set(gblIdPreventivo, idP);
+                                    Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
+                                    Set(gblStato, gblPreventivo.stato);
+                                    Notify("Bozza salvata", NotificationType.Success),
 
-                    RemoveIf(colInvAperti,
-                      !(stato = "in_approvazione" || (stato = "inviato" && valido_fino >= Today())) ||
-                      id_preventivo = gblIdPreventivo);
+                                    // in caso di errore: prima si rimette a posto, poi si avvisa
+                                    If(nuovo,
+                                      RemoveIf('arcade.riga_preventivo', id_preventivo = idP);
+                                      RemoveIf('arcade.preventivo', id_preventivo = idP));
+                                    Notify("Salvataggio non riuscito: " & FirstError.Message, NotificationType.Error)
+                                  )
+                                ); Select(btnCaricaImpegni)
+                              Text: ="Salva Bozza"
+                              Width: =160
+                        - lblMotivoSalva:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =nfColoreTestoSecondario
+                              Height: =44
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =176
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              Size: =nfDimDidascalia
+                              Text: |-
+                                =If(!gblPuo.preventivi, "Solo commerciali e direttore commerciale",
+                                   gblStato <> "bozza", "Il preventivo è " & Switch(gblStato, "bozza", "in bozza", Substitute(gblStato, "_", " ")),
+                                   !gblTot.valido, "Sconto oltre il limite",
+                                   IsBlank(cmbEspositore.Selected), "Scegli l'espositore",
+                                   "")
+                              VerticalAlign: =VerticalAlign.Top
+                              Visible: =btnSalvaBozza.DisplayMode = DisplayMode.Disabled
+                              Width: =176
+                  - conAzInvia:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =80
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =80
+                        LayoutMinWidth: =176
+                        Width: =176
+                      Children:
+                        - btnInvia:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: ="1"
+                              Appearance: =If(gblStato = "bozza" && !IsBlank(gblIdPreventivo), ButtonAppearance.Primary, ButtonAppearance.Outline)
+                              BasePaletteColor: =If(gblStato = "bozza" && !IsBlank(gblIdPreventivo), nfColorePrimario, nfColoreBordo)
+                              BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColoreBordo)
+                              BorderThickness: =nfSpessoreBordo
+                              Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreTesto)
+                              DisplayMode: |
+                                =If(gblPuo.preventivi && gblStato = "bozza" && !IsBlank(gblIdPreventivo),
+                                     DisplayMode.Edit, DisplayMode.Disabled)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =
+                                IfError(
+                                  ClearCollect(colInvAttivi,
+                                    Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione && stato = "attivo")),
+                                  ClearCollect(colInvAttivi,
+                                    Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione && stato = "attivo"))
+                                );
+
+                                IfError(
+                                  ClearCollect(colInvAperti, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione)),
+                                  ClearCollect(colInvAperti, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione))
+                                );
+
+                                RemoveIf(colInvAperti,
+                                  !(stato = "in_approvazione" || (stato = "inviato" && valido_fino >= Today())) ||
+                                  id_preventivo = gblIdPreventivo);
 
 
-                    Clear(colInvRigheContr); Clear(colInvRighePrev);
-                    IfError(
-                      ForAll(Distinct(Filter(colRighe, StartsWith(codice_voce, "SP-")), codice_voce) As sp,
-                        Collect(colInvRigheContr, Filter('arcade.riga_contratto',  codice_voce = sp.Value));
-                        Collect(colInvRighePrev,  Filter('arcade.riga_preventivo', codice_voce = sp.Value))),
-                      Clear(colInvRigheContr); Clear(colInvRighePrev);
-                      ForAll(Distinct(Filter(colRighe, StartsWith(codice_voce, "SP-")), codice_voce) As sp,
-                        Collect(colInvRigheContr, Filter('arcade.riga_contratto',  codice_voce = sp.Value));
-                        Collect(colInvRighePrev,  Filter('arcade.riga_preventivo', codice_voce = sp.Value)))
-                    );
+                                Clear(colInvRigheContr); Clear(colInvRighePrev);
+                                IfError(
+                                  ForAll(Distinct(Filter(colRighe, StartsWith(codice_voce, "SP-")), codice_voce) As sp,
+                                    Collect(colInvRigheContr, Filter('arcade.riga_contratto',  codice_voce = sp.Value));
+                                    Collect(colInvRighePrev,  Filter('arcade.riga_preventivo', codice_voce = sp.Value))),
+                                  Clear(colInvRigheContr); Clear(colInvRighePrev);
+                                  ForAll(Distinct(Filter(colRighe, StartsWith(codice_voce, "SP-")), codice_voce) As sp,
+                                    Collect(colInvRigheContr, Filter('arcade.riga_contratto',  codice_voce = sp.Value));
+                                    Collect(colInvRighePrev,  Filter('arcade.riga_preventivo', codice_voce = sp.Value)))
+                                );
 
-                    If(
+                                If(
 
-                      CountRows(Filter(colRighe As r,
-                        StartsWith(r.codice_voce, "SP-") &&
-                        LookUp(colListinoVend, codice_voce = r.codice_voce).quantita_disponibile
-                          - Sum(Filter(colInvRigheContr, codice_voce = r.codice_voce &&
-                                  id_contratto in colInvAttivi.id_contratto), quantita)
-                          - Sum(Filter(colInvRighePrev, codice_voce = r.codice_voce &&
-                                  id_preventivo in colInvAperti.id_preventivo), quantita)
-                          < r.quantita)) > 0,
-                      Notify("Una sponsorizzazione del preventivo non è più disponibile: toglila prima di inviare",
-                             NotificationType.Error),
-
-
-                      !IsBlank(LookUp(colInvAttivi, codice_stand = gblStand.codice_stand)) ||
-                      !IsBlank(LookUp(colInvAperti, codice_stand = gblStand.codice_stand)),
-                      Notify("Lo stand non è più disponibile", NotificationType.Error),
+                                  CountRows(Filter(colRighe As r,
+                                    StartsWith(r.codice_voce, "SP-") &&
+                                    LookUp(colListinoVend, codice_voce = r.codice_voce).quantita_disponibile
+                                      - Sum(Filter(colInvRigheContr, codice_voce = r.codice_voce &&
+                                              id_contratto in colInvAttivi.id_contratto), quantita)
+                                      - Sum(Filter(colInvRighePrev, codice_voce = r.codice_voce &&
+                                              id_preventivo in colInvAperti.id_preventivo), quantita)
+                                      < r.quantita)) > 0,
+                                  Notify("Una sponsorizzazione del preventivo non è più disponibile: toglila prima di inviare",
+                                         NotificationType.Error),
 
 
-                      UpdateContext({ locInvioOk: false });
-                      IfError(
-                        With({ p: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) },
-                          If(p.sconto_pct > SogliaApprovazione,
-
-                            Patch('arcade.preventivo', p, { stato: "in_approvazione" }),
-
-                            Patch('arcade.preventivo', p, { stato: "inviato", inviato_il: Now(),
-                              valido_fino: DateAdd(Today(), GiorniValidita, TimeUnit.Days) })));
-                        Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
-                        Set(gblStato, gblPreventivo.stato);
-                        UpdateContext({ locInvioOk: true });
-                        true,
+                                  !IsBlank(LookUp(colInvAttivi, codice_stand = gblStand.codice_stand)) ||
+                                  !IsBlank(LookUp(colInvAperti, codice_stand = gblStand.codice_stand)),
+                                  Notify("Lo stand non è più disponibile", NotificationType.Error),
 
 
-                        Notify(If(IsMatch(FirstError.Message, "ux_preventivo_aperto", MatchOptions.Contains),
-                                  "Lo stand è già opzionato da un altro preventivo",
-                                  "Invio non riuscito: " & FirstError.Message),
-                               NotificationType.Error)
-                      );
+                                  UpdateContext({ locInvioOk: false });
+                                  IfError(
+                                    With({ p: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) },
+                                      If(p.sconto_pct > SogliaApprovazione,
+
+                                        Patch('arcade.preventivo', p, { stato: "in_approvazione" }),
+
+                                        Patch('arcade.preventivo', p, { stato: "inviato", inviato_il: Now(),
+                                          valido_fino: DateAdd(Today(), GiorniValidita, TimeUnit.Days) })));
+                                    Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
+                                    Set(gblStato, gblPreventivo.stato);
+                                    UpdateContext({ locInvioOk: true });
+                                    true,
 
 
-                      If(locInvioOk,
-                        If(gblStato = "inviato",
+                                    Notify(If(IsMatch(FirstError.Message, "ux_preventivo_aperto", MatchOptions.Contains),
+                                              "Lo stand è già opzionato da un altro preventivo",
+                                              "Invio non riuscito: " & FirstError.Message),
+                                           NotificationType.Error)
+                                  );
 
-                          IfError(
-                            UpdateContext({ locEsitoMail: Invia_preventivo.Run(Text(gblIdPreventivo)) }),
-                            UpdateContext({ locEsitoMail: { esito: "errore", messaggio: "chiamata al flusso non riuscita" } })
-                          );
-                          If(locEsitoMail.esito = "ok",
-                            Notify("Preventivo inviato. " & locEsitoMail.messaggio, NotificationType.Success),
-                            Notify("Preventivo inviato, ma l'e-mail non è partita: " & locEsitoMail.messaggio &
-                                   ". Il preventivo resta valido: avvisa l'espositore o riprova.",
-                                   NotificationType.Warning)),
 
-                          Notify("Preventivo in approvazione: l'e-mail all'espositore partirà dopo l'approvazione",
-                                 NotificationType.Success)
-                        )
-                      )
-                    );
-                    Select(btnCaricaImpegni)
-                  Text: ="Invia"
-            - btnPerso:
-                Control: ModernButton@1.0.0
-                Properties:
-                  AccessibleLabel: ="1"
-                  BasePaletteColor: =nfStatoVenduto
-                  Color: =nfColoreTestoSuAccento
-                  DisplayMode: =If(gblPuo.preventivi && gblStato = "inviato", DisplayMode.Edit, DisplayMode.Disabled)
-                  LayoutMinHeight: =16
-                  LayoutMinWidth: =16
-                  OnSelect: |-
-                    =IfError(
-                        Patch('arcade.preventivo',
-                              LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo),
-                              { stato: "perso" });
-                        Set(gblPreventivo, LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo));
-                        Set(gblStato, gblPreventivo.stato);
-                        Notify("Preventivo segnato come perso: lo stand " & gblStand.codice_stand &
-                               " torna libero", NotificationType.Information),
+                                  If(locInvioOk,
+                                    If(gblStato = "inviato",
 
-                        Notify("Operazione non riuscita: " & FirstError.Message, NotificationType.Error)
-                    )
-                  Text: ="Perso"
-            - btnFirma:
-                Control: ModernButton@1.0.0
-                Properties:
-                  AccessibleLabel: ="1"
-                  BasePaletteColor: =nfAccentoContratti
-                  Color: =nfColoreTestoSuAccento
-                  DisplayMode: |-
-                    =If(gblPuo.firmare && gblStato = "inviato" && Today() <= ChiusuraVendite &&
-                         LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo).valido_fino >= Today(),
-                         DisplayMode.Edit, DisplayMode.Disabled)
-                  LayoutMinHeight: =16
-                  LayoutMinWidth: =16
-                  OnSelect: "=/*// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\nRefresh('arcade.contratto');; Refresh('arcade.riga_contratto');; Refresh('arcade.pagamento');;\nWith({\n    p: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo);\n    idC: \"C\" & EdizioneSel.id_edizione & \"-\" & Text(\n           Coalesce(Max(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione);\n                        Value(Right(id_contratto; 4))); 0) + 1; \"0000\")\n};\nWith({\n    acconto: Round(p.imponibile_eur * 0,3; 2);\n    tardi:   DateAdd(Today(); 15; TimeUnit.Days) > ScadenzaSaldo;\n    idPag:   Coalesce(Max('arcade.pagamento'; id_pagamento); 0) + 1\n};\n  IfError(\n    // ===================== RAMO \"TUTTO BENE\" =====================\n    // A - testata del contratto\n    Patch('arcade.contratto'; Defaults('arcade.contratto'); {\n        id_contratto: idC; id_edizione: p.id_edizione; id_espositore: p.id_espositore;\n        id_preventivo: p.id_preventivo; codice_stand: p.codice_stand;\n        data_firma: Today();\n        imponibile_listino_eur: p.imponibile_listino_eur;\n        sconto_pct: p.sconto_pct; imponibile_eur: p.imponibile_eur;\n        rinnovo: !IsBlank(LookUp('arcade.contratto'; id_edizione = p.id_edizione - 1 &&\n                   id_espositore = p.id_espositore && stato = \"attivo\"));\n        metodo_abbinamento: \"id da sistema sorgente\";\n        aliquota_iva: p.aliquota_iva; stato: \"attivo\" });;\n    // B - righe copiate dal preventivo\n    ForAll(Filter('arcade.riga_preventivo'; id_preventivo = p.id_preventivo) As r;\n      Patch('arcade.riga_contratto'; Defaults('arcade.riga_contratto'); {\n        id_contratto: idC; riga: r.riga; codice_voce: r.codice_voce;\n        descrizione: r.descrizione; quantita: r.quantita;\n        prezzo_unitario: r.prezzo_unitario; importo_eur: r.importo_eur }));;\n    // C - preventivo accettato\n    Patch('arcade.preventivo'; p; { stato: \"accettato\" });;\n    // D - PIANO B: pagamenti (da sostituire con il flusso 1.9)\n    Patch('arcade.pagamento'; Defaults('arcade.pagamento'); {\n        id_pagamento: idPag; id_contratto: idC; tipo: \"acconto\";\n        scadenza: If(tardi; DateAdd(EdizioneSel.data_inizio; -15; TimeUnit.Days);\n                            DateAdd(Today(); 15; TimeUnit.Days));\n        importo: acconto;\n        data_dedotta: false; annullato: false });;\n    Patch('arcade.pagamento'; Defaults('arcade.pagamento'); {\n        id_pagamento: idPag + 1; id_contratto: idC; tipo: \"saldo\";\n        scadenza: If(tardi; DateAdd(EdizioneSel.data_inizio; -15; TimeUnit.Days);\n                            ScadenzaSaldo);\n        importo: p.imponibile_eur - acconto;\n        data_dedotta: false; annullato: false });;\n    Set(gblIdContratto; idC);;\n    Notify(\"Contratto \" & idC & \" firmato\"; NotificationType.Success);;\n    Navigate(scrContratto);\n    // ===================== RAMO \"ERRORE\" =====================\n    RemoveIf('arcade.pagamento'; id_contratto = idC);;\n    RemoveIf('arcade.contratto'; id_contratto = idC);;\n    Patch('arcade.preventivo'; LookUp('arcade.preventivo'; id_preventivo = p.id_preventivo);\n          { stato: \"inviato\" });;\n    Notify(\"Firma non riuscita: \" & FirstError.Message; NotificationType.Error)\n  )\n))*/\n// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\n// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\n// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\n/*UpdateContext({ locFirmaOk: true; locEsitoTesto: \"\"; locEsitoMsg: \"\" });;\n\nIfError(\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo) });\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo) })\n);;\nIfError(\n  ClearCollect(colFirmaContrEd;\n    ShowColumns(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione); id_contratto));\n  ClearCollect(colFirmaContrEd;\n    ShowColumns(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione); id_contratto))\n);;\nIf(IsBlank(locFirmaPrev);\n  UpdateContext({ locFirmaOk: false });;\n  Notify(\"Non riesco a leggere il preventivo: riprova tra qualche secondo\"; NotificationType.Error)\n);;\n\nWith({\n    p: locFirmaPrev;\n\n    idC: \"C\" & EdizioneSel.id_edizione & \"-\" & Text(\n           Coalesce(Max(colFirmaContrEd; Value(Right(id_contratto; 4))); 0) + 1; \"0000\")\n};\n\n  If(locFirmaOk;\n    IfError(\n      Patch('arcade.contratto'; Defaults('arcade.contratto'); {\n          id_contratto: idC; id_edizione: p.id_edizione; id_espositore: p.id_espositore;\n          id_preventivo: p.id_preventivo; codice_stand: p.codice_stand;\n          data_firma: Today();\n          imponibile_listino_eur: p.imponibile_listino_eur;\n          sconto_pct: p.sconto_pct; imponibile_eur: p.imponibile_eur;\n          rinnovo: !IsBlank(LookUp('arcade.contratto'; id_edizione = p.id_edizione - 1 &&\n                     id_espositore = p.id_espositore && stato = \"attivo\"));\n          metodo_abbinamento: \"id da sistema sorgente\";\n          aliquota_iva: p.aliquota_iva; stato: \"attivo\" });;\n      ForAll(Filter('arcade.riga_preventivo'; id_preventivo = p.id_preventivo) As r;\n        Patch('arcade.riga_contratto'; Defaults('arcade.riga_contratto'); {\n          id_contratto: idC; riga: r.riga; codice_voce: r.codice_voce;\n          descrizione: r.descrizione; quantita: r.quantita;\n          prezzo_unitario: r.prezzo_unitario; importo_eur: r.importo_eur }));;\n      Patch('arcade.preventivo'; p; { stato: \"accettato\" });;\n      true;\n      UpdateContext({ locFirmaOk: false });;\n      Notify(\"Firma non riuscita: \" & FirstError.Message; NotificationType.Error)\n    )\n  );;\n\n  If(locFirmaOk;\n    Set(gblEsitoFlusso; Crea_pagamenti_alla_firma.Run(idC; Text(Today(); \"yyyy-mm-dd\")));;\n\n    UpdateContext({\n        locEsitoTesto: IfError(Coalesce(gblEsitoFlusso.esito; \"\"); \"errore\");\n        locEsitoMsg:   IfError(Coalesce(gblEsitoFlusso.messaggio; \"\"); \"chiamata al flusso non riuscita\") })\n  );;\n  If(locFirmaOk && locEsitoTesto <> \"ok\";\n    UpdateContext({ locFirmaOk: false });;\n    Notify(\"Pagamenti non creati: \" & Coalesce(locEsitoMsg; \"nessuna risposta dal flusso\"); NotificationType.Error)\n  );;\n  If(locFirmaOk;\n    Set(gblIdContratto; idC);;\n    Notify(\"Contratto \" & idC & \" firmato\"; NotificationType.Success);;\n    Navigate(scrContratto);\n    If(!IsBlank(locFirmaPrev);\n      RemoveIf('arcade.pagamento'; id_contratto = idC);;\n      RemoveIf('arcade.contratto'; id_contratto = idC);;\n      Patch('arcade.preventivo'; LookUp('arcade.preventivo'; id_preventivo = p.id_preventivo);\n            { stato: \"inviato\" }))\n  )\n)*/\nUpdateContext({ locFirmaOk: true, locEsitoTesto: \"\", locEsitoMsg: \"\" });\n\n// ---------- 0. letture preparatorie (con un secondo tentativo) ----------\nIfError(\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) }),\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) })\n);\nIfError(\n  ClearCollect(colFirmaContrEd,\n    ShowColumns(Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione), id_contratto)),\n  ClearCollect(colFirmaContrEd,\n    ShowColumns(Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione), id_contratto))\n);\nIf(IsBlank(locFirmaPrev),\n  UpdateContext({ locFirmaOk: false });\n  Notify(\"Non riesco a leggere il preventivo: riprova tra qualche secondo\", NotificationType.Error)\n);\n\nWith({\n    p: locFirmaPrev,\n    // numero del contratto: massimo dell'edizione + 1, calcolato sulla collezione appena letta\n    idC: \"C\" & EdizioneSel.id_edizione & \"-\" & Text(\n           Coalesce(Max(colFirmaContrEd, Value(Right(id_contratto, 4))), 0) + 1, \"0000\")\n},\n\n  // ---------- 1. contratto, righe, preventivo accettato: un passo alla volta ----------\n  // 1a. testata del contratto\n  If(locFirmaOk,\n    IfError(\n      Patch('arcade.contratto', Defaults('arcade.contratto'), {\n          id_contratto: idC, id_edizione: p.id_edizione, id_espositore: p.id_espositore,\n          id_preventivo: p.id_preventivo, codice_stand: p.codice_stand,\n          data_firma: Today(),\n          imponibile_listino_eur: p.imponibile_listino_eur,\n          sconto_pct: p.sconto_pct, imponibile_eur: p.imponibile_eur,\n          rinnovo: !IsBlank(LookUp('arcade.contratto', id_edizione = p.id_edizione - 1 &&\n                     id_espositore = p.id_espositore && stato = \"attivo\")),\n          metodo_abbinamento: \"id da sistema sorgente\",\n          aliquota_iva: p.aliquota_iva, stato: \"attivo\" });\n      true,\n      UpdateContext({ locFirmaOk: false });\n      Notify(\"Contratto non creato: \" & FirstError.Message, NotificationType.Error)\n    )\n  );\n  // 1b. righe copiate dal preventivo (solo se la testata c'è)\n  If(locFirmaOk,\n    IfError(\n      ForAll(Filter('arcade.riga_preventivo', id_preventivo = p.id_preventivo) As r,\n        Patch('arcade.riga_contratto', Defaults('arcade.riga_contratto'), {\n          id_contratto: idC, riga: r.riga, codice_voce: r.codice_voce,\n          descrizione: r.descrizione, quantita: r.quantita,\n          prezzo_unitario: r.prezzo_unitario, importo_eur: r.importo_eur }));\n      true,\n      UpdateContext({ locFirmaOk: false });\n      Notify(\"Righe del contratto non create: \" & FirstError.Message, NotificationType.Error)\n    )\n  );\n  // 1c. preventivo accettato (solo se contratto e righe ci sono)\n  If(locFirmaOk,\n    IfError(\n      Patch('arcade.preventivo', p, { stato: \"accettato\" });\n      true,\n      UpdateContext({ locFirmaOk: false });\n      Notify(\"Preventivo non aggiornato: \" & FirstError.Message, NotificationType.Error)\n    )\n  );\n\n  // ---------- 2. pagamenti dal flusso: l'esito si legge dalla risposta ----------\n  If(locFirmaOk,\n    Set(gblEsitoFlusso, Crea_pagamenti_alla_firma.Run(idC, Text(Today(), \"yyyy-mm-dd\")));\n    // se la chiamata va in errore, IfError dà un testo di riserva invece dell'errore\n    UpdateContext({\n        locEsitoTesto: IfError(Coalesce(gblEsitoFlusso.esito, \"\"), \"errore\"),\n        locEsitoMsg:   IfError(Coalesce(gblEsitoFlusso.messaggio, \"\"), \"chiamata al flusso non riuscita\") })\n  );\n  If(locFirmaOk && locEsitoTesto <> \"ok\",\n    UpdateContext({ locFirmaOk: false });\n    Notify(\"Pagamenti non creati: \" & Coalesce(locEsitoMsg, \"nessuna risposta dal flusso\"), NotificationType.Error)\n  );\n\n  // ---------- 3. esito: vado al contratto oppure annullo tutto ----------\n  If(locFirmaOk,\n    Set(gblIdContratto, idC);\n    Notify(\"Contratto \" & idC & \" firmato\", NotificationType.Success);\n    Navigate(scrContratto),\n    // annullamento (solo se il preventivo era stato letto): le righe si cancellano da sole (ON DELETE CASCADE)\n    If(!IsBlank(locFirmaPrev),\n      RemoveIf('arcade.pagamento', id_contratto = idC);\n      RemoveIf('arcade.contratto', id_contratto = idC);\n      Patch('arcade.preventivo', LookUp('arcade.preventivo', id_preventivo = p.id_preventivo),\n            { stato: \"inviato\" }))\n  )\n)\n "
-                  Text: ="Firma"
+                                      IfError(
+                                        UpdateContext({ locEsitoMail: Invia_preventivo.Run(Text(gblIdPreventivo)) }),
+                                        UpdateContext({ locEsitoMail: { esito: "errore", messaggio: "chiamata al flusso non riuscita" } })
+                                      );
+                                      If(locEsitoMail.esito = "ok",
+                                        Notify("Preventivo inviato. " & locEsitoMail.messaggio, NotificationType.Success),
+                                        Notify("Preventivo inviato, ma l'e-mail non è partita: " & locEsitoMail.messaggio &
+                                               ". Il preventivo resta valido: avvisa l'espositore o riprova.",
+                                               NotificationType.Warning)),
+
+                                      Notify("Preventivo in approvazione: l'e-mail all'espositore partirà dopo l'approvazione",
+                                             NotificationType.Success)
+                                    )
+                                  )
+                                );
+                                Select(btnCaricaImpegni)
+                              Text: ="Invia"
+                              Width: =160
+                        - lblMotivoInvia:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =nfColoreTestoSecondario
+                              Height: =44
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =176
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              Size: =nfDimDidascalia
+                              Text: |-
+                                =If(!gblPuo.preventivi, "Solo commerciali e direttore commerciale",
+                                   gblStato <> "bozza", "Il preventivo è " & Switch(gblStato, "bozza", "in bozza", Substitute(gblStato, "_", " ")),
+                                   IsBlank(gblIdPreventivo), "Salva prima la bozza",
+                                   "")
+                              VerticalAlign: =VerticalAlign.Top
+                              Visible: =btnInvia.DisplayMode = DisplayMode.Disabled
+                              Width: =176
+                  - conAzFirma:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =80
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =80
+                        LayoutMinWidth: =176
+                        Width: =176
+                      Children:
+                        - btnFirma:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: ="1"
+                              Appearance: =If(gblStato = "inviato", ButtonAppearance.Primary, ButtonAppearance.Outline)
+                              BasePaletteColor: =If(gblStato = "inviato", nfColorePrimario, nfColoreBordo)
+                              BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfColoreBordo)
+                              BorderThickness: =nfSpessoreBordo
+                              Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreTesto)
+                              DisplayMode: |-
+                                =If(gblPuo.firmare && gblStato = "inviato" && Today() <= ChiusuraVendite &&
+                                     LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo).valido_fino >= Today(),
+                                     DisplayMode.Edit, DisplayMode.Disabled)
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: "=/*// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\nRefresh('arcade.contratto');; Refresh('arcade.riga_contratto');; Refresh('arcade.pagamento');;\nWith({\n    p: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo);\n    idC: \"C\" & EdizioneSel.id_edizione & \"-\" & Text(\n           Coalesce(Max(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione);\n                        Value(Right(id_contratto; 4))); 0) + 1; \"0000\")\n};\nWith({\n    acconto: Round(p.imponibile_eur * 0,3; 2);\n    tardi:   DateAdd(Today(); 15; TimeUnit.Days) > ScadenzaSaldo;\n    idPag:   Coalesce(Max('arcade.pagamento'; id_pagamento); 0) + 1\n};\n  IfError(\n    // ===================== RAMO \"TUTTO BENE\" =====================\n    // A - testata del contratto\n    Patch('arcade.contratto'; Defaults('arcade.contratto'); {\n        id_contratto: idC; id_edizione: p.id_edizione; id_espositore: p.id_espositore;\n        id_preventivo: p.id_preventivo; codice_stand: p.codice_stand;\n        data_firma: Today();\n        imponibile_listino_eur: p.imponibile_listino_eur;\n        sconto_pct: p.sconto_pct; imponibile_eur: p.imponibile_eur;\n        rinnovo: !IsBlank(LookUp('arcade.contratto'; id_edizione = p.id_edizione - 1 &&\n                   id_espositore = p.id_espositore && stato = \"attivo\"));\n        metodo_abbinamento: \"id da sistema sorgente\";\n        aliquota_iva: p.aliquota_iva; stato: \"attivo\" });;\n    // B - righe copiate dal preventivo\n    ForAll(Filter('arcade.riga_preventivo'; id_preventivo = p.id_preventivo) As r;\n      Patch('arcade.riga_contratto'; Defaults('arcade.riga_contratto'); {\n        id_contratto: idC; riga: r.riga; codice_voce: r.codice_voce;\n        descrizione: r.descrizione; quantita: r.quantita;\n        prezzo_unitario: r.prezzo_unitario; importo_eur: r.importo_eur }));;\n    // C - preventivo accettato\n    Patch('arcade.preventivo'; p; { stato: \"accettato\" });;\n    // D - PIANO B: pagamenti (da sostituire con il flusso 1.9)\n    Patch('arcade.pagamento'; Defaults('arcade.pagamento'); {\n        id_pagamento: idPag; id_contratto: idC; tipo: \"acconto\";\n        scadenza: If(tardi; DateAdd(EdizioneSel.data_inizio; -15; TimeUnit.Days);\n                            DateAdd(Today(); 15; TimeUnit.Days));\n        importo: acconto;\n        data_dedotta: false; annullato: false });;\n    Patch('arcade.pagamento'; Defaults('arcade.pagamento'); {\n        id_pagamento: idPag + 1; id_contratto: idC; tipo: \"saldo\";\n        scadenza: If(tardi; DateAdd(EdizioneSel.data_inizio; -15; TimeUnit.Days);\n                            ScadenzaSaldo);\n        importo: p.imponibile_eur - acconto;\n        data_dedotta: false; annullato: false });;\n    Set(gblIdContratto; idC);;\n    Notify(\"Contratto \" & idC & \" firmato\"; NotificationType.Success);;\n    Navigate(scrContratto);\n    // ===================== RAMO \"ERRORE\" =====================\n    RemoveIf('arcade.pagamento'; id_contratto = idC);;\n    RemoveIf('arcade.contratto'; id_contratto = idC);;\n    Patch('arcade.preventivo'; LookUp('arcade.preventivo'; id_preventivo = p.id_preventivo);\n          { stato: \"inviato\" });;\n    Notify(\"Firma non riuscita: \" & FirstError.Message; NotificationType.Error)\n  )\n))*/\n// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\n// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\n// aggiorna la copia locale dei dati prima di calcolare numeri e controlli\n/*UpdateContext({ locFirmaOk: true; locEsitoTesto: \"\"; locEsitoMsg: \"\" });;\n\nIfError(\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo) });\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo'; id_preventivo = gblIdPreventivo) })\n);;\nIfError(\n  ClearCollect(colFirmaContrEd;\n    ShowColumns(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione); id_contratto));\n  ClearCollect(colFirmaContrEd;\n    ShowColumns(Filter('arcade.contratto'; id_edizione = EdizioneSel.id_edizione); id_contratto))\n);;\nIf(IsBlank(locFirmaPrev);\n  UpdateContext({ locFirmaOk: false });;\n  Notify(\"Non riesco a leggere il preventivo: riprova tra qualche secondo\"; NotificationType.Error)\n);;\n\nWith({\n    p: locFirmaPrev;\n\n    idC: \"C\" & EdizioneSel.id_edizione & \"-\" & Text(\n           Coalesce(Max(colFirmaContrEd; Value(Right(id_contratto; 4))); 0) + 1; \"0000\")\n};\n\n  If(locFirmaOk;\n    IfError(\n      Patch('arcade.contratto'; Defaults('arcade.contratto'); {\n          id_contratto: idC; id_edizione: p.id_edizione; id_espositore: p.id_espositore;\n          id_preventivo: p.id_preventivo; codice_stand: p.codice_stand;\n          data_firma: Today();\n          imponibile_listino_eur: p.imponibile_listino_eur;\n          sconto_pct: p.sconto_pct; imponibile_eur: p.imponibile_eur;\n          rinnovo: !IsBlank(LookUp('arcade.contratto'; id_edizione = p.id_edizione - 1 &&\n                     id_espositore = p.id_espositore && stato = \"attivo\"));\n          metodo_abbinamento: \"id da sistema sorgente\";\n          aliquota_iva: p.aliquota_iva; stato: \"attivo\" });;\n      ForAll(Filter('arcade.riga_preventivo'; id_preventivo = p.id_preventivo) As r;\n        Patch('arcade.riga_contratto'; Defaults('arcade.riga_contratto'); {\n          id_contratto: idC; riga: r.riga; codice_voce: r.codice_voce;\n          descrizione: r.descrizione; quantita: r.quantita;\n          prezzo_unitario: r.prezzo_unitario; importo_eur: r.importo_eur }));;\n      Patch('arcade.preventivo'; p; { stato: \"accettato\" });;\n      true;\n      UpdateContext({ locFirmaOk: false });;\n      Notify(\"Firma non riuscita: \" & FirstError.Message; NotificationType.Error)\n    )\n  );;\n\n  If(locFirmaOk;\n    Set(gblEsitoFlusso; Crea_pagamenti_alla_firma.Run(idC; Text(Today(); \"yyyy-mm-dd\")));;\n\n    UpdateContext({\n        locEsitoTesto: IfError(Coalesce(gblEsitoFlusso.esito; \"\"); \"errore\");\n        locEsitoMsg:   IfError(Coalesce(gblEsitoFlusso.messaggio; \"\"); \"chiamata al flusso non riuscita\") })\n  );;\n  If(locFirmaOk && locEsitoTesto <> \"ok\";\n    UpdateContext({ locFirmaOk: false });;\n    Notify(\"Pagamenti non creati: \" & Coalesce(locEsitoMsg; \"nessuna risposta dal flusso\"); NotificationType.Error)\n  );;\n  If(locFirmaOk;\n    Set(gblIdContratto; idC);;\n    Notify(\"Contratto \" & idC & \" firmato\"; NotificationType.Success);;\n    Navigate(scrContratto);\n    If(!IsBlank(locFirmaPrev);\n      RemoveIf('arcade.pagamento'; id_contratto = idC);;\n      RemoveIf('arcade.contratto'; id_contratto = idC);;\n      Patch('arcade.preventivo'; LookUp('arcade.preventivo'; id_preventivo = p.id_preventivo);\n            { stato: \"inviato\" }))\n  )\n)*/\nUpdateContext({ locFirmaOk: true, locEsitoTesto: \"\", locEsitoMsg: \"\" });\n\n// ---------- 0. letture preparatorie (con un secondo tentativo) ----------\nIfError(\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) }),\n  UpdateContext({ locFirmaPrev: LookUp('arcade.preventivo', id_preventivo = gblIdPreventivo) })\n);\nIfError(\n  ClearCollect(colFirmaContrEd,\n    ShowColumns(Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione), id_contratto)),\n  ClearCollect(colFirmaContrEd,\n    ShowColumns(Filter('arcade.contratto', id_edizione = EdizioneSel.id_edizione), id_contratto))\n);\nIf(IsBlank(locFirmaPrev),\n  UpdateContext({ locFirmaOk: false });\n  Notify(\"Non riesco a leggere il preventivo: riprova tra qualche secondo\", NotificationType.Error)\n);\n\nWith({\n    p: locFirmaPrev,\n    // numero del contratto: massimo dell'edizione + 1, calcolato sulla collezione appena letta\n    idC: \"C\" & EdizioneSel.id_edizione & \"-\" & Text(\n           Coalesce(Max(colFirmaContrEd, Value(Right(id_contratto, 4))), 0) + 1, \"0000\")\n},\n\n  // ---------- 1. contratto, righe, preventivo accettato: un passo alla volta ----------\n  // 1a. testata del contratto\n  If(locFirmaOk,\n    IfError(\n      Patch('arcade.contratto', Defaults('arcade.contratto'), {\n          id_contratto: idC, id_edizione: p.id_edizione, id_espositore: p.id_espositore,\n          id_preventivo: p.id_preventivo, codice_stand: p.codice_stand,\n          data_firma: Today(),\n          imponibile_listino_eur: p.imponibile_listino_eur,\n          sconto_pct: p.sconto_pct, imponibile_eur: p.imponibile_eur,\n          rinnovo: !IsBlank(LookUp('arcade.contratto', id_edizione = p.id_edizione - 1 &&\n                     id_espositore = p.id_espositore && stato = \"attivo\")),\n          metodo_abbinamento: \"id da sistema sorgente\",\n          aliquota_iva: p.aliquota_iva, stato: \"attivo\" });\n      true,\n      UpdateContext({ locFirmaOk: false });\n      Notify(\"Contratto non creato: \" & FirstError.Message, NotificationType.Error)\n    )\n  );\n  // 1b. righe copiate dal preventivo (solo se la testata c'è)\n  If(locFirmaOk,\n    IfError(\n      ForAll(Filter('arcade.riga_preventivo', id_preventivo = p.id_preventivo) As r,\n        Patch('arcade.riga_contratto', Defaults('arcade.riga_contratto'), {\n          id_contratto: idC, riga: r.riga, codice_voce: r.codice_voce,\n          descrizione: r.descrizione, quantita: r.quantita,\n          prezzo_unitario: r.prezzo_unitario, importo_eur: r.importo_eur }));\n      true,\n      UpdateContext({ locFirmaOk: false });\n      Notify(\"Righe del contratto non create: \" & FirstError.Message, NotificationType.Error)\n    )\n  );\n  // 1c. preventivo accettato (solo se contratto e righe ci sono)\n  If(locFirmaOk,\n    IfError(\n      Patch('arcade.preventivo', p, { stato: \"accettato\" });\n      true,\n      UpdateContext({ locFirmaOk: false });\n      Notify(\"Preventivo non aggiornato: \" & FirstError.Message, NotificationType.Error)\n    )\n  );\n\n  // ---------- 2. pagamenti dal flusso: l'esito si legge dalla risposta ----------\n  If(locFirmaOk,\n    Set(gblEsitoFlusso, Crea_pagamenti_alla_firma.Run(idC, Text(Today(), \"yyyy-mm-dd\")));\n    // se la chiamata va in errore, IfError dà un testo di riserva invece dell'errore\n    UpdateContext({\n        locEsitoTesto: IfError(Coalesce(gblEsitoFlusso.esito, \"\"), \"errore\"),\n        locEsitoMsg:   IfError(Coalesce(gblEsitoFlusso.messaggio, \"\"), \"chiamata al flusso non riuscita\") })\n  );\n  If(locFirmaOk && locEsitoTesto <> \"ok\",\n    UpdateContext({ locFirmaOk: false });\n    Notify(\"Pagamenti non creati: \" & Coalesce(locEsitoMsg, \"nessuna risposta dal flusso\"), NotificationType.Error)\n  );\n\n  // ---------- 3. esito: vado al contratto oppure annullo tutto ----------\n  If(locFirmaOk,\n    Set(gblIdContratto, idC);\n    Notify(\"Contratto \" & idC & \" firmato\", NotificationType.Success);\n    Navigate(scrContratto),\n    // annullamento (solo se il preventivo era stato letto): le righe si cancellano da sole (ON DELETE CASCADE)\n    If(!IsBlank(locFirmaPrev),\n      RemoveIf('arcade.pagamento', id_contratto = idC);\n      RemoveIf('arcade.contratto', id_contratto = idC);\n      Patch('arcade.preventivo', LookUp('arcade.preventivo', id_preventivo = p.id_preventivo),\n            { stato: \"inviato\" }))\n  )\n)\n "
+                              Text: ="Firma"
+                              Width: =160
+                        - lblMotivoFirma:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              Color: =nfColoreTestoSecondario
+                              Height: =44
+                              LayoutMinHeight: =44
+                              LayoutMinWidth: =176
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              Size: =nfDimDidascalia
+                              Text: |-
+                                =If(!gblPuo.firmare, "Solo commerciali e direttore commerciale",
+                                   gblStato <> "inviato", "Il preventivo è " & Switch(gblStato, "bozza", "in bozza", Substitute(gblStato, "_", " ")),
+                                   Today() > ChiusuraVendite, "Vendite chiuse il " & Text(ChiusuraVendite, "dd/mm/yyyy"),
+                                   IsBlank(gblPreventivo.valido_fino) || gblPreventivo.valido_fino < Today(),
+                                     "Preventivo scaduto il " & Text(gblPreventivo.valido_fino, "dd/mm/yyyy"),
+                                   "")
+                              VerticalAlign: =VerticalAlign.Top
+                              Visible: =btnFirma.DisplayMode = DisplayMode.Disabled
+                              Width: =176
       - lblApprovato:
           Control: Label@2.5.1
           Properties:
             Color: =nfColoreOk
             Height: =68
-            Text: |-
-              ="Sconto approvato il " & Text(gblPreventivo.approvato_il, "dd/mm/yyyy") &
-                If(IsBlank(gblPreventivo.approvato_da), "",
-                   " da " & LookUp('arcade.utente', id_utente = gblPreventivo.approvato_da).id_utente)
+            Text: =If(IsBlank(gblPreventivo.approvato_il), "", "Sconto approvato il " & Text(gblPreventivo.approvato_il, "dd/mm/yyyy"))
             Visible: =!IsBlank(gblPreventivo.approvato_il)
-            Width: =246
+            Width: =281
             X: =87
             Y: =598
       - btnCaricaImpegni:
@@ -817,4 +1196,4 @@ Screens:
             Visible: =cmbVoce.Selected.tipo_voce = "sponsorizzazione"
             Width: =244
             X: =496
-            Y: =476
+            Y: =448

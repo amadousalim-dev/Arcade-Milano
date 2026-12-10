@@ -10,6 +10,8 @@ Screens:
   scrStand:
     Properties:
       Fill: =nfColoreSfondo
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =nfAccentoStand
       OnVisible: |-
         =If(IsEmpty(colEdizioni),
            ClearCollect(colEdizioni, Sort('arcade.edizione', id_edizione, SortOrder.Descending)));
@@ -25,7 +27,7 @@ Screens:
             OnChange: =Select(btnCalcolaStati)
             Width: =280
             X: =64
-            Y: =12
+            Y: =28
       - btnCalcolaStati:
           Control: ModernButton@1.0.0
           Properties:
@@ -49,7 +51,7 @@ Screens:
                   Filter('arcade.contratto', id_edizione = ed.id_edizione && stato = "attivo")),
                 ClearCollect(colContrattiAttivi,
                   Filter('arcade.contratto', id_edizione = ed.id_edizione && stato = "attivo"))
-              ); Set(gblNumApprovazioni, CountRows(Filter(colPreventiviAperti, stato = "in_approvazione")));
+              ); 
                 // preventivi che bloccano lo stand (la bozza non blocca)
                 IfError(
                 ClearCollect(colPreventiviAperti,
@@ -61,6 +63,8 @@ Screens:
                     (stato = "in_approvazione" ||
                      (stato = "inviato" && valido_fino >= Today()))))
               );
+              // numero di preventivi da approvare: si calcola DOPO aver ricaricato colPreventiviAperti
+              Set(gblNumApprovazioni, CountRows(Filter(colPreventiviAperti, stato = "in_approvazione")));
                 // stand venduti l'anno prima: servono alla prelazione
                 IfError(
                 ClearCollect(colVendutiPrec,
@@ -109,66 +113,78 @@ Screens:
             AccessibleLabel: ="1"
             Color: =nfColoreTesto
             FontWeight: =FontWeight.Bold
+            PaddingBottom: =0
+            PaddingTop: =0
             Size: =nfDimTitoloRiquadro
             Text: =CountIf(colStatoStand, stato = "libero")
             X: =64
-            Y: =75
+            Y: =97
       - lblOpzionati:
           Control: ModernText@1.0.2
           Properties:
             AccessibleLabel: ="1"
             Color: =nfColoreTesto
             FontWeight: =FontWeight.Bold
+            PaddingBottom: =0
+            PaddingTop: =0
             Size: =nfDimTitoloRiquadro
             Text: =CountIf(colStatoStand, stato = "opzionato")
             X: =235
-            Y: =75
+            Y: =97
       - lblPrelaz:
           Control: ModernText@1.0.2
           Properties:
             AccessibleLabel: ="1"
             Color: =nfColoreTesto
             FontWeight: =FontWeight.Bold
+            PaddingBottom: =0
+            PaddingTop: =0
             Size: =nfDimTitoloRiquadro
             Text: =CountIf(colStatoStand, stato = "in_prelazione")
             X: =419
-            Y: =75
+            Y: =97
       - lblVenduti:
           Control: ModernText@1.0.2
           Properties:
             AccessibleLabel: ="1"
             Color: =nfColoreTesto
             FontWeight: =FontWeight.Bold
+            PaddingBottom: =0
+            PaddingTop: =0
             Size: =nfDimTitoloRiquadro
             Text: =CountIf(colStatoStand, stato = "venduto")
             X: =677
-            Y: =75
+            Y: =97
       - lblSatStand:
           Control: ModernText@1.0.2
           Properties:
             AccessibleLabel: ="1"
             Color: =nfColoreTesto
             FontWeight: =FontWeight.Bold
+            PaddingBottom: =0
+            PaddingTop: =0
             Size: =nfDimTitoloRiquadro
             Text: |-
               =If(IsEmpty(colStatoStand), "—",
                    Text(CountIf(colStatoStand, stato = "venduto") / CountRows(colStatoStand) * 100,
                         "[$-en-US]0.0", "it-IT") & "%")
             X: =903
-            Y: =75
+            Y: =97
       - lblSatMq:
           Control: ModernText@1.0.2
           Properties:
             AccessibleLabel: ="1"
             Color: =nfColoreTesto
             FontWeight: =FontWeight.Bold
+            PaddingBottom: =0
+            PaddingTop: =0
             Size: =nfDimTitoloRiquadro
             Text: |-
               =If(IsEmpty(colStatoStand), "—",
                    Text(Sum(Filter(colStatoStand, stato = "venduto"), mq) / Sum(colStatoStand, mq) * 100,
                         "[$-en-US]0.0", "it-IT") & "%")
             X: =1131
-            Y: =75
+            Y: =97
       - drpPadiglione:
           Control: ModernDropdown@1.0.4
           Properties:
@@ -180,7 +196,7 @@ Screens:
             OnChange: =Select(btnCalcolaStati)
             Width: =280
             X: =382
-            Y: =12
+            Y: =28
       - drpStato:
           Control: ModernDropdown@1.0.4
           Properties:
@@ -188,11 +204,11 @@ Screens:
             Default: |-
               ={Value: "libero"}
             ItemDisplayText: =ThisItem.Value
-            Items: =["libero", "opzionato", "in_prelazione", "venduto"]
+            Items: =["Tutti", "libero", "opzionato", "in_prelazione", "venduto"]
             OnChange: =Select(btnCalcolaStati)
             Width: =280
             X: =717
-            Y: =12
+            Y: =28
       - drpPosizione:
           Control: ModernDropdown@1.0.4
           Properties:
@@ -204,14 +220,14 @@ Screens:
             OnChange: =Select(btnCalcolaStati)
             Width: =280
             X: =1053
-            Y: =12
+            Y: =28
       - txtCerca:
           Control: ModernTextInput@1.1.4
           Properties:
             AccessibleLabel: ="1"
-            Placeholder: ="Cerca"
+            Placeholder: ="Cerca codice stand (es. P1-)"
             X: =53
-            Y: =134
+            Y: =137
       - galStand:
           Control: Gallery@2.15.0
           Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
@@ -229,7 +245,7 @@ Screens:
             OnSelect: =galStand.Selected
             TabIndex: =1
             TemplateFill: =If(ThisItem.IsSelected, nfColoreSelezione, Color.Transparent)
-            TemplateSize: =278
+            TemplateSize: =144
             Width: =Parent.Width * 0.6 - 30
             Y: =193
           Children:
@@ -246,30 +262,44 @@ Screens:
                   Width: =72
                   X: =16
                   Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
-            - Subtitle1:
-                Control: Label@2.5.1
+            - lblSfondoPillolaStand:
+                Control: ModernText@1.0.2
                 Properties:
-                  BorderColor: =RGBA(0, 0, 0, 1)
-                  Color: =nfColoreTestoSuAccento
                   Fill: |-
                     =Switch(ThisItem.stato,
                              "libero",        nfStatoLibero,
                              "opzionato",     nfStatoOpzionato,
                              "in_prelazione", nfStatoPrelazione,
                              "venduto",       nfStatoVenduto)
+                  Height: =Subtitle1.Height
+                  RadiusBottomLeft: =nfRaggioPillola
+                  RadiusBottomRight: =nfRaggioPillola
+                  RadiusTopLeft: =nfRaggioPillola
+                  RadiusTopRight: =nfRaggioPillola
+                  Text: =""
+                  Width: =Subtitle1.Width
+                  X: =Subtitle1.X
+                  Y: =Subtitle1.Y
+            - Subtitle1:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  BorderColor: =RGBA(0, 0, 0, 1)
+                  Color: =nfColoreTestoSuAccento
+                  Fill: =Color.Transparent
                   FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
                   Height: =Self.Size * 1.8
                   OnSelect: =Select(Parent)
                   PaddingBottom: =0
-                  PaddingLeft: =0
-                  PaddingRight: =0
+                  PaddingLeft: =nfSpazioS
+                  PaddingRight: =nfSpazioS
                   PaddingTop: =0
                   Size: =12
                   Text: =ThisItem.stato
                   VerticalAlign: =VerticalAlign.Top
-                  Width: =lblpadiglione.Width
-                  X: =99
-                  Y: =185
+                  Width: =120
+                  X: =319
+                  Y: =18
             - Separator1:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -301,9 +331,9 @@ Screens:
                   Size: =14
                   Text: =ThisItem.codice_padiglione
                   VerticalAlign: =VerticalAlign.Top
-                  Width: =Parent.TemplateWidth - 173
+                  Width: =200
                   X: =99
-                  Y: =62
+                  Y: =50
             - lblcodicestand:
                 Control: Label@2.5.1
                 Properties:
@@ -319,9 +349,9 @@ Screens:
                   Size: =14
                   Text: =ThisItem.codice_stand
                   VerticalAlign: =VerticalAlign.Top
-                  Width: =Parent.TemplateWidth - 173
+                  Width: =200
                   X: =99
-                  Y: =29
+                  Y: =18
             - lblmq:
                 Control: Label@2.5.1
                 Properties:
@@ -338,8 +368,8 @@ Screens:
                   Text: =ThisItem.mq & " mq"
                   VerticalAlign: =VerticalAlign.Top
                   Width: =lblpadiglione.Width
-                  X: =99
-                  Y: =95
+                  X: =319
+                  Y: =50
             - lblprezzolistino:
                 Control: Label@2.5.1
                 Properties:
@@ -356,8 +386,8 @@ Screens:
                   Text: =ThisItem.prezzo_listino & " €"
                   VerticalAlign: =VerticalAlign.Top
                   Width: =lblpadiglione.Width
-                  X: =99
-                  Y: =123
+                  X: =319
+                  Y: =82
             - lblposizione:
                 Control: Label@2.5.1
                 Properties:
@@ -375,7 +405,7 @@ Screens:
                   VerticalAlign: =VerticalAlign.Top
                   Width: =lblpadiglione.Width
                   X: =99
-                  Y: =156
+                  Y: =82
       - conDettaglio:
           Control: GroupContainer@1.5.0
           Variant: AutoLayout
@@ -403,6 +433,7 @@ Screens:
             - lblDetTitolo:
                 Control: Label@2.5.1
                 Properties:
+                  Align: =Align.Center
                   AutoHeight: =true
                   Color: =nfColoreTesto
                   FontWeight: =FontWeight.Bold
@@ -410,21 +441,47 @@ Screens:
                   LayoutMinWidth: =16
                   Size: =nfDimTitoloRiquadro
                   Text: ="Stand " & galStand.Selected.codice_stand
-            - lblDetStato:
-                Control: Label@2.5.1
+                  Width: =280
+            - conPillolaDettaglio:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
                 Properties:
-                  AutoHeight: =true
-                  Color: =nfColoreTestoSuAccento
+                  AlignInContainer: =AlignInContainer.Center
                   Fill: |-
                     =Switch(galStand.Selected.stato,
                              "libero",        nfStatoLibero,
                              "opzionato",     nfStatoOpzionato,
                              "in_prelazione", nfStatoPrelazione,
                              "venduto",       nfStatoVenduto)
-                  FontWeight: =FontWeight.Semibold
-                  LayoutMinHeight: =16
-                  LayoutMinWidth: =16
-                  Text: =Upper(Substitute(galStand.Selected.stato, "_", " "))
+                  FillPortions: =0
+                  Height: =32
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutJustifyContent: =LayoutJustifyContent.Center
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =176
+                  PaddingBottom: =4
+                  PaddingLeft: =nfSpazioM
+                  PaddingRight: =nfSpazioM
+                  PaddingTop: =4
+                  RadiusBottomLeft: =nfRaggioPillola
+                  RadiusBottomRight: =nfRaggioPillola
+                  RadiusTopLeft: =nfRaggioPillola
+                  RadiusTopRight: =nfRaggioPillola
+                  Width: =176
+                Children:
+                  - lblDetStato:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        AutoHeight: =true
+                        Color: =nfColoreTestoSuAccento
+                        Fill: =Color.Transparent
+                        FillPortions: =1
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        Text: =Upper(Substitute(galStand.Selected.stato, "_", " "))
             - lblDetDati:
                 Control: Label@2.5.1
                 Properties:
@@ -444,6 +501,7 @@ Screens:
                          Char(10) & "Imponibile del contratto: " &
                          Text(galStand.Selected.imponibile_contratto, "[$-en-US]#,##0.00", "it-IT") & " €",
                          "")
+                  Width: =280
             - lblDetEspositore:
                 Control: Label@2.5.1
                 Properties:
@@ -460,6 +518,7 @@ Screens:
                          "opzionato",     "Opzionato da: ",
                          "in_prelazione", "Riservato a: ") &
                        LookUp(colEspositori, id_espositore = galStand.Selected.id_espositore_rif).ragione_sociale)
+                  Width: =280
             - lblDetRiferimento:
                 Control: Label@2.5.1
                 Properties:
@@ -472,12 +531,14 @@ Screens:
                     =If(!IsBlank(galStand.Selected.id_contratto), "Contratto " & galStand.Selected.id_contratto,
                        !IsBlank(galStand.Selected.id_preventivo), "Preventivo n. " & galStand.Selected.id_preventivo,
                        "")
+                  Width: =280
             - btnNuovoPreventivo:
                 Control: ModernButton@1.0.0
                 Properties:
                   AccessibleLabel: ="1"
-                  BasePaletteColor: =nfAccentoNuovoPrev
-                  Color: =nfColoreTestoSuAccento
+                  BasePaletteColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoNuovoPrev)
+                  BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoNuovoPrev)
+                  Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfColoreTestoSuAccento)
                   DisplayMode: |-
                     =If(
                       drpEdizione.Selected.id_edizione = EdizioneSel.id_edizione &&
@@ -491,15 +552,34 @@ Screens:
                     =Set(gblStand, galStand.Selected);
                                Set(gblIdPreventivo, Blank());   // nuovo preventivo
                                Set(gblIdPreventivo, If(false, 0));
-                               Navigate(scrPreventivo)
+                               Navigate(scrPreventivo, ScreenTransition.Cover)
                   Text: ="Nuovo Preventivo"
                   Visible: =gblPuo.preventivi
+                  Width: =160
+            - lblMotivoNuovoPrev:
+                Control: Label@2.5.1
+                Properties:
+                  Align: =Align.Center
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AutoHeight: =true
+                  Color: =nfColoreTestoSecondario
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  Size: =nfDimDidascalia
+                  Text: |-
+                    =If(drpEdizione.Selected.id_edizione <> EdizioneSel.id_edizione, "Edizione non in vendita",
+                       Today() > ChiusuraVendite, "Vendite chiuse il " & Text(ChiusuraVendite, "dd/mm/yyyy"),
+                       "Stand " & Substitute(galStand.Selected.stato, "_", " "))
+                  Visible: =btnNuovoPreventivo.DisplayMode = DisplayMode.Disabled && gblPuo.preventivi
             - btnApriContratto:
                 Control: ModernButton@1.0.0
                 Properties:
                   AccessibleLabel: ="1"
+                  Appearance: =ButtonAppearance.Outline
                   BasePaletteColor: =nfAccentoContratti
-                  Color: =nfColoreTestoSuAccento
+                  BorderColor: =nfAccentoContratti
+                  BorderThickness: =nfSpessoreBordo
+                  Color: =nfAccentoContratti
                   Height: =40
                   LayoutMinHeight: =16
                   LayoutMinWidth: =16
@@ -507,26 +587,30 @@ Screens:
                     =If(!IsBlank(galStand.Selected.id_contratto),
                          // stand venduto: si apre il contratto
                          Set(gblIdContratto, galStand.Selected.id_contratto);
-                         Navigate(scrContratto),
+                         Navigate(scrContratto, ScreenTransition.Cover),
                          // stand opzionato: si apre il preventivo che lo blocca
                          Set(gblStand, galStand.Selected);
                          Set(gblIdPreventivo, galStand.Selected.id_preventivo);
-                         Navigate(scrPreventivo))
+                         Navigate(scrPreventivo, ScreenTransition.Cover))
                   Text: =If(!IsBlank(galStand.Selected.id_contratto), "Apri contratto", "Apri preventivo")
                   Visible: =!IsBlank(galStand.Selected.id_contratto) || !IsBlank(galStand.Selected.id_preventivo)
+                  Width: =160
       - btnPreventivi:
           Control: ModernButton@1.0.0
           Properties:
             AccessibleLabel: ="1"
+            Appearance: =ButtonAppearance.Outline
             BasePaletteColor: =nfAccentoPreventivi
-            Color: =nfColoreTestoSuAccento
+            BorderColor: =nfAccentoPreventivi
+            BorderThickness: =nfSpessoreBordo
+            Color: =nfAccentoPreventivi
             Height: =43
-            OnSelect: =Navigate(scrPreventivi)
+            OnSelect: =Navigate(scrPreventivi, ScreenTransition.Cover)
             Text: ="Preventivi"
             Visible: =drpEdizione.Selected.id_edizione = EdizioneSel.id_edizione
             Width: =145
             X: =486
-            Y: =138
+            Y: =141
       - btnIndietroContr_2:
           Control: Classic/Icon@2.5.0
           Properties:
@@ -534,7 +618,7 @@ Screens:
             Color: =nfColoreTesto
             Height: =40
             Icon: =Icon.BackArrow
-            OnSelect: =Navigate(scrHome)
+            OnSelect: =Navigate(scrHome, ScreenTransition.UnCover)
             TabIndex: =1
             Width: =40
             X: =13
@@ -547,7 +631,7 @@ Screens:
             Size: =12
             Text: ="Saturazione m²"
             X: =1131
-            Y: =46
+            Y: =68
       - lblDidPrelaz:
           Control: ModernText@1.0.2
           Properties:
@@ -556,7 +640,7 @@ Screens:
             Size: =12
             Text: ="In prelazione"
             X: =419
-            Y: =46
+            Y: =68
       - lblDidLiberi:
           Control: ModernText@1.0.2
           Properties:
@@ -565,7 +649,7 @@ Screens:
             Size: =12
             Text: ="Liberi"
             X: =64
-            Y: =46
+            Y: =68
       - lblDidSatStand:
           Control: ModernText@1.0.2
           Properties:
@@ -574,7 +658,7 @@ Screens:
             Size: =12
             Text: ="Saturazione stand"
             X: =903
-            Y: =46
+            Y: =68
       - lblDidVenduti:
           Control: ModernText@1.0.2
           Properties:
@@ -583,7 +667,7 @@ Screens:
             Size: =12
             Text: ="Venduti"
             X: =677
-            Y: =46
+            Y: =68
       - lblDidOpzionati:
           Control: ModernText@1.0.2
           Properties:
@@ -592,33 +676,39 @@ Screens:
             Size: =12
             Text: ="Opzionati"
             X: =235
-            Y: =46
+            Y: =68
       - btnApprovazioni:
           Control: ModernButton@1.0.0
           Properties:
             AccessibleLabel: ="1"
+            Appearance: =ButtonAppearance.Outline
             BasePaletteColor: =nfAccentoPreventivi
-            Color: =nfColoreTestoSuAccento
+            BorderColor: =nfAccentoPreventivi
+            BorderThickness: =nfSpessoreBordo
+            Color: =nfAccentoPreventivi
             Height: =43
-            OnSelect: =Navigate(scrApprovazioni)
+            OnSelect: =Navigate(scrApprovazioni, ScreenTransition.Cover)
             Text: ="Approvazioni (" & Coalesce(gblNumApprovazioni, 0) & ")"
             Visible: =gblPuo.approvare && drpEdizione.Selected.id_edizione = EdizioneSel.id_edizione
             Width: =145
             X: =961
-            Y: =138
+            Y: =141
       - btnContratti:
           Control: ModernButton@1.0.0
           Properties:
             AccessibleLabel: ="1"
-            BasePaletteColor: =nfAccentoPreventivi
-            Color: =nfColoreTestoSuAccento
+            Appearance: =ButtonAppearance.Outline
+            BasePaletteColor: =nfAccentoContratti
+            BorderColor: =nfAccentoContratti
+            BorderThickness: =nfSpessoreBordo
+            Color: =nfAccentoContratti
             Height: =43
-            OnSelect: =Navigate(scrContratti)
+            OnSelect: =Navigate(scrContratti, ScreenTransition.Cover)
             Text: ="Contratti"
             Visible: =drpEdizione.Selected.id_edizione = EdizioneSel.id_edizione
             Width: =145
             X: =710
-            Y: =138
+            Y: =141
       - Timer1:
           Control: Timer@2.1.1
           Properties:
@@ -628,3 +718,71 @@ Screens:
             Visible: =false
             X: =903
             Y: =696
+      - lblDidEdizione:
+          Control: ModernText@1.0.2
+          Properties:
+            Color: =nfColoreTestoSecondario
+            FontWeight: =FontWeight.Semibold
+            Height: =18
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingTop: =0
+            Size: =nfDimDidascalia
+            Text: ="Edizione"
+            Width: =drpEdizione.Width
+            X: =drpEdizione.X
+            Y: =nfSpazioS
+      - lblDidPadiglione:
+          Control: ModernText@1.0.2
+          Properties:
+            Color: =nfColoreTestoSecondario
+            FontWeight: =FontWeight.Semibold
+            Height: =18
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingTop: =0
+            Size: =nfDimDidascalia
+            Text: ="Padiglione"
+            Width: =drpPadiglione.Width
+            X: =drpPadiglione.X
+            Y: =nfSpazioS
+      - lblDidStato:
+          Control: ModernText@1.0.2
+          Properties:
+            Color: =nfColoreTestoSecondario
+            FontWeight: =FontWeight.Semibold
+            Height: =18
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingTop: =0
+            Size: =nfDimDidascalia
+            Text: ="Stato"
+            Width: =drpStato.Width
+            X: =drpStato.X
+            Y: =nfSpazioS
+      - lblDidPosizione:
+          Control: ModernText@1.0.2
+          Properties:
+            Color: =nfColoreTestoSecondario
+            FontWeight: =FontWeight.Semibold
+            Height: =18
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingTop: =0
+            Size: =nfDimDidascalia
+            Text: ="Posizione"
+            Width: =drpPosizione.Width
+            X: =drpPosizione.X
+            Y: =nfSpazioS
+      - lblVuotoStand:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =nfColoreTestoSecondario
+            Height: =48
+            Size: =nfDimTesto
+            Text: ="Nessuno stand per questi filtri"
+            Visible: =CountRows(galStand.AllItems) = 0 && !IsEmpty(colStatoStand)
+            Width: =galStand.Width
+            X: =galStand.X
+            Y: =galStand.Y + nfSpazioL

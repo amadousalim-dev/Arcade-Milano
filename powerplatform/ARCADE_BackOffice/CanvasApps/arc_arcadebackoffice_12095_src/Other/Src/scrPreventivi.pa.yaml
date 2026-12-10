@@ -10,6 +10,8 @@ Screens:
   scrPreventivi:
     Properties:
       Fill: =nfColoreSfondo
+      LoadingSpinner: =LoadingSpinner.Data
+      LoadingSpinnerColor: =nfAccentoPreventivi
       OnVisible: |-
         =IfError(
           ClearCollect(colPreventivi, Filter('arcade.preventivo', id_edizione = EdizioneSel.id_edizione)),
@@ -59,7 +61,7 @@ Screens:
                         Color: =nfColoreTesto
                         Height: =61
                         Icon: =Icon.BackArrow
-                        OnSelect: =Navigate(scrHome)
+                        OnSelect: =Navigate(scrHome, ScreenTransition.UnCover)
                         TabIndex: =1
                         Width: =53
                         X: =34
@@ -73,6 +75,18 @@ Screens:
                         Role: =TextRole.Heading1
                         Size: =nfDimTitolo
                         Text: ="Preventivi"
+                  - lblDidStatoPrev:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =nfColoreTestoSecondario
+                        Height: =24
+                        LayoutMinHeight: =0
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        Size: =nfDimDidascalia
+                        Text: ="Stato"
+                        Width: =56
                   - drpStatoPrev:
                       Control: ModernDropdown@1.0.4
                       Properties:
@@ -106,6 +120,19 @@ Screens:
                   RadiusTopLeft: =nfRaggio
                   RadiusTopRight: =nfRaggio
                 Children:
+                  - lblVuotoPreventivi:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =nfColoreTestoSecondario
+                        Height: =32
+                        LayoutMinHeight: =0
+                        PaddingBottom: =0
+                        PaddingTop: =0
+                        Size: =nfDimTesto
+                        Text: ="Nessun preventivo per questi filtri"
+                        Visible: =CountRows(galPreventivi.AllItems) = 0
+                        Width: =Parent.Width - 32
                   - galPreventivi:
                       Control: Gallery@2.15.0
                       Variant: BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0
@@ -122,7 +149,7 @@ Screens:
                         OnSelect: |-
                           =Set(gblIdPreventivo, ThisItem.id_preventivo);
                           Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                          Navigate(scrPreventivo)
+                          Navigate(scrPreventivo, ScreenTransition.Cover)
                         TabIndex: =1
                       Children:
                         - Image4:
@@ -180,19 +207,19 @@ Screens:
                               AccessibleLabel: =Self.Tooltip
                               BorderColor: =RGBA(0, 0, 0, 1)
                               Color: =nfColoreTestoSecondario
-                              DisabledBorderColor: =RGBA(56, 56, 56, 1)
-                              DisabledColor: =RGBA(119, 119, 119, 1)
+                              DisabledBorderColor: =nfColoreDisabilitato
+                              DisabledColor: =nfColoreTestoDisabilitato
                               Height: =50
                               Icon: =Icon.ChevronRight
                               OnSelect: |-
                                 =Set(gblIdPreventivo, ThisItem.id_preventivo);
                                 Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                                Navigate(scrPreventivo)
+                                Navigate(scrPreventivo, ScreenTransition.Cover)
                               PaddingBottom: =16
                               PaddingLeft: =16
                               PaddingRight: =16
                               PaddingTop: =16
-                              Tooltip: ="Visualizza dettagli elementi"
+                              Tooltip: ="Apri il preventivo"
                               Width: =50
                               X: =Parent.TemplateWidth - Self.Width - 12
                               Y: =(Parent.TemplateHeight / 2) - (Self.Height / 2)
@@ -212,17 +239,42 @@ Screens:
                               OnSelect: =Select(Parent)
                               Visible: =ThisItem.IsSelected
                               Width: =4
+                        - lblSfondoPillolaPrev:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              Fill: |-
+                                =Switch(ThisItem.stato,
+                                  "bozza", nfColoreNeutro,
+                                  "in_approvazione", nfColoreAvviso,
+                                  "inviato", If(ThisItem.valido_fino < Today(), nfColoreAttenzione, nfColoreInfo),
+                                  "accettato", nfColoreOk,
+                                  "perso", nfColoreNeutro,
+                                  "scaduto", nfColoreErrore,
+                                  nfColoreNeutro)
+                              Height: =lblPrevStato.Height
+                              PaddingBottom: =0
+                              PaddingTop: =0
+                              RadiusBottomLeft: =nfRaggioPillola
+                              RadiusBottomRight: =nfRaggioPillola
+                              RadiusTopLeft: =nfRaggioPillola
+                              RadiusTopRight: =nfRaggioPillola
+                              Text: =""
+                              Width: =lblPrevStato.Width
+                              X: =lblPrevStato.X
+                              Y: =lblPrevStato.Y
                         - lblPrevStato:
                             Control: Label@2.5.1
                             Properties:
+                              Align: =Align.Center
                               BorderColor: =RGBA(0, 0, 0, 1)
-                              Color: =nfColoreTestoSecondario
+                              Color: =nfColoreTestoSuAccento
+                              Fill: =Color.Transparent
                               FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
                               Height: =Self.Size * 1.8
                               OnSelect: |-
                                 =Set(gblIdPreventivo, ThisItem.id_preventivo);
                                 Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                                Navigate(scrPreventivo)
+                                Navigate(scrPreventivo, ScreenTransition.Cover)
                               PaddingBottom: =0
                               PaddingLeft: =0
                               PaddingRight: =0
@@ -231,8 +283,7 @@ Screens:
                               Text: |-
                                 =Upper(Substitute(ThisItem.stato, "_", " ")) &
                                   If(ThisItem.stato = "inviato" && ThisItem.valido_fino < Today(), " – scaduto, da aggiornare", "")
-                              VerticalAlign: =VerticalAlign.Top
-                              Width: =lblPrevNumero.Width
+                              Width: =Min(lblPrevNumero.Width, Len(Self.Text) * 9 + 2 * nfSpazioM)
                               X: =103
                               Y: =52
                         - lblPrevImporto:
@@ -263,7 +314,7 @@ Screens:
                               OnSelect: |-
                                 =Set(gblIdPreventivo, ThisItem.id_preventivo);
                                 Set(gblStand, LookUp(colStatoStand, codice_stand = ThisItem.codice_stand));
-                                Navigate(scrPreventivo)
+                                Navigate(scrPreventivo, ScreenTransition.Cover)
                               PaddingBottom: =0
                               PaddingLeft: =0
                               PaddingRight: =0

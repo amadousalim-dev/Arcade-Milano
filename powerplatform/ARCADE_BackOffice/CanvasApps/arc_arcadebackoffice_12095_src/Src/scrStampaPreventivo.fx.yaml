@@ -1,0 +1,568 @@
+scrStampaPreventivo As screen:
+    ContentLanguage: =""
+    CopilotContext: |-
+        ={ ScreenName: Self.Name }
+    CopilotPromptSuggestions: =[]
+    Fill: =Color.White
+    Height: =1123
+    LoadingSpinnerColor: =App.Theme.Colors.Primary
+    OnVisible: |-
+        =IfError(
+            UpdateContext({locStpEsp: First(ShowColumns(Filter('arcade.espositore', id_espositore = gblPreventivo.id_espositore), id_espositore, ragione_sociale, partita_iva, referente))}),
+            UpdateContext({locStpEsp: First(ShowColumns(Filter('arcade.espositore', id_espositore = gblPreventivo.id_espositore), id_espositore, ragione_sociale, partita_iva, referente))})
+        );
+        UpdateContext({locStpIva: Round(gblPreventivo.imponibile_eur * gblPreventivo.aliquota_iva, 2)});
+        UpdateContext({locStpTotale: gblPreventivo.imponibile_eur + locStpIva})
+    Width: =794
+
+    conStpPagina As groupContainer.horizontalAutoLayoutContainer:
+        DropShadow: =DropShadow.Light
+        Fill: =Color.White
+        Height: =1052
+        LayoutAlignItems: =LayoutAlignItems.Stretch
+        LayoutDirection: =LayoutDirection.Vertical
+        LayoutGap: =16
+        LayoutGridColumnMinWidth: =0
+        LayoutGridColumns: =6
+        LayoutGridRowMinHeight: =0
+        LayoutGridRows: =6
+        LayoutMode: =LayoutMode.Auto
+        PaddingBottom: =40
+        PaddingLeft: =40
+        PaddingRight: =40
+        PaddingTop: =40
+        RadiusBottomLeft: =4
+        RadiusBottomRight: =4
+        RadiusTopLeft: =4
+        RadiusTopRight: =4
+        Width: =Parent.Width
+        Y: =If(scrStampaPreventivo.Printing, 0, conStpComandi.Height)
+        ZIndex: =1
+
+        lblStpFiligrana As label:
+            Align: =Align.Center
+            BorderColor: =nfColoreErrore
+            BorderThickness: =2
+            Color: =nfColoreErrore
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Bold
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            Size: =16
+            Text: |-
+                =Switch(gblPreventivo.stato,
+                    "bozza", "BOZZA – non valido come offerta",
+                    "in_approvazione", "IN APPROVAZIONE – non valido come offerta",
+                    "scaduto", "SCADUTO – offerta non più valida",
+                    "perso", "NON ACCETTATO – offerta non più valida",
+                    "")
+            Visible: =!(gblPreventivo.stato in ["inviato", "accettato"])
+            ZIndex: =1
+
+        lblStpTitolo As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =nfStampaTesto
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            FontWeight: =FontWeight.Bold
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            Size: =22
+            Text: ="ARCADE Milano " & gblPreventivo.id_edizione & " – Preventivo n. " & gblPreventivo.id_preventivo
+            ZIndex: =2
+
+        lblStpDate As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =nfStampaSecondario
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            Size: =12
+            Text: |-
+                ="Creato il " & Text(gblPreventivo.data_creazione, "dd/mm/yyyy") &
+                If(IsBlank(gblPreventivo.inviato_il), "", "  ·  Inviato il " & Text(gblPreventivo.inviato_il, "dd/mm/yyyy")) &
+                If(IsBlank(gblPreventivo.valido_fino), "", "  ·  Valido fino al " & Text(gblPreventivo.valido_fino, "dd/mm/yyyy"))
+            ZIndex: =3
+
+        conStpDati As groupContainer.horizontalAutoLayoutContainer:
+            FillPortions: =0
+            Height: =96
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =16
+            LayoutMode: =LayoutMode.Auto
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            ZIndex: =4
+
+            lblStpEspositore As label:
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfStampaTesto
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                FillPortions: =1
+                Font: =App.Theme.Font
+                Height: =96
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                Size: =13
+                Text: |-
+                    ="Espositore" & Char(10) &
+                    locStpEsp.ragione_sociale & Char(10) &
+                    "P. IVA " & locStpEsp.partita_iva & Char(10) &
+                    "Referente: " & Coalesce(locStpEsp.referente, "—")
+                VerticalAlign: =VerticalAlign.Top
+                Width: =Parent.Width/2
+                ZIndex: =1
+
+            lblStpStand As label:
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =nfStampaTesto
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                FillPortions: =1
+                Font: =App.Theme.Font
+                Height: =96
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                Size: =13
+                Text: |-
+                    ="Stand" & Char(10) &
+                    gblPreventivo.codice_stand & Char(10) &
+                    "Padiglione " & Left(gblPreventivo.codice_stand, 2)
+                VerticalAlign: =VerticalAlign.Top
+                Width: =Parent.Width/2
+                ZIndex: =2
+
+        conStpTabella As groupContainer.horizontalAutoLayoutContainer:
+            FillPortions: =0
+            Height: =28 + 1 + galStpRighe.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =16
+            LayoutMode: =LayoutMode.Auto
+            ZIndex: =5
+
+            conStpIntestRighe As groupContainer.horizontalAutoLayoutContainer:
+                DropShadow: =DropShadow.Light
+                FillPortions: =0
+                Height: =28
+                LayoutAlignItems: =LayoutAlignItems.Center
+                LayoutGridColumnMinWidth: =0
+                LayoutGridColumns: =6
+                LayoutGridRowMinHeight: =0
+                LayoutGridRows: =6
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                LayoutMode: =LayoutMode.Auto
+                PaddingBottom: =8
+                PaddingLeft: =8
+                PaddingRight: =8
+                PaddingTop: =8
+                RadiusBottomLeft: =4
+                RadiusBottomRight: =4
+                RadiusTopLeft: =4
+                RadiusTopRight: =4
+                ZIndex: =1
+
+                Voce As label:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    FillPortions: =52
+                    Font: =App.Theme.Font
+                    FontWeight: =FontWeight.Bold
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =16
+                    LayoutMinWidth: =16
+                    Size: =11
+                    Text: ="Voce"
+                    ZIndex: =1
+
+                Quantita As label:
+                    Align: =Align.Right
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    FillPortions: =12
+                    Font: =App.Theme.Font
+                    FontWeight: =FontWeight.Bold
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =16
+                    LayoutMinWidth: =16
+                    Size: =11
+                    Text: ="Quantità"
+                    X: =458
+                    ZIndex: =2
+
+                PrezzoUnitario As label:
+                    Align: =Align.Right
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    FillPortions: =18
+                    Font: =App.Theme.Font
+                    FontWeight: =FontWeight.Bold
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =16
+                    LayoutMinWidth: =16
+                    Size: =11
+                    Text: ="Prezzo unitario"
+                    X: =458
+                    ZIndex: =3
+
+                Importo As label:
+                    Align: =Align.Right
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaSecondario
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    FillPortions: =18
+                    Font: =App.Theme.Font
+                    FontWeight: =FontWeight.Bold
+                    LayoutMaxHeight: =0
+                    LayoutMaxWidth: =0
+                    LayoutMinHeight: =16
+                    LayoutMinWidth: =16
+                    Size: =11
+                    Text: ="Importo"
+                    ZIndex: =4
+
+            rtgStpLineaIntest As rectangle:
+                AlignInContainer: =AlignInContainer.Stretch
+                BorderColor: =App.Theme.Colors.Darker40
+                Fill: =nfStampaBordo
+                Height: =1
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                ZIndex: =2
+
+            "galStpRighe As gallery.'BrowseLayout_Vertical_TwoTextOneImageVariant_ver5.0'":
+                '#CopilotOverlayLabel': ="Filtro applicato"
+                BorderColor: =App.Theme.Colors.Darker40
+                DelayItemLoading: =true
+                FillPortions: =0
+                Height: =CountRows(colRighe) * 40 + 4
+                Items: =Sort(colRighe, riga)
+                Layout: =Layout.Vertical
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                LoadingSpinner: =LoadingSpinner.Data
+                ShowScrollbar: =false
+                TemplatePadding: =0
+                TemplateSize: =40
+                ZIndex: =3
+
+                Separator9 As rectangle:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Fill: =nfStampaBordo
+                    Height: =1
+                    OnSelect: =Select(Parent)
+                    Width: =Parent.TemplateWidth
+                    Y: =Parent.TemplateHeight - Self.Height
+                    ZIndex: =1
+
+                lblStpRVoce As label:
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaTesto
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =Parent.TemplateHeight
+                    OnSelect: =Select(Parent)
+                    Size: =12
+                    Text: =Coalesce(ThisItem.descrizione, ThisItem.codice_voce)
+                    Width: =Voce.Width
+                    X: =Voce.X
+                    ZIndex: =2
+
+                lblStpRQta As label:
+                    Align: =Align.Right
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaTesto
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =Parent.TemplateHeight
+                    OnSelect: =Select(Parent)
+                    Size: =12
+                    Text: |-
+                        =If(Mod(ThisItem.quantita, 1) = 0,
+                            Text(ThisItem.quantita, "[$-en-US]#,##0", "it-IT"),
+                            Text(ThisItem.quantita, "[$-en-US]#,##0.00", "it-IT"))
+                    Width: =Quantita.Width
+                    X: =Quantita.X
+                    ZIndex: =3
+
+                lblStpRPrezzo As label:
+                    Align: =Align.Right
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaTesto
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =Parent.TemplateHeight
+                    OnSelect: =Select(Parent)
+                    Size: =12
+                    Text: |-
+                        =Text(ThisItem.prezzo_unitario, "[$-en-US]#,##0.00", "it-IT") & " €"
+                    Width: =PrezzoUnitario.Width
+                    X: =PrezzoUnitario.X
+                    ZIndex: =4
+
+                lblStpRImporto As label:
+                    Align: =Align.Right
+                    BorderColor: =App.Theme.Colors.Darker40
+                    Color: =nfStampaTesto
+                    DisabledColor: =RGBA(166, 166, 166, 1)
+                    Font: =App.Theme.Font
+                    Height: =Parent.TemplateHeight
+                    OnSelect: =Select(Parent)
+                    Size: =12
+                    Text: |-
+                        =Text(ThisItem.importo_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                    Width: =Importo.Width
+                    X: =Importo.X
+                    ZIndex: =5
+
+        conStpTotali As groupContainer.horizontalAutoLayoutContainer:
+            AlignInContainer: =AlignInContainer.End
+            FillPortions: =0
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGridColumnMinWidth: =0
+            LayoutGridColumns: =6
+            LayoutGridRowMinHeight: =0
+            LayoutGridRows: =6
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =0
+            LayoutMinWidth: =16
+            LayoutMode: =LayoutMode.Auto
+            PaddingBottom: =8
+            PaddingLeft: =8
+            PaddingRight: =8
+            PaddingTop: =8
+            Width: =320
+            ZIndex: =6
+
+            lblStpListino As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =RGBA(0, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                Size: =13
+                Text: |-
+                    ="Totale a listino: " & Text(gblPreventivo.imponibile_listino_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                ZIndex: =1
+
+            lblStpSconto As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =RGBA(0, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                Size: =13
+                Text: |-
+                    ="Sconto " &
+                    If(Mod(gblPreventivo.sconto_pct * 100, 1) = 0,
+                        Text(gblPreventivo.sconto_pct * 100, "[$-en-US]0", "it-IT"),
+                        Text(gblPreventivo.sconto_pct * 100, "[$-en-US]0.0", "it-IT")) &
+                    "%: − " & Text(gblPreventivo.imponibile_listino_eur - gblPreventivo.imponibile_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                Visible: =gblPreventivo.sconto_pct > 0
+                ZIndex: =2
+
+            lblStpImponibile As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =RGBA(0, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                Size: =13
+                Text: |-
+                    ="Imponibile: " & Text(gblPreventivo.imponibile_eur, "[$-en-US]#,##0.00", "it-IT") & " €"
+                ZIndex: =3
+
+            lblStpIva As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =RGBA(0, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                Size: =13
+                Text: |-
+                    ="IVA " & Text(gblPreventivo.aliquota_iva * 100, "[$-en-US]0", "it-IT") & "%: " & Text(locStpIva, "[$-en-US]#,##0.00", "it-IT") & " €"
+                ZIndex: =4
+
+            rtgStpLineaIntest_1 As rectangle:
+                AlignInContainer: =AlignInContainer.Stretch
+                BorderColor: =App.Theme.Colors.Darker40
+                Fill: =nfStampaBordo
+                Height: =1
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                ZIndex: =5
+
+            Label19 As label:
+                Align: =Align.Right
+                BorderColor: =App.Theme.Colors.Darker40
+                Color: =RGBA(0, 0, 0, 1)
+                DisabledColor: =RGBA(166, 166, 166, 1)
+                Font: =App.Theme.Font
+                FontWeight: =FontWeight.Bold
+                LayoutMaxHeight: =0
+                LayoutMaxWidth: =0
+                LayoutMinHeight: =16
+                LayoutMinWidth: =16
+                Size: =16
+                Text: |-
+                    ="Totale: " & Text(locStpTotale, "[$-en-US]#,##0.00", "it-IT") & " €"
+                ZIndex: =6
+
+        Label20 As label:
+            AutoHeight: =true
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =nfStampaSecondario
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            Size: =10
+            Text: |-
+                ="Condizioni: il preventivo è valido 30 giorni dall'invio. Importi in euro, IVA esclusa salvo il totale. " &
+                "Alla firma del contratto: acconto del 30% dell'imponibile entro 15 giorni; saldo entro 30 giorni prima " &
+                "dell'apertura della fiera, secondo le date indicate nel contratto. Nessuna penale né interesse sui pagamenti."
+            ZIndex: =7
+
+    conStpComandi As groupContainer.horizontalAutoLayoutContainer:
+        DropShadow: =DropShadow.Light
+        Fill: =nfColoreSuperficie
+        Height: =71
+        LayoutAlignItems: =LayoutAlignItems.Center
+        LayoutGap: =10
+        LayoutGridColumnMinWidth: =0
+        LayoutGridColumns: =6
+        LayoutGridRowMinHeight: =0
+        LayoutGridRows: =6
+        LayoutJustifyContent: =LayoutJustifyContent.End
+        LayoutMode: =LayoutMode.Auto
+        PaddingBottom: =8
+        PaddingLeft: =8
+        PaddingRight: =20
+        PaddingTop: =8
+        RadiusBottomLeft: =4
+        RadiusBottomRight: =4
+        RadiusTopLeft: =4
+        RadiusTopRight: =4
+        Visible: =!scrStampaPreventivo.Printing
+        Width: =794
+        ZIndex: =2
+
+        btnStpIndietro As modernButton:
+            BorderStyle: =""
+            Font: =""
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            OnSelect: =Back()
+            Size: =0
+            Text: ="Torna al preventivo"
+            Width: =150
+            ZIndex: =1
+
+        PrintButton1 As modernButton:
+            Align: =Align.Center
+            Appearance: =ButtonAppearance.Secondary
+            BorderStyle: =""
+            Font: =""
+            FontWeight: =""
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            OnSelect: =Print()
+            PaddingBottom: =5
+            PaddingLeft: =12
+            PaddingRight: =12
+            PaddingTop: =5
+            RadiusBottomLeft: =4
+            RadiusBottomRight: =4
+            RadiusTopLeft: =4
+            RadiusTopRight: =4
+            Size: =0
+            Text: ="Stampa"
+            VerticalAlign: =VerticalAlign.Middle
+            Visible: =Not(scrStampaPreventivo.Printing)
+            Width: =150
+            X: =404
+            Y: =368
+            ZIndex: =2
+
+        Label1 As label:
+            BorderColor: =App.Theme.Colors.Darker40
+            Color: =nfColoreTestoSecondario
+            DisabledColor: =RGBA(166, 166, 166, 1)
+            Font: =App.Theme.Font
+            LayoutMaxHeight: =0
+            LayoutMaxWidth: =0
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            Size: =12
+            Text: ="Nella finestra di stampa scegli 'Salva come PDF'"
+            Width: =400
+            ZIndex: =3
+

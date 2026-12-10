@@ -42,7 +42,7 @@ Screens:
             Color: =nfColoreTesto
             Height: =61
             Icon: =Icon.BackArrow
-            OnSelect: =Navigate(scrContratti)
+            OnSelect: =Navigate(scrContratti, ScreenTransition.UnCover)
             TabIndex: =1
             Width: =53
             X: =34
@@ -305,6 +305,27 @@ Screens:
                   Width: =130
                   X: =92
                   Y: =38
+            - lblSfondoPillolaPag:
+                Control: ModernText@1.0.2
+                Properties:
+                  Fill: |-
+                    =Switch(true,
+                      ThisItem.annullato, nfPagNeutro,
+                      IsBlank(ThisItem.pagato_il) && ThisItem.scadenza < Today(), nfPagScaduto,
+                      IsBlank(ThisItem.pagato_il), nfPagNeutro,
+                      ThisItem.pagato_il > ThisItem.scadenza, nfPagRitardo,
+                      nfPagRegolare)
+                  Height: =lblPagStato.Height
+                  PaddingBottom: =0
+                  PaddingTop: =0
+                  RadiusBottomLeft: =nfRaggioPillola
+                  RadiusBottomRight: =nfRaggioPillola
+                  RadiusTopLeft: =nfRaggioPillola
+                  RadiusTopRight: =nfRaggioPillola
+                  Text: =""
+                  Width: =lblPagStato.Width
+                  X: =lblPagStato.X
+                  Y: =lblPagStato.Y
             - Separator4:
                 Control: Rectangle@2.3.0
                 Properties:
@@ -375,15 +396,10 @@ Screens:
             - lblPagStato:
                 Control: Label@2.5.1
                 Properties:
+                  Align: =Align.Center
                   BorderColor: =RGBA(0, 0, 0, 1)
                   Color: =nfColoreTestoSuAccento
-                  Fill: |-
-                    =Switch(true,
-                      ThisItem.annullato, nfPagNeutro,
-                      IsBlank(ThisItem.pagato_il) && ThisItem.scadenza < Today(), nfPagScaduto,
-                      IsBlank(ThisItem.pagato_il), nfPagNeutro,
-                      ThisItem.pagato_il > ThisItem.scadenza, nfPagRitardo,
-                      nfPagRegolare)
+                  Fill: =Color.Transparent
                   FontWeight: =If(ThisItem.IsSelected, FontWeight.Semibold, FontWeight.Normal)
                   Height: =Self.Size * 1.8
                   OnSelect: =Select(Parent)
@@ -399,8 +415,7 @@ Screens:
                          IsBlank(ThisItem.pagato_il), "da_pagare",
                          ThisItem.pagato_il > ThisItem.scadenza, "pagato_in_ritardo",
                          "pagato_nei_termini"), "_", " "))
-                  VerticalAlign: =VerticalAlign.Top
-                  Width: =200
+                  Width: =Min(300, Len(Self.Text) * 9 + 2 * nfSpazioM)
                   X: =92
                   Y: =138
             - dpIncasso:
@@ -414,8 +429,10 @@ Screens:
             - btnRegistraIncasso:
                 Control: ModernButton@1.0.0
                 Properties:
+                  Appearance: =ButtonAppearance.Outline
                   BasePaletteColor: =nfAccentoContratti
-                  Color: =nfColoreTestoSuAccento
+                  BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoContratti)
+                  Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfAccentoContratti)
                   DisplayMode: |-
                     =If(IsBlank(ThisItem.pagato_il) &&
                                      dpIncasso.SelectedDate <= Today() &&
@@ -441,8 +458,10 @@ Screens:
             - btnCorreggiIncasso:
                 Control: ModernButton@1.0.0
                 Properties:
+                  Appearance: =ButtonAppearance.Outline
                   BasePaletteColor: =nfColoreNeutro
-                  Color: =nfColoreTestoSuAccento
+                  BorderColor: =nfColoreErrore
+                  Color: =nfColoreErrore
                   OnSelect: |-
                     =IfError(
                       Patch('arcade.pagamento',
@@ -459,6 +478,32 @@ Screens:
                   Width: =140
                   X: =517
                   Y: =145
+            - lblDidIncasso:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfColoreTestoSecondario
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingTop: =0
+                  Size: =nfDimDidascalia
+                  Text: ="Data incasso"
+                  Visible: =dpIncasso.Visible
+                  Wrap: =false
+                  X: =355
+                  Y: =8
+            - lblMotivoIncasso:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =nfColoreTestoSecondario
+                  Height: =34
+                  PaddingBottom: =0
+                  PaddingTop: =0
+                  Size: =nfDimDidascalia
+                  Text: ="Scegli una data tra la firma e oggi"
+                  Visible: =btnRegistraIncasso.Visible && IsBlank(ThisItem.pagato_il) && btnRegistraIncasso.DisplayMode = DisplayMode.Disabled
+                  Width: =180
+                  X: =517
+                  Y: =141
       - lblConsegna:
           Control: Label@2.5.1
           Properties:
@@ -482,8 +527,10 @@ Screens:
       - btnDeroga:
           Control: ModernButton@1.0.0
           Properties:
+            Appearance: =ButtonAppearance.Outline
             BasePaletteColor: =nfAccentoContratti
-            Color: =nfColoreTestoSuAccento
+            BorderColor: =nfAccentoContratti
+            Color: =nfAccentoContratti
             Height: =45
             OnSelect: |-
               =IfError(
@@ -506,8 +553,10 @@ Screens:
       - btnDisdetta:
           Control: ModernButton@1.0.0
           Properties:
+            Appearance: =ButtonAppearance.Outline
             BasePaletteColor: =nfColoreErrore
-            Color: =nfColoreTestoSuAccento
+            BorderColor: =nfColoreErrore
+            Color: =nfColoreErrore
             Height: =45
             OnSelect: |-
               =UpdateContext({ locConfermaDisdetta: true })
@@ -519,12 +568,14 @@ Screens:
       - btnCambioStand:
           Control: ModernButton@1.0.0
           Properties:
+            Appearance: =ButtonAppearance.Outline
             BasePaletteColor: =nfAccentoContratti
-            Color: =nfColoreTestoSuAccento
+            BorderColor: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreDisabilitato, nfAccentoContratti)
+            Color: =If(Self.DisplayMode = DisplayMode.Disabled, nfColoreTestoDisabilitato, nfAccentoContratti)
             DisplayMode: =If(Today() <= DateAdd(gblApertura, -60, TimeUnit.Days), DisplayMode.Edit, DisplayMode.Disabled)
             Height: =45
             OnSelect: |-
-              =UpdateContext({ locConfermaDisdetta: true })
+              =Notify("Il cambio stand non è ancora disponibile nel back-office: va gestito dall'amministrazione.", NotificationType.Information)
             Text: ="Cambio Stand"
             Visible: =gblPuo.variazioni && gblContratto.stato = "attivo"
             Width: =167
@@ -541,6 +592,35 @@ Screens:
             Width: =578
             X: =34
             Y: =720
+      - lblVuotoRigheContr:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =nfColoreTestoSecondario
+            Height: =32
+            PaddingBottom: =0
+            PaddingTop: =0
+            Size: =nfDimTesto
+            Text: ="Nessuna riga registrata"
+            Visible: =CountRows(galRigheContr.AllItems) = 0
+            Width: =galRigheContr.Width
+            X: =galRigheContr.X
+            Y: =galRigheContr.Y + 16
+      - lblVuotoPagamenti:
+          Control: Label@2.5.1
+          Properties:
+            Align: =Align.Center
+            Color: =nfColoreTestoSecondario
+            Height: =32
+            PaddingBottom: =0
+            PaddingTop: =0
+            Size: =nfDimTesto
+            Text: |-
+              ="Nessun pagamento: il flusso non li ha ancora creati"
+            Visible: =CountRows(galPagamenti.AllItems) = 0
+            Width: =galPagamenti.Width
+            X: =galPagamenti.X
+            Y: =galPagamenti.Y + 16
       - rtgConfermaDisdetta:
           Control: Rectangle@2.3.0
           Properties:
