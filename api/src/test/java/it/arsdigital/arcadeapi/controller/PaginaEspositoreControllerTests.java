@@ -136,6 +136,14 @@ class PaginaEspositoreControllerTests {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void espositoreInesistenteRisponde404() throws Exception {
+        when(repository.espositoreEsiste("ESP999")).thenReturn(false);
+        mockMvc.perform(get(prefisso + "/espositori/ESP999/riepilogo")
+                        .contextPath(prefisso).with(ruolo("commerciale"))
+                        .param("id_edizione", "2025"))
+                .andExpect(status().isNotFound());
+    }
     // ---- visite ----
 
     @Test

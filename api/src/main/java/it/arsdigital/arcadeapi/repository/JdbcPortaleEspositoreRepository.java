@@ -54,7 +54,7 @@ public class JdbcPortaleEspositoreRepository implements PortaleEspositoreReposit
         WHERE c.id_espositore = :idEspositore AND c.id_edizione = :idEdizione
           AND c.consenso_marketing IS TRUE
           AND c.email IS NOT NULL
-          AND c.fascia_eta IN ('18-24', '25-34', '35-44', '45+')
+          AND (c.fascia_eta IS NULL OR c.fascia_eta IN ('18-24', '25-34', '35-44', '45+'))
         """;
 
     private final JdbcClient jdbc;
