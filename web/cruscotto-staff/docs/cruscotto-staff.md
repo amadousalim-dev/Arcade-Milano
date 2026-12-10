@@ -23,7 +23,7 @@ disponibile, `presenti_stimati`.
   Valore proposto: **120 minuti** (da confermare con il cliente, punto aperto 2), configurabile.
 - **Picco stimato** = valore massimo della stima nella giornata, **per padiglione** (non sul totale
   della fiera), con l'orario in cui si raggiunge. A parità vale il primo momento.
-- **Family**: si conta una persona per ogni lettura valida, fino a 4.
+- **Family**: ogni lettura valida conta una persona, fino a 4 letture per biglietto al giorno (ora italiana).
 - Staff, espositori e fornitori non passano dai varchi e non sono compresi.
 
 ## Dove vive il calcolo
@@ -32,6 +32,12 @@ Nel **backend** (campo `presenti_stimati`). Il frontend non ricalcola: legge il 
 massimo giornaliero per mostrare il picco. Così il numero è identico in tutte le viste.
 Se `presenti_stimati` manca (è facoltativo finché l'endpoint è in stato «proposta»), il cruscotto
 mostra «Stima non disponibile» e solo gli ingressi: non inventa un valore.
+
+## Autenticazione e collegamento
+
+Il frontend non incorpora più un JWT in `VITE_API_TOKEN`, perché le variabili `VITE_*` finiscono nel bundle pubblico. Lo staff incolla il proprio token nella schermata: viene conservato solo in `sessionStorage` per la scheda corrente e inviato nell'header `Authorization`. Generare il token in ambiente fidato con `api/tools/genera-token.ps1 -Ruolo staff`; non inserire `JWT_SECRET` nel frontend e non committare il token.
+
+In sviluppo Vite inoltra `/api/...` a Spring Boot su `http://localhost:8080`; per usare il mock impostare `API_PROXY_TARGET=http://localhost:8001`. In produzione impostare `VITE_API_BASE_URL` all'origine API con il prefisso `/v1` (oppure configurare un reverse proxy same-origin).
 
 ## Limiti noti
 
@@ -73,5 +79,5 @@ Vedi `frontend/.env.example`. Valori principali: `VITE_API_BASE_URL`, `VITE_ID_E
 > **Picco di presenza.** Stima, per ciascun padiglione, delle persone entrate nell'ultima fascia di
 > permanenza (predefinita 120 minuti, in attesa di conferma del cliente), calcolata sugli ingressi
 > validi ai varchi. Il picco giornaliero è il valore massimo raggiunto in una giornata e l'orario in
-> cui si verifica. Per i biglietti Family si conta una persona per ogni lettura valida, fino a 4.
+> cui si verifica. Per i biglietti Family ogni lettura valida conta una persona, fino a 4 letture per biglietto al giorno (ora italiana).
 > Staff, espositori e fornitori non sono compresi.

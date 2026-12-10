@@ -88,3 +88,9 @@ body {
   .riga { grid-template-columns: 1fr; }
   .codice { font-size: 3rem; }
 }
+
+.connessione { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; padding: .8rem 1rem; border: 1px solid var(--linea); border-radius: .6rem; background: var(--superficie); }
+.connessione label { width: 100%; color: var(--testo-secondario); font-size: .9rem; }
+.connessione input { flex: 1 1 20rem; min-width: 0; padding: .7rem .8rem; border: 1px solid var(--linea); border-radius: .35rem; background: var(--sfondo); color: var(--testo); font: inherit; }
+.connessione button { padding: .7rem 1rem; border: 0; border-radius: .35rem; background: var(--accento); color: #17212b; font: inherit; font-weight: 700; cursor: pointer; }
+.connessione button.secondario { background: transparent; color: var(--testo-secondario); border: 1px solid var(--linea); }
