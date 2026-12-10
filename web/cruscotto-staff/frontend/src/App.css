@@ -284,3 +284,63 @@ button, input, select { font: inherit; }
   .dettagli { grid-template-columns: 1fr 1fr; }
   .stato-edizione { font-size: .8rem; }
 }
+.visualizzazione-controlli {
+  display: grid;
+  grid-template-columns: auto minmax(15rem, 26rem);
+  align-items: center;
+  gap: .7rem 1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--linea);
+  border-radius: .8rem;
+  background: var(--superficie);
+}
+
+.visualizzazione-controlli label,
+.selettore-tempo label {
+  color: var(--secondario);
+  font-size: .9rem;
+}
+
+.visualizzazione-controlli select {
+  min-width: 0;
+  padding: .7rem .8rem;
+  border: 1px solid var(--linea);
+  border-radius: .5rem;
+  color: var(--testo);
+  background: var(--sfondo);
+}
+
+.visualizzazione-controlli .nota {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.selettore-tempo {
+  display: grid;
+  gap: .55rem;
+  margin-top: 1rem;
+}
+
+.selettore-tempo input {
+  width: 100%;
+  accent-color: var(--turchese);
+  cursor: pointer;
+}
+
+.selettore-tempo output {
+  color: var(--turchese);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.selezione-tempo {
+  stroke: var(--oro);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+@media (max-width: 560px) {
+  .visualizzazione-controlli {
+    grid-template-columns: 1fr;
+  }
+}

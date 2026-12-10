@@ -48,12 +48,14 @@ export default function App() {
     }
   });
   const [tokenInput, setTokenInput] = useState(token);
+  const [modalitaStima, setModalitaStima] = useState('ultima');
+  const [momentoSelezionato, setMomentoSelezionato] = useState(null);
 
   const edizione = EDIZIONI.find((e) => e.id === Number(idEdizione)) || EDIZIONI[2];
   const { dati, errore, caricamento, nonIniziata, conclusa, inCorso } =
     useAndamento(edizione, token);
 
-  const righe = riepilogaPadiglioni(dati?.serie);
+  const righe = riepilogaPadiglioni(dati?.serie, { momento: momentoSelezionato, soloNonZero: conclusa && modalitaStima === 'non-zero' });
   const haSerie = Array.isArray(dati?.serie) && dati.serie.length > 0;
 
   const statoEdizione = inCorso
@@ -81,7 +83,10 @@ export default function App() {
         <select
           id="edizione"
           value={idEdizione}
-          onChange={(evento) => setIdEdizione(Number(evento.target.value))}
+          onChange={(evento) => {
+            setIdEdizione(Number(evento.target.value));
+            setMomentoSelezionato(null);
+          }}
         >
           {EDIZIONI.map((e) => (
             <option key={e.id} value={e.id}>{e.nome}</option>
@@ -177,13 +182,30 @@ export default function App() {
             <p>{conclusa ? 'Riepilogo dell’edizione conclusa' : 'Situazione dell’edizione selezionata'}</p>
           </section>
 
+          <div className="visualizzazione-controlli">
+            <label htmlFor="modalita-stima">Visualizzazione stime</label>
+            <select
+              id="modalita-stima"
+              value={modalitaStima}
+              onChange={(evento) => setModalitaStima(evento.target.value)}
+            >
+              <option value="ultima">Ultima rilevazione, inclusi gli zeri</option>
+              <option value="non-zero">Ultima stima non zero</option>
+            </select>
+            <p className="nota">
+              {momentoSelezionato === null
+                ? 'Visualizzazione dell’ultimo momento disponibile.'
+                : `Valori fino al momento selezionato: ${new Date(momentoSelezionato).toLocaleString('it-IT')}`}
+            </p>
+          </div>
+
           <div className="righe">
             {righe.map((r) => (
               <RigaPadiglione key={r.codice} r={r} conclusa={conclusa} />
             ))}
           </div>
 
-          <GraficoAffluenza serie={dati.serie} />
+          <GraficoAffluenza serie={dati.serie} momentoSelezionato={momentoSelezionato} onMomentoChange={setMomentoSelezionato} />
         </>
       )}
 

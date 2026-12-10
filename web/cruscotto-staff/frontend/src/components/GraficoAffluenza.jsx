@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+﻿import { useMemo } from 'react';
 
 const COLORI = {
   P1: '#ffb703',
@@ -16,7 +16,11 @@ function oraEtichetta(timestamp) {
   }).format(new Date(timestamp));
 }
 
-export default function GraficoAffluenza({ serie = [] }) {
+export default function GraficoAffluenza({
+  serie = [],
+  momentoSelezionato = null,
+  onMomentoChange,
+}) {
   const grafico = useMemo(() => {
     const punti = serie
       .filter((p) => Number.isFinite(p.presenti_stimati) && p.inizio)
@@ -29,8 +33,9 @@ export default function GraficoAffluenza({ serie = [] }) {
 
     if (!punti.length) return null;
 
-    const minTempo = Math.min(...punti.map((p) => p.tempo));
-    const maxTempo = Math.max(...punti.map((p) => p.tempo));
+    const tempi = [...new Set(punti.map((p) => p.tempo))].sort((a, b) => a - b);
+    const minTempo = tempi[0];
+    const maxTempo = tempi[tempi.length - 1];
     const massimo = Math.max(1, ...punti.map((p) => p.valore));
     const inizio = maxTempo === minTempo ? minTempo - 1 : minTempo;
     const fine = maxTempo === minTempo ? maxTempo + 1 : maxTempo;
@@ -53,7 +58,7 @@ export default function GraficoAffluenza({ serie = [] }) {
       };
     });
 
-    return { linee, x, y, massimo, minTempo, maxTempo };
+    return { linee, x, y, massimo, minTempo, maxTempo, tempi };
   }, [serie]);
 
   if (!grafico) {
@@ -65,6 +70,19 @@ export default function GraficoAffluenza({ serie = [] }) {
     );
   }
 
+  let indiceSelezionato = grafico.tempi.length - 1;
+  if (momentoSelezionato !== null) {
+    const trovato = grafico.tempi.indexOf(momentoSelezionato);
+    if (trovato >= 0) {
+      indiceSelezionato = trovato;
+    } else {
+      for (let i = 0; i < grafico.tempi.length; i += 1) {
+        if (grafico.tempi[i] <= momentoSelezionato) indiceSelezionato = i;
+      }
+    }
+  }
+
+  const tempoSelezionato = grafico.tempi[indiceSelezionato];
   const taccheY = [0, 1, 2, 3, 4].map((n) => grafico.massimo * n / 4);
   const taccheX = Array.from({ length: 5 }, (_, i) =>
     grafico.minTempo + (grafico.maxTempo - grafico.minTempo) * i / 4
@@ -87,7 +105,7 @@ export default function GraficoAffluenza({ serie = [] }) {
           className="grafico"
           viewBox="0 0 800 270"
           role="img"
-          aria-label="Grafico temporale delle persone presenti nei padiglioni (stima) P1, P2 e P3"
+          aria-label="Grafico temporale delle persone presenti nei padiglioni P1, P2 e P3"
         >
           {taccheY.map((valore) => (
             <g key={valore}>
@@ -107,6 +125,14 @@ export default function GraficoAffluenza({ serie = [] }) {
             </g>
           ))}
 
+          <line
+            x1={grafico.x(tempoSelezionato)}
+            x2={grafico.x(tempoSelezionato)}
+            y1="30"
+            y2="220"
+            className="selezione-tempo"
+          />
+
           {grafico.linee.map((linea) => (
             <g key={linea.codice}>
               {linea.punti.length > 1 && (
@@ -119,7 +145,23 @@ export default function GraficoAffluenza({ serie = [] }) {
           ))}
         </svg>
       </div>
-      <p className="nota">Valori stimati dal sistema sulla base degli ingressi e della permanenza configurata.</p>
+
+      <div className="selettore-tempo">
+        <label htmlFor="momento-stima">Seleziona il momento da visualizzare</label>
+        <input
+          id="momento-stima"
+          type="range"
+          min="0"
+          max={grafico.tempi.length - 1}
+          step="1"
+          value={indiceSelezionato}
+          onChange={(evento) => onMomentoChange?.(grafico.tempi[Number(evento.target.value)])}
+          aria-valuetext={new Date(tempoSelezionato).toLocaleString('it-IT')}
+        />
+        <output>{new Date(tempoSelezionato).toLocaleString('it-IT')}</output>
+      </div>
+
+      <p className="nota">Valori stimati dal sistema sulla base degli ingressi e della permanenza configurata. Il cursore seleziona il momento da confrontare nelle schede.</p>
     </section>
   );
 }
