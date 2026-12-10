@@ -430,6 +430,21 @@ Decisioni prese durante lo sviluppo del back-office commerciale (task 1.7, 1.8, 
 - **Decisione:** nuova riga in `informativa_privacy`, senza modificare `bozza-0.1`. Contiene titolare, dati raccolti, finalità, consenso per espositore, solo maggiorenni, conservazione al 31/12 del secondo anno e diritti.
 - **Motivo:** testo più completo per la demo. Il testo definitivo e i dati del titolare li approva il cliente.
 - **Chi:** Vittorio. **Stato:** Bozza.
+
+#### D-63 – Visite registrate tramite l'API (sostituisce D-59)
+- **Decisione:** l'app di scansione non scrive più nel database: invia le letture a `POST /scansioni` e i contatti a `POST /contatti`. Il server decide stand ammesso (contratto attivo dell'espositore del token), utente (dal token) e `conteggiata`: confronta il momento della lettura con le letture di **tutti** i telefoni allo stesso stand, entro la finestra (30 minuti, `SCANSIONI_FINESTRA`), prima e dopo. Un lock di PostgreSQL per edizione, stand e codice (`pg_advisory_xact_lock`) serve un telefono alla volta; `id_client` resta la chiave dell'invio ripetibile. Ogni lettura ha il suo esito: una scartata non blocca il lotto.
+- **Motivo:** con `postgres` un'app modificata poteva scrivere qualsiasi cosa, e il controllo dei 30 minuti vedeva solo le letture del singolo telefono.
+- **Chi:** Salim (richiesta), Vittorio. **Stato:** Applicata nella PR; da collaudare con più telefoni (`powerplatform/AppScansione/passaggio-api.md`, sezione 6).
+
+#### D-64 – Accesso con e-mail e password (`POST /accesso`)
+- **Decisione:** l'API emette il token firmato (HS256, `JWT_SECRET`) dopo il controllo della password (`utente.password_hash`, bcrypt). Il token contiene `ruolo`, `id_utente` e `id_espositore`; la risposta riporta anche gli stand dei contratti attivi. Il token si accetta in `Authorization: Bearer` o in `X-Arcade-Token` (connettore personalizzato di Power Apps). Durata 24 ore (`JWT_DURATA`): senza rete o con il token scaduto si continua a scansionare, si invia dopo il nuovo accesso.
+- **Motivo:** non esisteva un accesso; i token si generavano a mano senza `id_utente`, che serve a `scansione_stand`.
+- **Chi:** Vittorio, con il BID. **Stato:** Applicata nella PR. Manca un limite ai tentativi.
+
+#### D-65 – Contatti verificati sul server (sostituisce D-60)
+- **Decisione:** il contatto si propone anche per i codici sconosciuti. Il server: scarta e registra un'anomalia senza dati personali se il biglietto è minorile, ridotto o gratuito (anche se l'app lo manda); registra se il biglietto è noto e adulto; tiene «in verifica» (`contatto_stand.stato`, non visibile all'espositore) se è sconosciuto o senza fascia. Ogni 10 minuti (`CONTATTI_VERIFICA_INTERVALLO`) ricollega le letture ai biglietti arrivati e verifica o cancella i contatti in verifica. L'app usa l'elenco completo degli esclusi (`GET …/esclusioni-contatto`) al posto della tabella dei biglietti, limitata a 500 righe.
+- **Motivo:** soluzione approvata dal cliente; nessun contatto di un minorenne deve arrivare all'espositore, qualunque cosa faccia l'app.
+- **Chi:** Vittorio, con il BID. **Stato:** Applicata nella PR. Migrazione additiva `20261210160000_scansioni_contatti_api.sql`.
 ---
 
 ### Decisioni del cliente recepite nel back-office

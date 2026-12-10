@@ -28,6 +28,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -58,6 +60,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(regole -> regole
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/accesso").permitAll()
                 .requestMatchers(HttpMethod.GET, "/edizioni").hasAnyRole("commerciale", "direttore_commerciale", "amministrazione", "direzione", "staff", "espositore", "amministratore")
                 .requestMatchers(HttpMethod.GET, "/edizioni/*").hasAnyRole("commerciale", "direttore_commerciale", "amministrazione", "direzione", "staff", "espositore", "amministratore")
                 .requestMatchers(HttpMethod.GET, "/padiglioni").hasAnyRole("commerciale", "direttore_commerciale", "amministrazione", "direzione", "staff", "espositore", "amministratore")
@@ -96,6 +99,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/informativa/corrente").hasAnyRole("espositore")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(risorsa -> risorsa
+                .bearerTokenResolver(letturaToken())
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(convertitore()))
                 .authenticationEntryPoint(nonAutenticato)
                 .accessDeniedHandler(nonAutorizzato))
@@ -118,6 +122,31 @@ public class SecurityConfig {
         return decoder;
     }
 
+    /**
+     * Il token si legge da "Authorization: Bearer ..." oppure, in alternativa, dall'intestazione X-Arcade-Token,
+     * per i client (come i connettori personalizzati di Power Apps) che non permettono di impostare Authorization
+     * da una formula. POST /accesso non legge token: un token vecchio non deve impedire di accedere di nuovo.
+     */
+    private static BearerTokenResolver letturaToken() {
+        DefaultBearerTokenResolver standard = new DefaultBearerTokenResolver();
+        return richiesta -> {
+            // Percorso senza il context-path (/v1): non dipende da come è mappata la servlet.
+            String percorso = richiesta.getRequestURI().substring(richiesta.getContextPath().length());
+            if ("/accesso".equals(percorso)) {
+                return null;
+            }
+            String token = standard.resolve(richiesta);
+            if (token != null) {
+                return token;
+            }
+            String alternativo = richiesta.getHeader("X-Arcade-Token");
+            if (alternativo == null || alternativo.isBlank()) {
+                return null;
+            }
+            return alternativo.startsWith("Bearer ") ? alternativo.substring(7).trim() : alternativo.trim();
+        };
+    }
+
     /** Il campo "ruolo" del token diventa l'autorita ROLE_<ruolo>. */
     private JwtAuthenticationConverter convertitore() {
         JwtAuthenticationConverter convertitore = new JwtAuthenticationConverter();
@@ -138,7 +167,7 @@ public class SecurityConfig {
         CorsConfiguration configurazione = new CorsConfiguration();
         configurazione.setAllowedOrigins(List.of("*"));
         configurazione.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE", "OPTIONS"));
-        configurazione.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        configurazione.setAllowedHeaders(List.of("Authorization", "X-Arcade-Token", "Content-Type", "Accept"));
         UrlBasedCorsConfigurationSource sorgente = new UrlBasedCorsConfigurationSource();
         sorgente.registerCorsConfiguration("/**", configurazione);
         return sorgente;
