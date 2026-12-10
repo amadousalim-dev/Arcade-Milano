@@ -59,7 +59,7 @@ export default function GraficoAffluenza({ serie = [] }) {
   if (!grafico) {
     return (
       <section className="grafico-sezione">
-        <h2>Andamento delle presenze stimate</h2>
+        <h2>Persone presenti nei padiglioni (stima)</h2>
         <p className="nota">Non sono ancora disponibili punti sufficienti per il grafico.</p>
       </section>
     );
@@ -72,7 +72,7 @@ export default function GraficoAffluenza({ serie = [] }) {
 
   return (
     <section className="grafico-sezione">
-      <h2>Andamento delle presenze stimate</h2>
+      <h2>Persone presenti nei padiglioni (stima)</h2>
       <div className="legenda">
         {grafico.linee.map((linea) => (
           <span key={linea.codice}>
@@ -87,7 +87,7 @@ export default function GraficoAffluenza({ serie = [] }) {
           className="grafico"
           viewBox="0 0 800 270"
           role="img"
-          aria-label="Grafico temporale delle presenze stimate nei padiglioni P1, P2 e P3"
+          aria-label="Grafico temporale delle persone presenti nei padiglioni (stima) P1, P2 e P3"
         >
           {taccheY.map((valore) => (
             <g key={valore}>
