@@ -9,6 +9,10 @@ import it.arsdigital.arcadeapi.model.RisultatoContatti;
 import it.arsdigital.arcadeapi.model.RisultatoScansioni;
 import it.arsdigital.arcadeapi.repository.EsclusioniContattoRepository;
 import it.arsdigital.arcadeapi.repository.InformativaRepository;
+import it.arsdigital.arcadeapi.repository.UtenteRepository;
+import it.arsdigital.arcadeapi.scansioni.RegistrazioneContatti;
+import it.arsdigital.arcadeapi.scansioni.RegistrazioneScansioni;
+import it.arsdigital.arcadeapi.security.IdentitaEspositore;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -25,11 +29,20 @@ public class ScansioneAlloStandController implements ScansioneAlloStandApi {
 
     private final InformativaRepository informativaRepository;
     private final EsclusioniContattoRepository esclusioniRepository;
+    private final UtenteRepository utenti;
+    private final RegistrazioneScansioni registrazioneScansioni;
+    private final RegistrazioneContatti registrazioneContatti;
 
     public ScansioneAlloStandController(InformativaRepository informativaRepository,
-                                        EsclusioniContattoRepository esclusioniRepository) {
+                                        EsclusioniContattoRepository esclusioniRepository,
+                                        UtenteRepository utenti,
+                                        RegistrazioneScansioni registrazioneScansioni,
+                                        RegistrazioneContatti registrazioneContatti) {
         this.informativaRepository = informativaRepository;
         this.esclusioniRepository = esclusioniRepository;
+        this.utenti = utenti;
+        this.registrazioneScansioni = registrazioneScansioni;
+        this.registrazioneContatti = registrazioneContatti;
     }
 
     @Override
@@ -62,11 +75,26 @@ public class ScansioneAlloStandController implements ScansioneAlloStandApi {
 
     @Override
     public ResponseEntity<RisultatoScansioni> inviaScansioni(InvioScansioni invioScansioni) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        IdentitaEspositore chi = espositoreDelToken();
+        RisultatoScansioni risposta = new RisultatoScansioni();
+        risposta.setEsiti(registrazioneScansioni.registra(invioScansioni.getScansioni(), chi));
+        return ResponseEntity.ok(risposta);
     }
 
     @Override
     public ResponseEntity<RisultatoContatti> inviaContatti(InvioContatti invioContatti) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        IdentitaEspositore chi = espositoreDelToken();
+        RisultatoContatti risposta = new RisultatoContatti();
+        risposta.setEsiti(registrazioneContatti.registra(invioContatti.getContatti(), chi));
+        return ResponseEntity.ok(risposta);
+    }
+
+    /** Utente ed espositore vengono dal token; si controlla anche che l'account sia ancora attivo. */
+    private IdentitaEspositore espositoreDelToken() {
+        IdentitaEspositore chi = IdentitaEspositore.daToken();
+        if (!utenti.espositoreAttivo(chi.idUtente(), chi.idEspositore())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account espositore non attivo");
+        }
+        return chi;
     }
 }
