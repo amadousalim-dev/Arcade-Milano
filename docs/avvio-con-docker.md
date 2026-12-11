@@ -47,4 +47,19 @@ docker compose --profile completo up --build -d
 
 Senza `--profile completo` parte solo il sito, che usa l'API indicata in `VITE_API_BASE_URL`.
 
-Limiti: il caricamento dati (ETL) e il simulatore non sono nei contenitori; il database non è containerizzato, per il motivo indicato sopra.
+Limiti: il caricamento delle visite agli stand usa psql sui file del cliente (non pubblici) e resta fuori dai contenitori; il database non è containerizzato, per il motivo indicato sopra.
+
+## Simulatore dei varchi (servizio a parte)
+
+Il simulatore scrive letture inventate (`SIM-`) nel database, per mostrare l'affluenza in tempo reale prima della fiera. Per questo non parte con gli altri servizi: si lancia solo quando serve, sul database di prova, e si pulisce prima della fiera.
+
+La stringa di connessione in scrittura contiene la password: come per le altre, si imposta solo nella sessione del terminale.
+
+```powershell
+$p = Read-Host 'DATABASE_URL (scrittura)' -AsSecureString
+$env:DATABASE_URL = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($p))
+docker compose --profile simulatore run --rm simulatore --passato 120 --continuo
+docker compose --profile simulatore run --rm simulatore --pulisci
+```
+
+Il primo comando riempie gli ultimi 120 minuti e continua ogni minuto (si ferma con Ctrl+C); il secondo cancella solo le letture `SIM-`. Aiuto: `docker compose --profile simulatore run --rm simulatore --help`.

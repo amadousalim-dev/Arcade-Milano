@@ -60,7 +60,7 @@ Le variabili `VITE_*` sono nel file di esempio `.env.example` (indirizzo dell'AP
 
 ### Con Docker
 
-Sito e API si avviano con Docker, con lo stesso comando su ogni computer (il database resta su Supabase; ETL e simulatore non sono nei contenitori): vedi [docs/avvio-con-docker.md](docs/avvio-con-docker.md).
+Sito, API e simulatore dei varchi si avviano con Docker, con lo stesso comando su ogni computer (il database resta su Supabase; il caricamento delle visite agli stand usa psql e resta fuori): vedi [docs/avvio-con-docker.md](docs/avvio-con-docker.md).
 
 ## Cosa si vede nella demo
 

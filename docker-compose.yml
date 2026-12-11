@@ -29,3 +29,11 @@ services:
     ports:
       - "${API_PORT:-8081}:8080"
     restart: unless-stopped
+
+  simulatore:
+    build:
+      context: ./etl
+    image: arcade-milano-simulatore:locale
+    profiles: ["simulatore"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-}
