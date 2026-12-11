@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY simulatore_varchi.py .
+RUN useradd --system --no-create-home --shell /usr/sbin/nologin app
+USER app
+ENTRYPOINT ["python", "simulatore_varchi.py"]

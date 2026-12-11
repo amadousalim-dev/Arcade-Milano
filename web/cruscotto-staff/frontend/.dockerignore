@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+# La configurazione arriva solo dai parametri di compilazione, mai da file locali dimenticati nella cartella.
+.env
+.env.*
+!.env.example
+npm-debug.log*
+Dockerfile
+.dockerignore
