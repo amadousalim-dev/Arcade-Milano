@@ -1,0 +1,85 @@
+/* Stili del portale espositore. Tutte le classi hanno il prefisso pe- per non toccare il cruscotto. */
+.pe-root {
+  --pe-bg: #0b1520; --pe-bg2: #0f2233; --pe-card: #11263a; --pe-linea: #1f3a52;
+  --pe-testo: #eef4fa; --pe-muto: #93a9bd; --pe-accento: #2dd4bf; --pe-caldo: #e9b44c;
+  --pe-ok: #4ade80; --pe-ko: #f87171;
+  min-height: 100vh; color: var(--pe-testo);
+  font-family: "DM Sans", system-ui, "Segoe UI", sans-serif; line-height: 1.5;
+  background-color: var(--pe-bg);
+  background-image: linear-gradient(160deg, var(--pe-bg) 0%, var(--pe-bg2) 100%);
+}
+.pe-root * { box-sizing: border-box; }
+.pe-main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 56px; }
+.pe-eyebrow { color: var(--pe-accento); font-size: 12px; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; margin: 0; }
+.pe-root h1 { font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 4px 0; }
+.pe-root h2 { font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: 21px; margin: 0 0 4px; }
+.pe-root h3 { font-size: 15px; margin: 0 0 8px; color: var(--pe-muto); font-weight: 600; }
+.pe-sotto { color: var(--pe-muto); margin: 0 0 24px; }
+.pe-pannello { background: var(--pe-card); border: 1px solid var(--pe-linea); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }
+.pe-accesso { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.pe-cresce { flex: 1 1 260px; }
+.pe-cresce input { width: 100%; }
+.pe-ident { margin: 0; color: var(--pe-muto); font-size: 14px; align-self: center; }
+.pe-root label { display: block; font-size: 13px; color: var(--pe-muto); margin-bottom: 4px; }
+.pe-root input, .pe-root select {
+  background: #0a1822; color: var(--pe-testo); border: 1px solid var(--pe-linea); border-radius: 10px;
+  padding: 10px 12px; font: inherit; min-width: 0;
+}
+.pe-root button { font: inherit; font-weight: 700; border-radius: 10px; padding: 10px 18px; cursor: pointer; border: 1px solid var(--pe-linea); background: transparent; color: var(--pe-testo); }
+.pe-root button:hover:not(:disabled) { border-color: var(--pe-accento); }
+.pe-root button:disabled { opacity: .45; cursor: default; }
+.pe-root .pe-primario { background: var(--pe-caldo); color: #231a02; border-color: var(--pe-caldo); }
+.pe-root :focus-visible { outline: 2px solid var(--pe-accento); outline-offset: 2px; }
+.pe-messaggio { background: #fdf0c8; color: #3a2c05; border-radius: 10px; padding: 12px 14px; font-weight: 600; margin-bottom: 16px; }
+
+.pe-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.pe-kpi { background: var(--pe-card); border: 1px solid var(--pe-linea); border-radius: 14px; padding: 14px 16px; }
+.pe-kpi-t { color: var(--pe-muto); font-size: 13px; }
+.pe-kpi-v { font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: 36px; font-weight: 700; line-height: 1.2; }
+.pe-kpi-n { color: var(--pe-muto); font-size: 12px; }
+.pe-delta { font-size: 13px; font-weight: 700; }
+.pe-delta.su { color: var(--pe-ok); } .pe-delta.giu { color: var(--pe-ko); }
+
+.pe-aiuto { color: var(--pe-muto); font-size: 13px; margin: 0 0 12px; }
+.pe-muto { color: var(--pe-muto); }
+.pe-nota { color: var(--pe-muto); font-size: 13px; margin: 8px 0 0; }
+.pe-giorni { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pe-giorni button { padding: 6px 12px; font-weight: 600; }
+.pe-giorni button[aria-pressed="true"] { background: var(--pe-accento); color: #04211d; border-color: var(--pe-accento); }
+
+.pe-grafico svg { width: 100%; height: auto; display: block; }
+.pe-grafico-testa { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; min-height: 28px; margin-bottom: 4px; font-size: 14px; }
+.pe-griglia { stroke: var(--pe-linea); stroke-width: 1; }
+.pe-asse { fill: var(--pe-muto); font-size: 11px; }
+.pe-barra { fill: var(--pe-accento); opacity: .85; transition: opacity .15s; }
+.pe-barra.attiva, .pe-barra:focus { opacity: 1; stroke: #fff; stroke-width: 1.5; }
+.pe-area { fill: transparent; pointer-events: all; }
+.pe-linea { fill: none; stroke: var(--pe-caldo); stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; }
+.pe-punto { fill: var(--pe-caldo); pointer-events: none; }
+.pe-legenda { display: flex; gap: 18px; flex-wrap: wrap; color: var(--pe-muto); font-size: 13px; margin-top: 8px; }
+.pe-chip { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.pe-chip-barra { background: var(--pe-accento); } .pe-chip-linea { background: var(--pe-caldo); }
+
+.pe-confronto { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.pe-confronto .pe-nota { grid-column: 1 / -1; }
+.pe-barre { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pe-barre li { display: grid; grid-template-columns: 44px 1fr 64px 56px; gap: 10px; align-items: center; }
+.pe-barre-ed { font-weight: 700; }
+.pe-barre-pista { height: 14px; background: #0a1822; border-radius: 7px; overflow: hidden; }
+.pe-barre-riempi { display: block; height: 100%; background: var(--pe-accento); border-radius: 7px; transition: width .4s; }
+.pe-barre-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .pe-barre-riempi, .pe-barra { transition: none; } }
+
+.pe-filtri { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.pe-filtri input { min-width: 220px; }
+.pe-scroll { overflow-x: auto; }
+.pe-tabella { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pe-tabella th, .pe-tabella td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--pe-linea); white-space: nowrap; }
+.pe-tabella th { color: var(--pe-muto); font-weight: 600; }
+.pe-root .pe-link { background: none; border: none; color: var(--pe-accento); padding: 0; font-weight: 600; font-size: inherit; }
+.pe-pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; color: var(--pe-muto); font-size: 14px; }
+.pe-pager button { padding: 6px 14px; }
+.pe-solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.pe-piede { color: var(--pe-muto); font-size: 13px; margin-top: 24px; }
+.pe-indietro { display: inline-block; color: var(--pe-muto); font-size: 14px; text-decoration: none; margin-bottom: 14px; }
+.pe-indietro:hover { color: var(--pe-accento); }

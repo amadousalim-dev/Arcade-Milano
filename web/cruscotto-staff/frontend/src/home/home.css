@@ -1,0 +1,70 @@
+/* Home ARCADE Milano. Prefisso hm- per non interferire con le altre aree. */
+.hm-root {
+  --bg: #0b1520; --pannello: #10202f; --card: #12263a; --linea: #1f3a52; --testo: #eef4fa; --muto: #93a9bd; --acc: #2dd4bf;
+  min-height: 100vh; display: flex; flex-direction: column; color: var(--testo); font-family: "DM Sans", system-ui, "Segoe UI", sans-serif; line-height: 1.5;
+  background: transparent;
+}
+.hm-root * { box-sizing: border-box; }
+.hm-root :focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+
+.hm-top { border-bottom: 1px solid var(--linea); background: rgba(9, 19, 32, .85); }
+.hm-top-corpo { max-width: 1120px; margin: 0 auto; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; }
+.hm-marchio { display: inline-flex; align-items: center; gap: 10px; font-family: "Space Grotesk", "DM Sans", sans-serif; font-weight: 700; letter-spacing: .01em; }
+.hm-marchio b { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--acc); color: #06201d; font-size: 15px; }
+.hm-ident { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muto); }
+.hm-ident button { font: inherit; font-size: 13px; color: var(--testo); background: transparent; border: 1px solid var(--linea); border-radius: 8px; padding: 5px 12px; cursor: pointer; }
+.hm-ident button:hover { border-color: var(--acc); }
+
+.hm-main { flex: 1; width: 100%; max-width: 1120px; margin: 0 auto; padding: 32px 20px 32px; }
+.hm-intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 40px; align-items: start; margin: 0 0 24px; padding: 20px 0 8px; }
+.hm-eyebrow { color: var(--acc); font-size: 12px; letter-spacing: .14em; font-weight: 700; text-transform: uppercase; margin: 0 0 10px; }
+.hm-root h1 { font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: clamp(36px, 5.5vw, 56px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 14px; }
+.hm-sotto { color: var(--muto); font-size: 18px; margin: 0 0 24px; max-width: 52ch; }
+.hm-fatti { margin: 0; display: grid; gap: 12px; }
+.hm-fatti div { border-left: 2px solid var(--linea); padding-left: 14px; }
+.hm-fatti dt { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muto); }
+.hm-fatti dd { margin: 2px 0 0; font-size: 15px; }
+
+.hm-accedi, .hm-benvenuto { background: var(--pannello); border: 1px solid var(--linea); border-radius: 14px; padding: 22px; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+.hm-accedi h2, .hm-benvenuto h2 { font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: 20px; margin: 0; }
+.hm-aiuto { color: var(--muto); font-size: 14px; margin: 0 0 8px; }
+.hm-benvenuto p { margin: 4px 0 0; }
+.hm-accedi label { font-size: 13px; color: var(--muto); margin-top: 6px; }
+.hm-accedi input { width: 100%; font: inherit; color: var(--testo); background: var(--bg); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 12px; }
+.hm-accedi input:focus { border-color: var(--acc); outline: none; box-shadow: 0 0 0 3px rgba(45, 212, 191, .18); }
+.hm-accedi button { margin-top: 14px; font: inherit; font-weight: 700; color: #06201d; background: var(--acc); border: 0; border-radius: 10px; padding: 11px 20px; cursor: pointer; }
+.hm-accedi button:hover { filter: brightness(1.08); }
+.hm-accedi button:disabled { opacity: .6; cursor: progress; }
+.hm-stato, .hm-errore { margin: 8px 0 0; font-size: 14px; }
+.hm-stato { color: var(--muto); }
+.hm-errore { color: #fca5a5; }
+
+.hm-sezione { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muto); font-weight: 700; margin: 0 0 14px; }
+.hm-porte { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.hm-porta { display: flex; flex-direction: column; gap: 6px; min-height: 220px; padding: 18px; text-decoration: none; color: inherit;
+  background: var(--card); border: 1px solid var(--linea); border-radius: 14px; transition: border-color .15s, transform .15s, background .15s; }
+a.hm-porta:hover { border-color: var(--acc); transform: translateY(-2px); background: #15304a; }
+.hm-area-testa { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.hm-icona { width: 28px; height: 28px; color: var(--acc); }
+.hm-stato-chip { font-size: 12px; color: var(--muto); border: 1px solid var(--linea); border-radius: 999px; padding: 2px 10px; }
+.hm-stato-chip.ok { color: var(--acc); border-color: rgba(45, 212, 191, .45); }
+.hm-ruolo { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muto); }
+.hm-titolo { font-family: "Space Grotesk", "DM Sans", sans-serif; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.hm-testo { color: var(--muto); font-size: 14px; }
+.hm-vai { margin-top: auto; font-weight: 700; color: var(--acc); min-height: 22px; }
+.hm-spenta { opacity: .6; }
+.hm-spenta .hm-icona { color: var(--muto); }
+
+.hm-piede { max-width: 1120px; width: 100%; margin: 0 auto; padding: 18px 20px 28px; border-top: 1px solid var(--linea); color: var(--muto); font-size: 13px; }
+.hm-piede p { margin: 0; max-width: 90ch; }
+
+@media (max-width: 820px) { .hm-intro { grid-template-columns: 1fr; gap: 24px; } .hm-main { padding-top: 28px; } }
+@media (prefers-reduced-motion: reduce) { .hm-porta { transition: none; } a.hm-porta:hover { transform: none; } }
+
+/* Fascia fotografica in cima alle schede di accesso. Se il file manca resta un fondo scuro. */
+
+.hm-uscita { display: flex; justify-content: flex-end; align-items: flex-start; }
+.hm-uscita button { font: inherit; font-weight: 600; color: var(--testo); background: rgba(8,16,26,.6); border: 1px solid #2f5470; border-radius: 10px; padding: 10px 26px; cursor: pointer; }
+.hm-uscita button:hover { border-color: var(--acc); color: var(--acc); }
+.hm-eyebrow, .hm-root h1, .hm-sotto, .hm-fatti { text-shadow: 0 1px 14px rgba(0,0,0,.55); }
+.hm-sotto { color: #c3d2df; }

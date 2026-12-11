@@ -48,3 +48,5 @@ node_modules/
 
 # Supabase
 .temp/
+web/cruscotto-staff/frontend/public/video/
+web/cruscotto-staff/frontend/dist/
