@@ -1,12 +1,25 @@
 import { useMemo, useState } from 'react';
-import { filtraContatti, maschera, valoriDistinti } from './calcoli.js';
+import { contattiCsv, filtraContatti, maschera, nomeFileContatti, valoriDistinti } from './calcoli.js';
 
 const PER_PAGINA = 10;
 const quando = (iso) => new Date(iso).toLocaleString('it-IT', {
   day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome',
 });
 
-export default function TabellaContatti({ contatti, totale }) {
+// Scarica i contatti filtrati come CSV. Il file si crea nel browser dai dati gia letti dall'API,
+// che restituisce solo i contatti di questo espositore, con consenso e senza minorenni.
+function scaricaCsv(righe, idEspositore, edizione) {
+  const url = URL.createObjectURL(new Blob([contattiCsv(righe)], { type: 'text/csv;charset=utf-8' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nomeFileContatti(idEspositore, edizione);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export default function TabellaContatti({ contatti, totale, idEspositore, edizione }) {
   const [testo, setTesto] = useState('');
   const [interesse, setInteresse] = useState('');
   const [fascia, setFascia] = useState('');
@@ -43,7 +56,13 @@ export default function TabellaContatti({ contatti, totale }) {
             {valoriDistinti(contatti, 'fascia_eta').map((v) => <option key={v}>{v}</option>)}
           </select>
         </div>
+        <div className="pe-scarica">
+          <button type="button" onClick={() => scaricaCsv(filtrati, idEspositore, edizione)} disabled={!filtrati.length}>
+            Scarica CSV ({filtrati.length})
+          </button>
+        </div>
       </div>
+      <p className="pe-nota">Il file contiene i contatti filtrati, con l’e-mail completa. Una volta scaricati, dei contatti risponde l’espositore.</p>
 
       <div className="pe-scroll">
         <table className="pe-tabella">

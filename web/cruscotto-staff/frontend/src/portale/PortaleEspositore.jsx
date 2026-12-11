@@ -140,7 +140,7 @@ export default function PortaleEspositore() {
             <section className="pe-pannello" aria-labelledby="pe-h-contatti">
               <h2 id="pe-h-contatti">Contatti con consenso</h2>
               <p className="pe-aiuto">Solo chi ha dato il consenso a te. I minorenni non compaiono mai. Le e-mail sono nascoste finché non le mostri.</p>
-              <TabellaContatti key={dati.edizione} contatti={dati.contatti.dati} totale={dati.contatti.totale} />
+              <TabellaContatti key={dati.edizione} contatti={dati.contatti.dati} totale={dati.contatti.totale} idEspositore={dati.id} edizione={dati.edizione} />
             </section>
           </>
         )}
