@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   decodificaToken, maschera, giorniDisponibili, serieGiorno, assePulito,
   variazione, contattiPer100Visite, filtraContatti, valoriDistinti, edizioneConclusa,
+  cellaCsv, contattiCsv, nomeFileContatti,
 } from './calcoli.js';
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -96,5 +97,42 @@ describe('edizioneConclusa', () => {
   it('edizioni passate concluse', () => {
     expect(edizioneConclusa(2025, new Date('2026-12-11T10:00:00'))).toBe(true);
     expect(edizioneConclusa(2024, new Date('2026-12-11T10:00:00'))).toBe(true);
+  });
+});
+
+describe('esportazione CSV dei contatti', () => {
+  const contatti = [
+    { momento: '2025-12-19T10:15:00Z', codice_stand: 'A12', email: 'mario@esempio.it', fascia_eta: '25-34', provincia: 'MI', interesse: 'Giochi' },
+    { momento: '2025-12-19T11:00:00Z', codice_stand: 'A12', email: 'x@esempio.it', fascia_eta: null, provincia: 'TO', interesse: 'a;b "c"' },
+  ];
+
+  it('intestazione, una riga per contatto, separatore ; e BOM', () => {
+    const csv = contattiCsv(contatti);
+    expect(csv.startsWith('\ufeff')).toBe(true);
+    const righe = csv.slice(1).trim().split('\r\n');
+    expect(righe).toHaveLength(3);
+    expect(righe[0]).toBe('Data e ora;Stand;E-mail;Fascia d\u2019et\u00e0;Provincia;Interesse');
+    expect(righe[1]).toBe('2025-12-19T10:15:00Z;A12;mario@esempio.it;25-34;MI;Giochi');
+  });
+
+  it('valori nulli vuoti, virgolette e ; protetti', () => {
+    const riga = contattiCsv(contatti).trim().split('\r\n')[2];
+    expect(riga).toBe('2025-12-19T11:00:00Z;A12;x@esempio.it;;TO;"a;b ""c"""');
+  });
+
+  it('le celle che sembrano formule non vengono eseguite da Excel', () => {
+    expect(cellaCsv('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`);
+    expect(cellaCsv('+39')).toBe(`"'+39"`);
+    expect(cellaCsv('@cmd')).toBe(`"'@cmd"`);
+    expect(cellaCsv('-1')).toBe(`"'-1"`);
+  });
+
+  it('nessun contatto: solo intestazione', () => {
+    expect(contattiCsv([]).trim().split('\r\n')).toHaveLength(1);
+  });
+
+  it('nome del file pulito', () => {
+    expect(nomeFileContatti('ESP019', 2025)).toBe('contatti_ESP019_2025.csv');
+    expect(nomeFileContatti('../x y', 2026)).toBe('contatti_xy_2026.csv');
   });
 });

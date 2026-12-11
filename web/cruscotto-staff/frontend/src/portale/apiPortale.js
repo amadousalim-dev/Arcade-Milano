@@ -39,6 +39,18 @@ export const leggiRiepilogo = (id, edizione, token) =>
 export const leggiVisite = (id, edizione, token) =>
   chiama(`${base(id)}/visite?id_edizione=${edizione}&raggruppa=ora`, token);
 
-// Il massimo consentito dal contratto è 200 per pagina: il filtro e la paginazione si fanno poi nel browser.
-export const leggiContatti = (id, edizione, token) =>
-  chiama(`${base(id)}/contatti?id_edizione=${edizione}&pagina=1&per_pagina=200`, token);
+// Il massimo consentito dal contratto è 200 per pagina: si leggono tutte le pagine (fino a 25, cioè 5.000 contatti),
+// poi il filtro, la paginazione e l'esportazione CSV si fanno nel browser.
+const PER_PAGINA = 200;
+const MAX_PAGINE = 25;
+export async function leggiContatti(id, edizione, token) {
+  const prima = await chiama(`${base(id)}/contatti?id_edizione=${edizione}&pagina=1&per_pagina=${PER_PAGINA}`, token);
+  const dati = [...(prima.dati ?? [])];
+  const pagine = Math.min(MAX_PAGINE, Math.ceil((prima.totale ?? 0) / PER_PAGINA));
+  for (let p = 2; p <= pagine; p += 1) {
+    const r = await chiama(`${base(id)}/contatti?id_edizione=${edizione}&pagina=${p}&per_pagina=${PER_PAGINA}`, token);
+    if (!r.dati?.length) break;
+    dati.push(...r.dati);
+  }
+  return { ...prima, dati };
+}

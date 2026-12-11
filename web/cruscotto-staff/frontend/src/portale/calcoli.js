@@ -79,3 +79,28 @@ export function edizioneConclusa(edizione, adesso = new Date()) {
   if (!fine) return true;
   return adesso.getTime() > new Date(`${fine}T23:59:59`).getTime();
 }
+
+// Esportazione CSV dei contatti (solo quelli che l'API restituisce: con consenso, mai minorenni).
+// Separatore ";" e BOM per Excel in italiano; le celle che iniziano con = + - @ sono neutralizzate
+// perche Excel non le esegua come formule.
+const COLONNE_CSV = [
+  ['momento', 'Data e ora'], ['codice_stand', 'Stand'], ['email', 'E-mail'],
+  ['fascia_eta', 'Fascia d\u2019et\u00e0'], ['provincia', 'Provincia'], ['interesse', 'Interesse'],
+];
+
+export function cellaCsv(valore) {
+  let v = valore == null ? '' : String(valore);
+  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
+  return /[";\n\r]/.test(v) || v.startsWith("'") ? `"${v.replace(/"/g, '""')}"` : v;
+}
+
+export function contattiCsv(contatti) {
+  const righe = [COLONNE_CSV.map(([, titolo]) => cellaCsv(titolo)).join(';')];
+  (contatti ?? []).forEach((c) => righe.push(COLONNE_CSV.map(([campo]) => cellaCsv(c[campo])).join(';')));
+  return '\ufeff' + righe.join('\r\n') + '\r\n';
+}
+
+export function nomeFileContatti(idEspositore, edizione) {
+  const id = String(idEspositore ?? 'espositore').replace(/[^A-Za-z0-9_-]/g, '');
+  return `contatti_${id}_${edizione}.csv`;
+}

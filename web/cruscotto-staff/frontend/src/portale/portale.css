@@ -83,3 +83,5 @@
 .pe-piede { color: var(--pe-muto); font-size: 13px; margin-top: 24px; }
 .pe-indietro { display: inline-block; color: var(--pe-muto); font-size: 14px; text-decoration: none; margin-bottom: 14px; }
 .pe-indietro:hover { color: var(--pe-accento); }
+
+.pe-scarica { display: flex; align-items: flex-end; margin-left: auto; }
