@@ -14,7 +14,7 @@ export class ErroreApi extends Error {
 
 export async function leggiAndamento({ idEdizione, da, a, signal, token } = {}) {
   const parametri = new URLSearchParams({
-    intervallo: '5m',
+    intervallo: '15m',
     permanenza_minuti: String(PERMANENZA_MINUTI),
   });
 

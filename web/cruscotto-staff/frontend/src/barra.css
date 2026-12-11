@@ -1,0 +1,19 @@
+/* Video a pieno schermo dietro a tutto il contenuto. */
+.fondo-video { position: fixed; inset: 0; z-index: 0; background: #0b1520 center / cover no-repeat; overflow: hidden; }
+.fondo-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fondo-video::after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(8,16,26,.70) 0%, rgba(8,16,26,.78) 55%, rgba(8,16,26,.88) 100%); }
+.fondo-play { position: fixed; z-index: 5; right: 14px; bottom: 14px; font: inherit; font-size: 13px; color: #eef4fa; background: rgba(8,16,26,.8);
+  border: 1px solid #2f5470; border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.fondo-play:hover { border-color: #2dd4bf; }
+.strato { position: relative; z-index: 1; }
+/* Le pagine hanno un loro colore di fondo: lo togliamo perché si veda il video. I pannelli interni restano com'erano. */
+.con-fondo, .con-fondo body, .con-fondo #root, .con-fondo .strato > * { background: transparent !important; background-image: none !important; }
+
+.barra-area { position: relative; z-index: 2; background: rgba(8,16,26,.6); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(255,255,255,.08);
+  font-family: "DM Sans", system-ui, "Segoe UI", sans-serif; color: #eef4fa; }
+.barra-area-corpo { max-width: 1100px; margin: 0 auto; padding: 11px 16px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.barra-area a { color: #eef4fa; text-decoration: none; font-weight: 600; font-size: 14px; }
+.barra-area a:hover { text-decoration: underline; }
+.barra-area span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #2dd4bf; font-weight: 700; }
+.barra-area :focus-visible { outline: 2px solid #2dd4bf; outline-offset: 3px; }

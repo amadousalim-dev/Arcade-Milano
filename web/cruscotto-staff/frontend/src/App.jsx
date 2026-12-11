@@ -1,3 +1,4 @@
+import { ETICHETTE_RUOLO, esci as esciSessione, sessioneCorrente } from './sessione.js';
 import { useState } from 'react';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
@@ -48,6 +49,7 @@ export default function App() {
     }
   });
   const [tokenInput, setTokenInput] = useState(token);
+  const [sessione] = useState(sessioneCorrente);
   const [modalitaStima, setModalitaStima] = useState('ultima');
   const [momentoSelezionato, setMomentoSelezionato] = useState(null);
 
@@ -113,6 +115,21 @@ const tempoVisualizzato = momentiDisponibili[indiceMomento] ?? null;
         </p>
       </section>
 
+      {sessione ? (
+        <div className="connessione">
+          <span>Accesso come <strong>{ETICHETTE_RUOLO[sessione.ruolo] ?? sessione.ruolo}</strong></span>
+          <button
+            type="button"
+            className="secondario"
+            onClick={() => {
+              esciSessione();
+              window.location.hash = '#/';
+            }}
+          >
+            Esci
+          </button>
+        </div>
+      ) : (
       <form
         className="connessione"
         onSubmit={(evento) => {
@@ -155,6 +172,7 @@ const tempoVisualizzato = momentiDisponibili[indiceMomento] ?? null;
           </button>
         )}
       </form>
+      )}
 
       {!token && (
         <p className="stato">
