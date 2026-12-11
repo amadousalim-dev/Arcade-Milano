@@ -1,0 +1,31 @@
+# Avvio portabile del frontend ARCADE Milano: una riga di comando, stesso risultato su ogni computer.
+#   docker compose up --build -d
+# La configurazione sta nel file .env (copia di docker.env.example). L'API resta quella già pubblicata.
+services:
+  frontend:
+    build:
+      context: ./web/cruscotto-staff/frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?Imposta VITE_API_BASE_URL nel file .env (vedi docker.env.example)}
+        VITE_ID_EDIZIONE: ${VITE_ID_EDIZIONE:-2026}
+        VITE_PERMANENZA_MINUTI: ${VITE_PERMANENZA_MINUTI:-120}
+        VITE_REFRESH_MS: ${VITE_REFRESH_MS:-60000}
+        VITE_URL_POWERBI: ${VITE_URL_POWERBI:-}
+        VITE_URL_BACKOFFICE: ${VITE_URL_BACKOFFICE:-}
+    image: arcade-milano-frontend:locale
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    restart: unless-stopped
+  api:
+    build:
+      context: ./api
+    image: arcade-milano-api:locale
+    profiles: ["completo"]
+    environment:
+      DB_URL: ${DB_URL:?Imposta DB_URL (stringa JDBC di Supabase)}
+      DB_USER: ${DB_USER:?Imposta DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Imposta DB_PASSWORD nella sessione del terminale}
+      JWT_SECRET: ${JWT_SECRET:?Imposta JWT_SECRET (almeno 32 caratteri)}
+    ports:
+      - "${API_PORT:-8081}:8080"
+    restart: unless-stopped
